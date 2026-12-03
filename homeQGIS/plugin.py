@@ -261,7 +261,7 @@ class ValetudoPlugin:
         self._new_action("setup", tr("Setup assistant…"), self.run_setup)
         self._new_action("offline", tr("Stay offline"), self._on_offline_toggled,
                          checkable=True)
-        self.act["offline"].setChecked(online.is_offline())
+        self._show_online_state()
         online.switch().changed.connect(self._apply_online)
         self._new_action("app_launcher", tr("Create the app launcher…"), self.create_app_launcher)
         self.act["app_launcher"].setIcon(icon(APP_ICON))
@@ -683,14 +683,24 @@ class ValetudoPlugin:
             text = tr("Online again: connecting…")
         self._message(text, Qgis.MessageLevel.Info)
 
+    def _show_online_state(self):
+        """The switch's icon and tooltip say where things stand (the strip shows it)."""
+        action = self.act.get("offline")
+        if action is None:
+            return
+        offline = online.is_offline()
+        if action.isChecked() != offline:
+            action.setChecked(offline)
+        action.setIcon(icon("offline" if offline else "online"))
+        action.setToolTip(tr("Offline: click to connect again.") if offline else
+                          tr("Online. Click to stay offline:") + " " + command_hints()["offline"])
+
     def _apply_online(self, *_):
         """Stay offline switched (or the parts it keeps changed): stop or start what
         reaches each part."""
         if self._unloaded:
             return
-        action = self.act.get("offline")
-        if action is not None and action.isChecked() != online.is_offline():
-            action.setChecked(online.is_offline())
+        self._show_online_state()
         if not online.active("robot"):
             if getattr(self, "boot", None) is not None and self.boot.is_running():
                 self.boot.stop()

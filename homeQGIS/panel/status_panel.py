@@ -403,13 +403,11 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
             live_details.setAutoRaise(True)
             self.header_layout.insertWidget(self.header_layout.indexOf(self.btn_robot_web),
                                             live_details)
-        if "offline" in act:   # in the strip while offline: one click to go online again
+        if "offline" in act:   # first in the strip: online (green) or offline (struck out)
             self.btn_strip_offline = QToolButton()
             self.btn_strip_offline.setDefaultAction(act["offline"])
             self.btn_strip_offline.setAutoRaise(True)
-            self.btn_strip_offline.setVisible(False)   # see online_changed
-            self.strip_layout.insertWidget(self.strip_layout.indexOf(self.sep_servers),
-                                           self.btn_strip_offline)
+            self.strip_layout.insertWidget(0, self.btn_strip_offline)
         if "settings" in act:
             settings = QToolButton()
             settings.setDefaultAction(act["settings"])
@@ -619,9 +617,6 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
     def online_changed(self):
         """"Stay offline" switched (or the parts it keeps changed): what reaches each
         part stops, or starts again; the strip says "Offline"."""
-        offline = online.is_offline()
-        if getattr(self, "btn_strip_offline", None) is not None:
-            self.btn_strip_offline.setVisible(offline)
         if self.client is None:
             self._show_disconnected()
             self._set_badge(None)
