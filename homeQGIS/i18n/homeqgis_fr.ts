@@ -2980,10 +2980,6 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <translation>Monter</translation>
     </message>
     <message>
-        <source>The map tools (right column) appear while Show on map is on; the advanced ones only with Advanced tools.</source>
-        <translation>Les outils de carte (colonne de droite) apparaissent quand Afficher sur la carte est actif ; les outils avancés seulement avec Outils avancés.</translation>
-    </message>
-    <message>
         <source>UI configuration</source>
         <translation>Configuration de l'interface</translation>
     </message>
@@ -4366,6 +4362,14 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
     <message>
         <source>Online. Click to stay offline:</source>
         <translation>En ligne. Cliquez pour rester hors ligne :</translation>
+    </message>
+    <message>
+        <source>Tick the commands to show; drag them, or move the selected one with ▲ ▼, to order the toolbar from left to right. The map tools appear while Show on map is on; the advanced ones only with Advanced tools.</source>
+        <translation>Cochez les commandes à afficher ; faites-les glisser, ou déplacez celle sélectionnée avec ▲ ▼, pour ordonner la barre d'outils de gauche à droite. Les outils de carte apparaissent quand « Afficher sur la carte » est actif ; les outils avancés seulement avec « Outils avancés ».</translation>
+    </message>
+    <message>
+        <source>(with Show on map)</source>
+        <translation>(avec Afficher sur la carte)</translation>
     </message>
 </context>
 </TS>

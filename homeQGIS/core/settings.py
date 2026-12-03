@@ -30,12 +30,14 @@ PANEL_TABS = ("clean", "schedule", "history", "camera", "wifi", "maintenance")
 # (their default order; Status and Terminal are in the panel's Servers section)
 KEY_STRIP_DOTS = "valetudo/strip_dots"   # servers in the strip: a dot instead of a label
 KEY_FOLLOW_ROBOT = "valetudo/follow_robot"   # Show on map recentres on the robot
-KEY_TOOLBAR = "valetudo/toolbar"   # the commands in the plugin's toolbar, comma-separated
-# The commands the toolbar can show, in its order; the map tools (last four) only
-# while "Show on map" is on.
+KEY_TOOLBAR = "valetudo/toolbar"   # the commands in the plugin's toolbar, in its order
+KEY_TOOLBAR_ORDER = "valetudo/toolbar_order"   # every command, shown or not, in the list's order
+# The commands the toolbar can show, in their default order; the map tools (last four)
+# only while "Show on map" is on.
 TOOLBAR_CHOICES = ("status_panel", "live", "start", "home", "zone", "goto", "drive", "settings",
                    "offline", "pick_rooms", "place_sensor", "edit_restrictions",
                    "send_restrictions")
+TOOLBAR_MAP_TOOLS = ("pick_rooms", "place_sensor", "edit_restrictions", "send_restrictions")
 DEFAULT_TOOLBAR = ("status_panel", "offline", "pick_rooms", "place_sensor", "edit_restrictions",
                    "send_restrictions")
 # Home Assistant sensors shown on the map: a JSON list of {entity_id, x, y},
@@ -119,13 +121,23 @@ def active_robot_id():
     return QgsSettings().value(servers_model.KEY_ACTIVE_ROBOT, "", type=str)
 
 
+def toolbar_order():
+    """Every command the toolbar can show, in the order chosen in the settings (those
+    added by a later version at the end)."""
+    stored = str(QgsSettings().value(KEY_TOOLBAR_ORDER, "", type=str) or "")
+    order = [key for key in stored.split(",") if key in TOOLBAR_CHOICES]
+    return order + [key for key in TOOLBAR_CHOICES if key not in order]
+
+
 def toolbar_keys():
-    """The commands chosen for the plugin's toolbar (the defaults until chosen)."""
+    """The commands chosen for the plugin's toolbar (the defaults until chosen), in the
+    chosen order."""
     s = QgsSettings()
     if not s.contains(KEY_TOOLBAR):
-        return list(DEFAULT_TOOLBAR)
-    stored = str(s.value(KEY_TOOLBAR, "", type=str))
-    return [key for key in stored.split(",") if key in TOOLBAR_CHOICES]
+        chosen = set(DEFAULT_TOOLBAR)
+    else:
+        chosen = set(str(s.value(KEY_TOOLBAR, "", type=str)).split(","))
+    return [key for key in toolbar_order() if key in chosen]
 
 
 def tab_order():

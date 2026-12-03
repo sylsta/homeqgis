@@ -8,7 +8,7 @@ import os
 
 from qgis.PyQt.QtCore import QDateTime, QLocale, QSize, Qt, QUrl
 from qgis.PyQt.QtGui import QDesktopServices
-from qgis.PyQt.QtWidgets import (QAbstractItemView, QCheckBox, QGridLayout, QHBoxLayout, QLabel, QListWidget,
+from qgis.PyQt.QtWidgets import (QAbstractItemView, QCheckBox, QHBoxLayout, QLabel, QListWidget,
                                  QPushButton, QToolButton, QVBoxLayout, QWidget,
                                  QFileDialog, QListWidgetItem, QMessageBox,
                                  QStackedWidget)
@@ -26,9 +26,9 @@ from .settings import (
     DEFAULT_CAMERA_PORT, KEY_ADVANCED, KEY_CAMERA_URL, KEY_CAMERA_VIEWS, KEY_CAMERA_WIDTH,
     KEY_FFMPEG, KEY_FOLLOW_ROBOT, KEY_HISTORY, KEY_INTERVAL, KEY_LIVE_AT_START,
     KEY_NOTIFY_DOCK, KEY_RDP_COMMAND, KEY_RECORD_JOBS, KEY_ROBOT_PROJECT, KEY_STRIP_DOTS,
-    KEY_TAB_ORDER, KEY_TOOLBAR, KEY_VNC_COMMAND, PANEL_TABS, PLUGIN_NAME, TOOLBAR_CHOICES, WIFI_DEFAULTS,
-    active_robot_id, default_camera_url, load_settings, save_servers, set_secret, tab_order,
-    toolbar_keys,
+    KEY_TAB_ORDER, KEY_TOOLBAR, KEY_TOOLBAR_ORDER, KEY_VNC_COMMAND, PANEL_TABS, PLUGIN_NAME,
+    TOOLBAR_CHOICES, TOOLBAR_MAP_TOOLS, WIFI_DEFAULTS, active_robot_id, default_camera_url, load_settings,
+    save_servers, set_secret, tab_order, toolbar_keys, toolbar_order,
 )
 from .ui_loader import load_ui
 
@@ -89,9 +89,7 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
         self.record_history.setChecked(cfg["history"])
         self.chk_advanced.setChecked(cfg["advanced_tools"])
         self._fill_tab_order(tab_order())
-        chosen = toolbar_keys()
-        for key, box in self.toolbar_boxes.items():
-            box.setChecked(key in chosen)
+        self._fill_toolbar(toolbar_order(), toolbar_keys())
         self.chk_strip_dots.setChecked(cfg["strip_dots"])
         self.chk_follow_robot.setChecked(cfg["follow_robot"])
         kept = online.kept_parts()
@@ -117,13 +115,7 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
         self.list_tabs.setMaximumWidth(260)
         row.addWidget(self.list_tabs)
         buttons = QVBoxLayout()
-        for text, tip, step in (("▲", tr("Move up"), -1), ("▼", tr("Move down"), 1)):
-            button = QToolButton()
-            button.setText(text)
-            button.setToolTip(tip)
-            button.clicked.connect(lambda _=False, s=step: self._move_tab(s))
-            buttons.addWidget(button)
-        buttons.addStretch(1)
+        self._add_move_buttons(buttons, self.list_tabs)
         row.addLayout(buttons)
         row.addStretch(1)
         layout.addLayout(row)
@@ -147,30 +139,33 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
                   "place_sensor": tr("Place a sensor on the map"),
                   "edit_restrictions": tr("Edit no-go zones and walls"),
                   "send_restrictions": tr("Send no-go zones and walls to robot…")}
-        map_tools = ("pick_rooms", "place_sensor", "edit_restrictions", "send_restrictions")
-        self.toolbar_boxes = {}
-        grid = QGridLayout()
-        others = [key for key in TOOLBAR_CHOICES if key not in map_tools]
-        rows = (len(others) + 1) // 2
-        for key in TOOLBAR_CHOICES:
-            box = QCheckBox(labels[key])
-            box.setIcon(icon(APP_ICON if key == "status_panel" else key))
-            if key in map_tools:   # the map tools: right column
-                box.setToolTip(tr("Shown in the toolbar while Show on map is on."))
-                grid.addWidget(box, map_tools.index(key), 2)
-            else:
-                index = others.index(key)
-                grid.addWidget(box, index % rows, index // rows)
-            self.toolbar_boxes[key] = box
-        layout.addLayout(grid)
+        self._toolbar_labels = labels
+        row = QHBoxLayout()
+        self.list_toolbar = QListWidget()
+        self.list_toolbar.setIconSize(QSize(20, 20))
+        self.list_toolbar.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
+        self.list_toolbar.setMaximumWidth(320)
+        self.list_toolbar.setMinimumHeight(240)
+        row.addWidget(self.list_toolbar)
+        buttons = QVBoxLayout()
+        self._add_move_buttons(buttons, self.list_toolbar)
+        row.addLayout(buttons)
+        row.addStretch(1)
+        layout.addLayout(row)
+        default = QPushButton(tr("Default order"))
+        default.clicked.connect(lambda: self._fill_toolbar(
+            list(TOOLBAR_CHOICES), self._toolbar_on_screen(checked_only=True)))
+        layout.addWidget(default, 0, Qt.AlignmentFlag.AlignLeft)
         self.chk_strip_dots = QCheckBox(tr("Servers as a coloured dot instead of an "
                                            "On the air / Off the air label"))
         self.chk_strip_dots.setToolTip(tr("Takes less room; hover the dot for the details."))
         self.chk_follow_robot = QCheckBox(tr("Keep the robot in view while Show on map is on"))
         self.chk_follow_robot.setToolTip(tr("Recentres the map when the robot nears the edge "
                                             "of the view. Off: the map stays where you put it."))
-        note = QLabel(tr("The map tools (right column) appear while Show on map is on; the "
-                         "advanced ones only with Advanced tools."))
+        note = QLabel(tr("Tick the commands to show; drag them, or move the selected one with "
+                         "▲ ▼, to order the toolbar from left to right. The map tools appear "
+                         "while Show on map is on; the advanced ones only with Advanced "
+                         "tools."))
         note.setWordWrap(True)
         layout.addWidget(note)
         layout.addSpacing(8)
@@ -217,14 +212,48 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
         return [self.list_tabs.item(i).data(Qt.ItemDataRole.UserRole)
                 for i in range(self.list_tabs.count())]
 
-    def _move_tab(self, step):
-        row = self.list_tabs.currentRow()
+    @staticmethod
+    def _add_move_buttons(layout, widget):
+        """▲ ▼ for the selected row of a list."""
+        for text, tip, step in (("▲", tr("Move up"), -1), ("▼", tr("Move down"), 1)):
+            button = QToolButton()
+            button.setText(text)
+            button.setToolTip(tip)
+            button.clicked.connect(lambda _=False, s=step: ValetudoOptionsPage._move(widget, s))
+            layout.addWidget(button)
+        layout.addStretch(1)
+
+    @staticmethod
+    def _move(widget, step):
+        row = widget.currentRow()
         target = row + step
-        if row < 0 or not 0 <= target < self.list_tabs.count():
+        if row < 0 or not 0 <= target < widget.count():
             return
-        item = self.list_tabs.takeItem(row)
-        self.list_tabs.insertItem(target, item)
-        self.list_tabs.setCurrentRow(target)
+        item = widget.takeItem(row)
+        widget.insertItem(target, item)
+        widget.setCurrentRow(target)
+
+    def _fill_toolbar(self, order, chosen):
+        """The toolbar's commands, in this order, ticked when shown."""
+        self.list_toolbar.clear()
+        map_hint = tr("Shown in the toolbar while Show on map is on.")
+        for key in order:
+            text = self._toolbar_labels[key]
+            if key in TOOLBAR_MAP_TOOLS:
+                text += " " + tr("(with Show on map)")
+            item = QListWidgetItem(icon(APP_ICON if key == "status_panel" else key), text)
+            item.setData(Qt.ItemDataRole.UserRole, key)
+            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            item.setCheckState(Qt.CheckState.Checked if key in chosen
+                               else Qt.CheckState.Unchecked)
+            if key in TOOLBAR_MAP_TOOLS:
+                item.setToolTip(map_hint)
+            self.list_toolbar.addItem(item)
+
+    def _toolbar_on_screen(self, checked_only=False):
+        items = [self.list_toolbar.item(i) for i in range(self.list_toolbar.count())]
+        return [item.data(Qt.ItemDataRole.UserRole) for item in items
+                if not checked_only or item.checkState() == Qt.CheckState.Checked]
 
     # -- Backup tab -----------------------------------------------------------------
 
@@ -367,8 +396,8 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
         s.setValue(KEY_HISTORY, self.record_history.isChecked())
         s.setValue(KEY_ADVANCED, self.chk_advanced.isChecked())
         s.setValue(KEY_TAB_ORDER, ",".join(self._tab_order_on_screen()))
-        s.setValue(KEY_TOOLBAR, ",".join(key for key, box in self.toolbar_boxes.items()
-                                         if box.isChecked()))
+        s.setValue(KEY_TOOLBAR_ORDER, ",".join(self._toolbar_on_screen()))
+        s.setValue(KEY_TOOLBAR, ",".join(self._toolbar_on_screen(checked_only=True)))
         s.setValue(KEY_STRIP_DOTS, self.chk_strip_dots.isChecked())
         s.setValue(KEY_FOLLOW_ROBOT, self.chk_follow_robot.isChecked())
         online.set_kept_parts([part for part, box in self.offline_keep.items()

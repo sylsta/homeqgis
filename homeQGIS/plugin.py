@@ -49,8 +49,7 @@ from .launcher.app import KEY_APP_MODE
 from .core.manual import open_manual
 from .core.options_page import PAGE_NAME as OPTIONS_PAGE, ValetudoOptionsFactory
 from .core.settings import (KEY_ADVANCED, KEY_CAMERA_VIEWS, KEY_ROBOT_PROJECT, PLUGIN_NAME,
-                       TOOLBAR_CHOICES, follow_robot, has_ha_token, load_settings,
-                       toolbar_keys)
+                            follow_robot, has_ha_token, load_settings, toolbar_keys)
 from .home.sensors import SensorManager
 from .valetudo.quiet_travel import QUIET_PRESETS, QuietTravel
 from .servers.ssh_reboot import SshReboot
@@ -1693,26 +1692,31 @@ class ValetudoPlugin:
 
     def _build_toolbar(self):
         """The commands chosen in the settings (UI configuration tab). The map tools
-        come last, as buttons (hiding them there leaves the menus alone), shown while
-        "Show on map" is on."""
+        are buttons (hiding them there leaves the menus alone), shown while "Show on
+        map" is on."""
         if self.toolbar is None:
             return
         for _entry, button in self._map_tool_entries:
             if button is not None:
                 button.deleteLater()
         self.toolbar.clear()
-        chosen = toolbar_keys()
-        for key in TOOLBAR_CHOICES:
-            if key in chosen and key not in MAP_TOOLS and key in self.act:
+        # [(toolbar entry, its button or None for a separator)]
+        self._map_tool_entries = []
+        previous = None   # "map" (a map tool), "other", or None at the start
+        for key in toolbar_keys():   # in the order chosen in the settings
+            if key not in self.act:
+                continue
+            if key in MAP_TOOLS:
+                if previous == "other":   # a run of map tools: set apart, shown with them
+                    self._map_tool_entries.append((self.toolbar.addSeparator(), None))
+                button = QToolButton(self.toolbar)
+                button.setDefaultAction(self.act[key])
+                button.setAutoRaise(True)
+                self._map_tool_entries.append((self.toolbar.addWidget(button), button))
+                previous = "map"
+            else:
                 self.toolbar.addAction(self.act[key])
-        tools = [key for key in MAP_TOOLS if key in chosen and key in self.act]
-        # [(toolbar entry, its button or None for the separator)]
-        self._map_tool_entries = [(self.toolbar.addSeparator(), None)] if tools else []
-        for key in tools:
-            button = QToolButton(self.toolbar)
-            button.setDefaultAction(self.act[key])
-            button.setAutoRaise(True)
-            self._map_tool_entries.append((self.toolbar.addWidget(button), button))
+                previous = "other"
         self._update_map_tool_entries()
 
     def _update_map_tool_entries(self):
