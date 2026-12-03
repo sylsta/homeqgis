@@ -4359,5 +4359,13 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <source>Offline (untick “Stay offline”).</source>
         <translation>Hors ligne (décochez « Rester hors ligne »).</translation>
     </message>
+    <message>
+        <source>Offline: click to connect again.</source>
+        <translation>Hors ligne : cliquez pour vous reconnecter.</translation>
+    </message>
+    <message>
+        <source>Online. Click to stay offline:</source>
+        <translation>En ligne. Cliquez pour rester hors ligne :</translation>
+    </message>
 </context>
 </TS>

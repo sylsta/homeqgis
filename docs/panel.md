@@ -4,7 +4,7 @@ The panel holds everything; the QGIS menu and toolbar stay minimal.
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│ (logo) [Cleaning] ▮▮▮▮▯ 82 % 12 min ⚠ [📷][🗺] │ (Pi)● (HA)● … [⚙][⋮] │  status strip
+│ 📶 (logo) [Cleaning] ▮▮▮▮▯ 82 % 12 min ⚠ [📷][🗺] │ (Pi)● (HA)● … [⚙][⋮] │  status strip
 ├───────────────┬───────────────┬──────────────────────────────────┤
 │ 🤖 Robot      │ 🏠 Home       │ 🖥 Servers                        │  sections
 ├──┬────────────┴───────────────┴──────────────────────────────────┤
@@ -25,6 +25,8 @@ The panel holds everything; the QGIS menu and toolbar stay minimal.
 
 Always visible, at the top:
 
+- **Online or offline**, first: green Wi-Fi waves while online, struck out in red
+  while [offline](#stay-offline). Click it to switch.
 - **The robot**: its logo, its state as a coloured label (*Cleaning*, *Docked*,
   *Returning*…), the battery, and while it works the time and area of the job. On
   its dock, the label says what is going on there: a dock task first (*Docked ·
@@ -40,7 +42,6 @@ Always visible, at the top:
   *Connecting…* (grey), *No token* (orange, Home Assistant without an access
   token) or *Offline* (grey, [Stay offline](#stay-offline)). The settings can show a
   coloured dot instead. Hover one for the details.
-- While [offline](#stay-offline), its button: one click to connect again.
 - **⚙** opens the settings; **⋮** holds the occasional commands: *Locate*, *Watch
   robot boot*, *Reboot robot (SSH)…*, *Stay offline*, *Settings…*, *Refresh now*,
   *Compact mode*, *Advanced tools*, *User manual*, *About…*.
