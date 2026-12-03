@@ -22,6 +22,7 @@ from qgis.core import (
 from .map import room_groups
 from .valetudo.boot_monitor import BootMonitor
 from .valetudo.client import ValetudoClient
+from .core import online
 from .core.coords import q2v, robot_crs, v2q
 from .history.recorder import HistoryRecorder
 from .history.store import history_folder
@@ -115,7 +116,14 @@ MAP_TOOLS = ["pick_rooms", "place_sensor", "edit_restrictions",
 # Hidden unless "Advanced tools" is on (with the panel's Terminal, recorder and boot log)
 ADVANCED_ACTIONS = ["edit_restrictions", "send_restrictions", "watch_boot",
                     "robot_survey_install", "robot_survey_import", "robot_survey_remove"]
-MENU = ["status_panel", "settings", "setup", "dust_age", "trouble_spots", "map_changes",
+# Commands that reach the robot (greyed out while offline, unless the robot is kept)
+ROBOT_ACTIONS = ("live", "start", "pause", "home", "zone", "goto", "drive", "locate",
+                 "empty_dock", "mop_wash", "mop_dry", "edit_restrictions", "send_restrictions",
+                 "watch_boot", "reboot", "wifi_survey", "wifi_scan", "robot_survey_install",
+                 "robot_survey_import", "robot_survey_remove", "map_snapshots", "mapping_pass",
+                 "map_reset")
+HOME_ACTIONS = ("place_sensor",)   # read from Home Assistant
+MENU = ["status_panel", "settings", "offline", "setup", "dust_age", "trouble_spots", "map_changes",
         "wall_lines", "map_snapshots",
         "mapping_pass", "map_reset", "app_launcher", "app_mode", "manual"]
 # Not shown at all (rather than greyed out) when the robot does not have them
@@ -161,6 +169,9 @@ def command_hints():
                           "ticked (set the Pi in the settings)."),
         "wifi_map": tr("Build the Wi-Fi map again from the survey points "
                        "(only the selected ones, if any)."),
+        "offline": tr("Away from home: no connection at all (robot, Home Assistant, "
+                      "servers); what is kept in the project still works. The parts still "
+                      "reached are chosen in the settings (UI configuration)."),
     }
 
 
@@ -248,6 +259,10 @@ class ValetudoPlugin:
             stored.setValue(KEY_ADVANCED, bool(load_settings()["url"]))
         self._new_action("settings", tr("Settings…"), self.configure)
         self._new_action("setup", tr("Setup assistant…"), self.run_setup)
+        self._new_action("offline", tr("Stay offline"), self._on_offline_toggled,
+                         checkable=True)
+        self.act["offline"].setChecked(online.is_offline())
+        online.switch().changed.connect(self._apply_online)
         self._new_action("app_launcher", tr("Create the app launcher…"), self.create_app_launcher)
         self.act["app_launcher"].setIcon(icon(APP_ICON))
         # In the app's profile only: QGIS's other toolbars and panels hidden, or not
@@ -425,6 +440,7 @@ class ValetudoPlugin:
         self.act["live"].toggled.connect(self._on_live_toggled)
 
         self._apply_capabilities()
+        self.panel.online_changed()   # e.g. "Offline" in the strip, from the last session
 
         # Background watch: starts silently if a robot is configured (never prompts).
         self._watch = QTimer()
@@ -504,7 +520,8 @@ class ValetudoPlugin:
         project = QgsProject.instance()
         for signal, slot in ((project.readProject, self._on_project_read),
                              (project.homePathChanged, self._persist_layers),
-                             (self.iface.initializationCompleted, self._enter_app_mode)):
+                             (self.iface.initializationCompleted, self._enter_app_mode),
+                             (online.switch().changed, self._apply_online)):
             try:
                 signal.disconnect(slot)
             except (TypeError, RuntimeError):
@@ -591,6 +608,11 @@ class ValetudoPlugin:
             return None
         if self.client:
             return self.client
+        if not online.active("robot"):
+            if prompt:
+                self._message(tr("Offline: untick “Stay offline” to reach the robot."),
+                              Qgis.MessageLevel.Info)
+            return None
         cfg = load_settings()
         if not cfg["url"]:
             if not prompt or not self.configure():
@@ -646,22 +668,75 @@ class ValetudoPlugin:
             self.history.set_capabilities(self.capabilities)
         self._apply_capabilities()
 
+    # -- Stay offline ------------------------------------------------------------------
+
+    def _on_offline_toggled(self, checked):
+        online.set_offline(checked)   # -> _apply_online()
+        kept = online.kept_parts()
+        if checked:
+            names = {"robot": tr("the robot"), "home": tr("Home Assistant"),
+                     "servers": tr("the servers")}
+            text = tr("Offline: no connection.") if not kept else tr(
+                "Offline: only {parts} still reached.").format(
+                parts=", ".join(names[part] for part in kept))
+        else:
+            text = tr("Online again: connecting…")
+        self._message(text, Qgis.MessageLevel.Info)
+
+    def _apply_online(self, *_):
+        """Stay offline switched (or the parts it keeps changed): stop or start what
+        reaches each part."""
+        if self._unloaded:
+            return
+        action = self.act.get("offline")
+        if action is not None and action.isChecked() != online.is_offline():
+            action.setChecked(online.is_offline())
+        if not online.active("robot"):
+            if getattr(self, "boot", None) is not None and self.boot.is_running():
+                self.boot.stop()
+            self._drop_client()   # also stops the history, the survey, "Show on map"
+        elif self.client is None:
+            self._get_client(prompt=False)
+        if self.sensors is not None:
+            live = self.act.get("live")
+            if online.active("home") and live is not None and live.isChecked():
+                self.sensors.start(SENSOR_POLL_MS)
+            else:
+                self.sensors.stop()
+        self._apply_capabilities()
+        self._update_pi_actions()
+        self._update_robot_survey_actions()
+        if self.panel is not None:
+            self.panel.online_changed()
+
     def _apply_capabilities(self):
-        """Grey out actions the robot does not support (all enabled while unknown)."""
-        for key, capability in REQUIRED_CAPABILITY.items():
+        """Grey out actions the robot does not support (all enabled while unknown), and
+        those it cannot reach while offline."""
+        reachable = {"robot": online.active("robot"), "home": online.active("home")}
+        for key in list(REQUIRED_CAPABILITY) + [k for k in ROBOT_ACTIONS + HOME_ACTIONS
+                                                if k not in REQUIRED_CAPABILITY]:
             action = self.act.get(key)
-            if action is None:
-                continue
-            needed = [capability] + ALTERNATIVE_CAPABILITIES.get(key, [])
-            ok = self.capabilities is None or any(c in self.capabilities for c in needed)
-            if not ok and action.isChecked():
-                self.iface.actionPan().trigger()   # leave a map tool that became unsupported
+            if action is None or key in ("robot_survey_install", "robot_survey_import",
+                                         "robot_survey_remove"):
+                continue   # (see _update_robot_survey_actions)
+            supported = True
+            if key in REQUIRED_CAPABILITY:
+                needed = [REQUIRED_CAPABILITY[key]] + ALTERNATIVE_CAPABILITIES.get(key, [])
+                supported = self.capabilities is None or any(c in self.capabilities
+                                                             for c in needed)
+            part = "home" if key in HOME_ACTIONS else "robot"
+            ok = supported and reachable[part]
+            if not ok and action.isChecked() and key not in ("live", "wifi_survey"):
+                self.iface.actionPan().trigger()   # leave a map tool no longer available
             action.setEnabled(ok)
             if key in HIDDEN_UNSUPPORTED:
-                action.setVisible(ok and self.capabilities is not None)
+                action.setVisible(supported and self.capabilities is not None)
             hint = self._goto_hint() if key == "goto" else command_hints().get(key, action.text())
-            action.setToolTip(hint if ok else
-                              f"{action.text()} — {tr('Not supported by this robot.')}")
+            if not supported:
+                hint = f"{action.text()} — {tr('Not supported by this robot.')}"
+            elif not ok:
+                hint = f"{action.text()} — {tr('Offline (untick “Stay offline”).')}"
+            action.setToolTip(hint)
 
     def _goto_quiet(self):
         """True when "Go to" is emulated by a zone clean and the trip is to be quiet."""
@@ -784,6 +859,7 @@ class ValetudoPlugin:
         self._update_pi_actions()
         self._apply_advanced()
         self._build_toolbar()
+        self._apply_online()   # (a backup loaded or a reset may have changed it)
 
     # -- history ---------------------------------------------------------------------
 
@@ -1644,7 +1720,10 @@ class ValetudoPlugin:
             self.overlay.set_visible(checked)
         if self.sensors is not None:
             # Poll Home Assistant for sensor values only while the map is shown.
-            self.sensors.start(SENSOR_POLL_MS) if checked else self.sensors.stop()
+            if checked and online.active("home"):
+                self.sensors.start(SENSOR_POLL_MS)
+            else:
+                self.sensors.stop()
 
     def activate_goto_tool(self, checked):
         self._activate_tool(self.goto_tool, "goto", checked,
@@ -1846,7 +1925,8 @@ class ValetudoPlugin:
                    "even with QGIS closed.").format(dir=directory) if installed
                 else tr("Not installed."))
         robot_survey = getattr(self, "robot_survey", None)
-        busy = robot_survey is not None and robot_survey.is_busy()
+        # (offline: as unavailable as while busy)
+        busy = robot_survey is not None and robot_survey.is_busy() or not online.active("robot")
         install = self.act.get("robot_survey_install")
         if install is not None:
             install.setEnabled(not installed and not busy)
@@ -2097,9 +2177,13 @@ class ValetudoPlugin:
         if action is not None:
             has_pi = bool(load_settings()["pi_host"])
             busy = getattr(self, "pi_ssh", None) is not None and self.pi_ssh.is_busy()
-            action.setEnabled(has_pi and not busy)
-            action.setToolTip(command_hints()["pi_wifi_map"] if has_pi else
-                              tr("Set the Raspberry Pi in Settings › Options › {name} first.").format(name=PLUGIN_NAME))
+            reachable = online.active("servers")
+            action.setEnabled(has_pi and not busy and reachable)
+            action.setToolTip(
+                tr("Set the Raspberry Pi in Settings › Options › {name} first.").format(
+                    name=PLUGIN_NAME) if not has_pi else
+                command_hints()["pi_wifi_map"] if reachable else
+                f"{action.text()} — {tr('Offline (untick “Stay offline”).')}")
 
     def load_pi_wifi_map(self, full=None, instead=False):
         """full: the map of all runs (None: as last chosen). instead: the latest run,

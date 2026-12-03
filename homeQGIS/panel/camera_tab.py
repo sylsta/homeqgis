@@ -12,6 +12,7 @@ try:
 except ImportError:
     from qgis.PyQt.QtWidgets import QShortcut   # Qt 5
 
+from ..core import online
 from ..camera.recordings import RecordingsBox
 from ..camera.widget import CameraWidget, job_videos_folder
 from ..core.i18n import tr
@@ -80,7 +81,17 @@ class CameraMixin:
 
     def _update_camera(self):
         """Play while the panel is visible and the Camera tab is shown; keep playing
-        CAMERA_GRACE_MS after that, so that a quick return is instant."""
+        CAMERA_GRACE_MS after that, so that a quick return is instant. Offline: never
+        (a recording under way ends, saved)."""
+        if not online.active("robot"):
+            self._camera_grace.stop()
+            if self.camera.is_recording():
+                self._end_recording()   # (comes back here, then stops the stream)
+            elif self.camera.stream.is_running():
+                self.camera.stop()
+            if self._page_shown(self.camera_page):
+                self.recordings.refresh(force=False)   # the recordings are still there
+            return
         if self.isVisible() and self._page_shown(self.camera_page):
             self._camera_grace.stop()
             self.recordings.refresh(force=False)

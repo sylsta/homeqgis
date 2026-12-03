@@ -101,13 +101,16 @@ map opacity, clipping to the rooms. See [Wi-Fi](robot/wifi.md).
 - **Order of the robot's tabs**: drag them, or ▲ ▼; *Default order* (Clean,
   Schedule, History, Camera, Wi-Fi, Maintenance).
 - **Toolbar**: the commands the HomeQGIS toolbar shows: the panel, *Show on map*,
-  *Clean everything*, *Dock*, *Clean a zone…*, *Go to…*, *Settings…*, and the map
+  *Clean everything*, *Dock*, *Clean a zone…*, *Go to…*, *Settings…*, *Stay offline*,
+  and the map
   tools (right column; shown while *Show on map* is on, the advanced ones only with
   *Advanced tools*).
 - **Status strip**: servers as a coloured dot instead of an *On the air* / *Off the
   air* label.
 - **Map**: *Keep the robot in view while Show on map is on* recentres the map when
   the robot nears the edge. Off by default: the map stays where you put it.
+- **Stay offline**: what is still reached while [Stay offline](panel.md#stay-offline)
+  is on: *The robot*, *Home Assistant*, *The other servers* (none by default).
 
 ## Backup
 

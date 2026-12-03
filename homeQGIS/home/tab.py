@@ -23,6 +23,7 @@ from qgis.core import Qgis, QgsApplication, QgsMessageLog, QgsSettings
 
 from . import ha_history
 from . import ha_home
+from ..core import online
 from ..panel.charts import color, sparkline_pixmap
 from .ha_client import UNAUTHORISED, HomeAssistantClient
 from .detail import ON_STATES, DetailPane
@@ -154,13 +155,29 @@ class HomeTab(QWidget):
     # -- life cycle -------------------------------------------------------------------
 
     def set_active(self, active):
-        """Read Home Assistant while the tab is shown (and the panel visible)."""
+        """Read Home Assistant while the tab is shown (and the panel visible), unless
+        offline."""
+        if active and not online.active("home"):
+            self._timer.stop()
+            self.online_changed()
+            return
         if active:
             if not self._timer.isActive():
                 self._timer.start()
                 self.refresh()
         else:
             self._timer.stop()
+
+    def online_changed(self):
+        """Stay offline: the last devices read stay shown, said to be from then."""
+        self.btn_refresh.setEnabled(online.active("home"))
+        if not online.active("home"):
+            when = (" " + tr("Last read at {time}.").format(time=self._updated_at)
+                    if self._data is not None and self._updated_at else "")
+            self.lbl_status.setText(tr("Offline: untick “Stay offline” to read Home "
+                                       "Assistant.") + when)
+        elif self._data is None:
+            self.lbl_status.setText("")
 
     def settings_changed(self):
         self._token, self._for, self._data, self._model = None, None, None, None
@@ -193,6 +210,9 @@ class HomeTab(QWidget):
         return self._client
 
     def refresh(self, *_):
+        if not online.active("home"):
+            self.online_changed()
+            return
         client = self._ha()
         if client is None:
             self.tree.clear()

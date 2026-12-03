@@ -37,11 +37,13 @@ Always visible, at the top:
   [On the map](map.md)).
 - **The servers** you ticked *Show in the status strip* for, in the order of the
   settings: their logo and *On the air* (green), *Off the air* (red),
-  *Connecting…* (grey) or *No token* (orange, Home Assistant without an access
-  token). The settings can show a coloured dot instead. Hover one for the details.
+  *Connecting…* (grey), *No token* (orange, Home Assistant without an access
+  token) or *Offline* (grey, [Stay offline](#stay-offline)). The settings can show a
+  coloured dot instead. Hover one for the details.
+- While [offline](#stay-offline), its button: one click to connect again.
 - **⚙** opens the settings; **⋮** holds the occasional commands: *Locate*, *Watch
-  robot boot*, *Reboot robot (SSH)…*, *Settings…*, *Refresh now*, *Compact mode*,
-  *Advanced tools*, *User manual*, *About…*.
+  robot boot*, *Reboot robot (SSH)…*, *Stay offline*, *Settings…*, *Refresh now*,
+  *Compact mode*, *Advanced tools*, *User manual*, *About…*.
 
 The robot's Wi-Fi signal is in the strip's tooltip. **Click the strip** to open
 the Status tab (Servers section).
@@ -81,6 +83,28 @@ unfold or fold the rest. The panel never folds by itself.
 *⋮ › Advanced tools* shows the tools a first look does without: the consoles and
 logs in QGIS, the Wi-Fi recorder on the robot, the boot watch and the editing of
 no-go zones. Off on a new installation.
+
+## Stay offline
+
+Away from home, the robot, Home Assistant and the servers cannot be reached: without
+this, HomeQGIS keeps trying (and says *Robot unreachable*). **Stay offline** (in the
+toolbar, the plugin's menu and *⋮*) stops every connection:
+
+- the robot: no live map, camera, history recording, Wi-Fi recorder check or SSH;
+  its commands are greyed out, and the strip says **Offline**;
+- Home Assistant: the Home section keeps the devices last read (and says when),
+  the sensors on the map keep their last values;
+- the servers: their frames say *Offline*; no web, SSH, remote desktop or
+  Wake-on-LAN button, no console or log; no Wi-Fi map from the Pi.
+
+What is kept in the project still works: the map layers, the History tab, the days
+since cleaned and trouble spots, the obstacle diary, the recordings, the map
+snapshots, the settings and this manual.
+
+It is remembered: QGIS started away from home stays quiet. Untick it to connect
+again, as at start-up. The parts still reached while offline (for instance Home
+Assistant, if you reach it from outside) are chosen in the
+[settings](settings.md#ui-configuration).
 
 ## How often it refreshes
 

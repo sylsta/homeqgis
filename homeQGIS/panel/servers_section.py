@@ -8,6 +8,7 @@ from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import QLabel, QMenu, QToolButton
 from qgis.core import Qgis
 
+from ..core import online
 from ..core.i18n import tr
 from ..core.icons import icon
 from ..core.settings import PLUGIN_NAME, active_robot_id, has_secret, load_settings, secret
@@ -264,12 +265,16 @@ class ServersMixin:
     def _apply_server_state(self):
         """A server that does not answer: no web, remote desktop or SSH button, but
         Wake-on-LAN; one that answers: the opposite. Before the first answer, both."""
-        rows = [("robot", self._reachable, self.btn_robot_web, None, self.btn_robot_ssh, None)]
+        rows = [("robot", self._reachable, self.btn_robot_web, None, self.btn_robot_ssh, None,
+                 online.active("robot"))]
         rows += [(e["id"], e["block"].ok, e["frame"].btn_web, e["frame"].btn_rd,
-                  e["frame"].btn_ssh, e["frame"].btn_wake) for e in self._server_entries]
-        for sid, ok, web, rd, ssh, wake in rows:
+                  e["frame"].btn_ssh, e["frame"].btn_wake, self._entry_online(e))
+                 for e in self._server_entries]
+        for sid, ok, web, rd, ssh, wake, reachable in rows:
             available = self._available.get(sid, {})
             up, down = ok is not False, ok is not True
+            if not reachable:   # Stay offline: nothing to open, nothing to wake
+                up = down = False
             web.setVisible(available.get("web", False) and up)
             ssh.setVisible(available.get("ssh", False) and up)
             if rd is not None:
@@ -346,8 +351,13 @@ class ServersMixin:
 
     def _refresh_server(self, sid):
         entry = self._entry(sid)   # (the frames may have been rebuilt since)
-        if entry is not None:
+        if entry is not None and self._entry_online(entry):
             entry["block"].refresh()
+
+    @staticmethod
+    def _entry_online(entry):
+        """May the panel reach this server now (Stay offline)?"""
+        return online.active(online.server_part(entry["server"]["type"]))
 
     def open_ssh(self, sid):
         target = self._server_ssh(sid)
@@ -363,7 +373,7 @@ class ServersMixin:
     def _update_servers(self):
         """The servers' blocks read while the panel is visible."""
         for entry in self._server_entries:
-            entry["block"].update(self.isVisible())
+            entry["block"].update(self.isVisible() and self._entry_online(entry))
 
     def _update_strip_tip(self):
         """What a click on the strip does, then the Wi-Fi signal (no longer shown in it)."""
@@ -378,11 +388,14 @@ class ServersMixin:
         """The servers in the strip: logo and a pill styled like the robot's state."""
         pills = {"on": ("#2e7d32", tr("On the air")), "off": ("#c62828", tr("Off the air")),
                  "connecting": ("#9e9e9e", tr("Connecting…")),
-                 "no_token": ("#ef6c00", tr("No token"))}
+                 "no_token": ("#ef6c00", tr("No token")), "offline": ("#9e9e9e", tr("Offline"))}
         shown = False
         dots = getattr(self, "_strip_dots", False)
         for entry in self._server_entries:
             logo, pill = entry["strip"]
+            if not self._entry_online(entry):   # its last reading no longer holds
+                entry["frame"].connection.setText(
+                    f"<span style='color:#9e9e9e'>●</span> {tr('Offline')}")
             on_strip = bool(entry["server"].get("strip", True))
             logo.setVisible(on_strip)
             pill.setVisible(on_strip)
@@ -390,7 +403,7 @@ class ServersMixin:
             if not on_strip:
                 continue
             block = entry["block"]
-            state = block.strip_state()
+            state = block.strip_state() if self._entry_online(entry) else "offline"
             color, text = pills.get(state, pills["connecting"])
             if dots:   # just a coloured dot (UI configuration)
                 pill.setText("●")

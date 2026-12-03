@@ -15,7 +15,7 @@ from qgis.PyQt.QtWidgets import (QAbstractItemView, QCheckBox, QGridLayout, QHBo
 from qgis.core import QgsSettings
 from qgis.gui import QgsFileWidget, QgsOptionsPageWidget, QgsOptionsWidgetFactory
 
-from . import config_backup
+from . import config_backup, online
 from ..map import room_groups
 from .about import AboutWidget
 from .i18n import tr
@@ -94,6 +94,9 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
             box.setChecked(key in chosen)
         self.chk_strip_dots.setChecked(cfg["strip_dots"])
         self.chk_follow_robot.setChecked(cfg["follow_robot"])
+        kept = online.kept_parts()
+        for part, box in self.offline_keep.items():
+            box.setChecked(part in kept)
         for key, (_, kind) in WIFI_DEFAULTS.items():
             widget = getattr(self, key)
             if kind is bool:
@@ -139,19 +142,25 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
                   "live": tr("Show on map"), "start": tr("Clean everything"),
                   "home": tr("Return to dock"), "zone": tr("Clean a zone…"), "goto": tr("Go to…"),
                   "drive": tr("Drive by hand…"),
-                  "settings": tr("Settings…"), "pick_rooms": tr("Pick rooms on the map"),
+                  "settings": tr("Settings…"), "offline": tr("Stay offline"),
+                  "pick_rooms": tr("Pick rooms on the map"),
                   "place_sensor": tr("Place a sensor on the map"),
                   "edit_restrictions": tr("Edit no-go zones and walls"),
                   "send_restrictions": tr("Send no-go zones and walls to robot…")}
         map_tools = ("pick_rooms", "place_sensor", "edit_restrictions", "send_restrictions")
         self.toolbar_boxes = {}
         grid = QGridLayout()
-        for index, key in enumerate(TOOLBAR_CHOICES):
+        others = [key for key in TOOLBAR_CHOICES if key not in map_tools]
+        rows = (len(others) + 1) // 2
+        for key in TOOLBAR_CHOICES:
             box = QCheckBox(labels[key])
             box.setIcon(icon(APP_ICON if key == "status_panel" else key))
-            if key in map_tools:
+            if key in map_tools:   # the map tools: right column
                 box.setToolTip(tr("Shown in the toolbar while Show on map is on."))
-            grid.addWidget(box, index % 7, index // 7)   # the map tools: right column
+                grid.addWidget(box, map_tools.index(key), 2)
+            else:
+                index = others.index(key)
+                grid.addWidget(box, index % rows, index // rows)
             self.toolbar_boxes[key] = box
         layout.addLayout(grid)
         self.chk_strip_dots = QCheckBox(tr("Servers as a coloured dot instead of an "
@@ -170,6 +179,27 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
         layout.addSpacing(8)
         layout.addWidget(QLabel("<b>" + tr("Map") + "</b>"))
         layout.addWidget(self.chk_follow_robot)
+        # Stay offline: the parts still reached
+        layout.addSpacing(8)
+        layout.addWidget(QLabel("<b>" + tr("Stay offline") + "</b>"))
+        hint = QLabel(tr("“Stay offline” (toolbar, menu, the panel's ⋮ menu) stops every "
+                         "connection when you are away from home; the map, history and "
+                         "recordings kept in the project still work. Still reached while "
+                         "offline:"))
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+        self.offline_keep = {}
+        for part, text, tip in (
+                ("robot", tr("The robot"), tr("Valetudo, the live map, the camera, its SSH")),
+                ("home", tr("Home Assistant"), tr("The Home tab, its frame in the Status tab, "
+                                                  "the sensors on the map")),
+                ("servers", tr("The other servers"), tr("Their frames, web, SSH, remote "
+                                                        "desktop, Wake-on-LAN, Kodi, the "
+                                                        "Raspberry Pi's Wi-Fi maps"))):
+            box = QCheckBox(text)
+            box.setToolTip(tip)
+            layout.addWidget(box)
+            self.offline_keep[part] = box
         layout.addStretch(1)
         self.tabs.insertTab(self.tabs.count() - 2, page, tr("UI configuration"))
 
@@ -341,6 +371,8 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
                                          if box.isChecked()))
         s.setValue(KEY_STRIP_DOTS, self.chk_strip_dots.isChecked())
         s.setValue(KEY_FOLLOW_ROBOT, self.chk_follow_robot.isChecked())
+        online.set_kept_parts([part for part, box in self.offline_keep.items()
+                               if box.isChecked()])
         secrets_changed, failed = False, False
         for key, value in editor.secret_changes():
             if set_secret(key, value):

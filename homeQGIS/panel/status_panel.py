@@ -22,6 +22,7 @@ from qgis.PyQt.QtWidgets import (
 from qgis.core import QgsApplication, QgsSettings
 from qgis.gui import QgsDockWidget
 
+from ..core import online
 from ..core.i18n import tr
 from ..core.icons import APP_ICON, LOGO, icon
 from ..core.manual import open_manual
@@ -324,7 +325,8 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         """Coloured pill with the robot state (on the dock: what it is doing there),
         readable at a glance."""
         color = STATE_COLORS.get(state, "#757575")
-        text = label_or_raw(state_labels(), state) if state else tr("Unknown")
+        text = label_or_raw(state_labels(), state) if state else (
+            tr("Unknown") if online.active("robot") else tr("Offline"))
         detail = self._docked_detail() if state else ""
         if detail:
             text = f"{text} · {detail}"
@@ -401,13 +403,20 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
             live_details.setAutoRaise(True)
             self.header_layout.insertWidget(self.header_layout.indexOf(self.btn_robot_web),
                                             live_details)
+        if "offline" in act:   # in the strip while offline: one click to go online again
+            self.btn_strip_offline = QToolButton()
+            self.btn_strip_offline.setDefaultAction(act["offline"])
+            self.btn_strip_offline.setAutoRaise(True)
+            self.btn_strip_offline.setVisible(False)   # see online_changed
+            self.strip_layout.insertWidget(self.strip_layout.indexOf(self.sep_servers),
+                                           self.btn_strip_offline)
         if "settings" in act:
             settings = QToolButton()
             settings.setDefaultAction(act["settings"])
             settings.setAutoRaise(True)
             self.strip_layout.insertWidget(self.strip_layout.indexOf(self.btn_menu), settings)
         # ⋮ menu: occasional commands
-        for key in ("locate", None, "watch_boot", "reboot", None, "settings"):
+        for key in ("locate", None, "watch_boot", "reboot", None, "offline", "settings"):
             if key is None:
                 self.menu.addSeparator()
             elif key in act:
@@ -606,6 +615,25 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
     def _update_home(self):
         self.home_tab.set_active(self.isVisible()
                                  and self.top_tabs.currentWidget() is self.home_tab)
+
+    def online_changed(self):
+        """"Stay offline" switched (or the parts it keeps changed): what reaches each
+        part stops, or starts again; the strip says "Offline"."""
+        offline = online.is_offline()
+        if getattr(self, "btn_strip_offline", None) is not None:
+            self.btn_strip_offline.setVisible(offline)
+        if self.client is None:
+            self._show_disconnected()
+            self._set_badge(None)
+        for entry in self._server_entries:
+            if self._entry_online(entry):
+                entry["block"].render()   # instead of "Offline", until it answers again
+        self._update_camera()
+        self._update_console()   # (the servers' frames and buttons too)
+        self.home_tab.online_changed()
+        self._update_home()
+        self._update_strip_servers()
+        self._apply_server_state()
 
     def _on_home_problems(self, unavailable, low, soon=0):
         self._set_problem("home_unavailable", tr("{n} Home Assistant device(s) unavailable.")
@@ -861,7 +889,8 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         """Status tab: read every server again now."""
         self.refresh()
         for entry in self._server_entries:
-            entry["block"].refresh()
+            if self._entry_online(entry):
+                entry["block"].refresh()
 
     def refresh(self, *_):
         client = self.client
