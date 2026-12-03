@@ -24,6 +24,7 @@ from qgis.core import QgsSettings
 
 from .stream import CameraStream
 from .recorder import CameraRecorder
+from ..core import online
 from ..core.i18n import tr
 from ..core.project_layers import project_folder
 from ..core.settings import load_settings
@@ -106,6 +107,9 @@ class CameraWidget(QWidget):
     # -- playback -----------------------------------------------------------------
 
     def play(self):
+        if not online.active("robot"):
+            self.lbl_status.setText(tr("Offline: untick “Stay offline” to see the camera."))
+            return
         cfg = load_settings()
         if not cfg["camera_url"]:
             self.lbl_status.setText(tr("No camera URL: set it in the settings."))

@@ -12,6 +12,7 @@ The manager owns a HomeAssistantClient, polls on a timer while active, and emits
 from qgis.PyQt.QtCore import QObject, QTimer, pyqtSignal
 
 from .ha_client import HomeAssistantClient
+from ..core import online
 from ..core.i18n import tr
 from ..core.settings import ha_sensors, ha_token, load_settings, set_ha_sensors
 
@@ -99,6 +100,8 @@ class SensorManager(QObject):
             self._states = {}
             self._emit_items()
             return
+        if not online.active("home"):
+            return   # Stay offline: the values shown are the last ones
         self._ha().get("/states", self._on_states, self._on_error, timeout_ms=8000)
 
     def _on_states(self, data):

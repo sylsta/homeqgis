@@ -34,8 +34,9 @@ KEY_TOOLBAR = "valetudo/toolbar"   # the commands in the plugin's toolbar, comma
 # The commands the toolbar can show, in its order; the map tools (last four) only
 # while "Show on map" is on.
 TOOLBAR_CHOICES = ("status_panel", "live", "start", "home", "zone", "goto", "drive", "settings",
-                   "pick_rooms", "place_sensor", "edit_restrictions", "send_restrictions")
-DEFAULT_TOOLBAR = ("status_panel", "pick_rooms", "place_sensor", "edit_restrictions",
+                   "offline", "pick_rooms", "place_sensor", "edit_restrictions",
+                   "send_restrictions")
+DEFAULT_TOOLBAR = ("status_panel", "offline", "pick_rooms", "place_sensor", "edit_restrictions",
                    "send_restrictions")
 # Home Assistant sensors shown on the map: a JSON list of {entity_id, x, y},
 # x and y in the robot's frame (cm, Valetudo convention). Values come live from HA.

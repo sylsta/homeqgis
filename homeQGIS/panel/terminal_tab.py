@@ -3,6 +3,7 @@
 from qgis.PyQt.QtCore import QDateTime, QUrl
 from qgis.core import QgsSettings
 
+from ..core import online
 from ..core.i18n import tr
 from ..core.settings import NUC_AUTO_LOG_COMMAND, load_settings
 from ..servers import model as servers_model
@@ -114,7 +115,13 @@ class TerminalMixin:
         page = (self.terminal_stack.currentWidget()
                 if self._page_shown(self.tab_terminal) else None)
         for view in self.consoles + self.logs:
-            view.update(self.isVisible(), page)
+            view.update(self.isVisible() and self._view_online(view), page)
+
+    def _view_online(self, view):
+        """May this console or log reach its computer now (Stay offline)?"""
+        entry = next((e for e in self._server_entries if view in e["views"]), None)
+        return online.active(online.server_part(entry["server"]["type"]) if entry is not None
+                             else "robot")
 
     def _add_terminal_pages(self, entry, fresh):
         """Console and log pages in the Terminal tab, for a server with SSH."""

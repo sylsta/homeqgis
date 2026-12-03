@@ -4275,5 +4275,89 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <source>Open the folder of the newest one</source>
         <translation>Ouvrir le dossier du plus récent</translation>
     </message>
+    <message>
+        <source>Offline: untick “Stay offline” to see the camera.</source>
+        <translation>Hors ligne : décochez « Rester hors ligne » pour voir la caméra.</translation>
+    </message>
+    <message>
+        <source>Stay offline</source>
+        <translation>Rester hors ligne</translation>
+    </message>
+    <message>
+        <source>“Stay offline” (toolbar, menu, the panel's ⋮ menu) stops every connection when you are away from home; the map, history and recordings kept in the project still work. Still reached while offline:</source>
+        <translation>« Rester hors ligne » (barre d'outils, menu, menu ⋮ du panneau) coupe toute connexion quand vous n'êtes pas chez vous ; la carte, l'historique et les enregistrements gardés dans le projet restent utilisables. Encore joints hors ligne :</translation>
+    </message>
+    <message>
+        <source>The robot</source>
+        <translation>Le robot</translation>
+    </message>
+    <message>
+        <source>Valetudo, the live map, the camera, its SSH</source>
+        <translation>Valetudo, la carte en direct, la caméra, son SSH</translation>
+    </message>
+    <message>
+        <source>Home Assistant</source>
+        <translation>Home Assistant</translation>
+    </message>
+    <message>
+        <source>The Home tab, its frame in the Status tab, the sensors on the map</source>
+        <translation>L'onglet Maison, son cadre dans l'onglet État, les capteurs sur la carte</translation>
+    </message>
+    <message>
+        <source>The other servers</source>
+        <translation>Les autres serveurs</translation>
+    </message>
+    <message>
+        <source>Their frames, web, SSH, remote desktop, Wake-on-LAN, Kodi, the Raspberry Pi's Wi-Fi maps</source>
+        <translation>Leurs cadres, web, SSH, bureau à distance, Wake-on-LAN, Kodi, les cartes Wi-Fi du Raspberry Pi</translation>
+    </message>
+    <message>
+        <source>Offline: untick “Stay offline” to read Home Assistant.</source>
+        <translation>Hors ligne : décochez « Rester hors ligne » pour lire Home Assistant.</translation>
+    </message>
+    <message>
+        <source>Last read at {time}.</source>
+        <translation>Dernière lecture à {time}.</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>Hors ligne</translation>
+    </message>
+    <message>
+        <source>Offline.</source>
+        <translation>Hors ligne.</translation>
+    </message>
+    <message>
+        <source>Away from home: no connection at all (robot, Home Assistant, servers); what is kept in the project still works. The parts still reached are chosen in the settings (UI configuration).</source>
+        <translation>Hors de chez vous : plus aucune connexion (robot, Home Assistant, serveurs) ; ce qui est gardé dans le projet reste utilisable. Les parties encore jointes se choisissent dans les paramètres (Configuration de l'interface).</translation>
+    </message>
+    <message>
+        <source>Online again: connecting…</source>
+        <translation>De nouveau en ligne : connexion…</translation>
+    </message>
+    <message>
+        <source>the robot</source>
+        <translation>le robot</translation>
+    </message>
+    <message>
+        <source>the servers</source>
+        <translation>les serveurs</translation>
+    </message>
+    <message>
+        <source>Offline: no connection.</source>
+        <translation>Hors ligne : aucune connexion.</translation>
+    </message>
+    <message>
+        <source>Offline: untick “Stay offline” to reach the robot.</source>
+        <translation>Hors ligne : décochez « Rester hors ligne » pour joindre le robot.</translation>
+    </message>
+    <message>
+        <source>Offline: only {parts} still reached.</source>
+        <translation>Hors ligne : seuls restent joints {parts}.</translation>
+    </message>
+    <message>
+        <source>Offline (untick “Stay offline”).</source>
+        <translation>Hors ligne (décochez « Rester hors ligne »).</translation>
+    </message>
 </context>
 </TS>

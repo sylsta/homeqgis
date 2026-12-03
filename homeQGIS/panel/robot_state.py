@@ -8,6 +8,7 @@ import time
 from qgis.PyQt.QtCore import QDateTime
 from qgis.PyQt.QtWidgets import QLabel, QProgressBar
 
+from ..core import online
 from ..core.i18n import tr
 from ..core.ui_loader import set_row_visible as _set_row_visible
 from ..servers import host_info
@@ -58,14 +59,16 @@ class RobotStateMixin:
     """Part of ValetudoPanel (see status_panel.py)."""
 
     def _show_disconnected(self):
-        self.lbl_connection.setText(f"<span style='color:#9e9e9e'>●</span> {tr('Not connected')}")
+        text = tr("Not connected") if online.active("robot") else tr("Offline")
+        self.lbl_connection.setText(f"<span style='color:#9e9e9e'>●</span> {text}")
         self.lbl_robot.setText("")
         self.lbl_robot.setToolTip("")
         self._wifi_html, self._wifi_tip = "", ""
         self._robot_ip, self._host = "", {}
         self.lbl_robot_info.setText("")
         self._update_strip_tip()
-        self.lbl_wifi_now.setText(tr("Not connected."))
+        self.lbl_wifi_now.setText(tr("Not connected.") if online.active("robot")
+                                  else tr("Offline."))
         self.sparkline.clear()
         self._state, self._job, self._battery = None, None, None
         self._update_primary()
