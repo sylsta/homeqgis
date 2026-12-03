@@ -3156,14 +3156,6 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <translation>{n} ouvert(s)</translation>
     </message>
     <message>
-        <source>Drag the tabs, or move the selected one with ▲ ▼: the side tabs of the panel's Robot section follow this order from top to bottom (applied with OK).</source>
-        <translation>Faites glisser les onglets, ou déplacez celui sélectionné avec ▲ ▼ : les onglets latéraux de la section Robot du panneau suivent cet ordre de haut en bas (appliqué avec OK).</translation>
-    </message>
-    <message>
-        <source>Order of the robot's tabs</source>
-        <translation>Ordre des onglets du robot</translation>
-    </message>
-    <message>
         <source>Home</source>
         <translation>Maison</translation>
     </message>
@@ -4370,6 +4362,18 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
     <message>
         <source>(with Show on map)</source>
         <translation>(avec Afficher sur la carte)</translation>
+    </message>
+    <message>
+        <source>Robot tabs</source>
+        <translation>Onglets du robot</translation>
+    </message>
+    <message>
+        <source>Tick the tabs to show; drag them, or move the selected one with ▲ ▼: the side tabs of the panel's Robot section follow this order from top to bottom.</source>
+        <translation>Cochez les onglets à afficher ; faites-les glisser, ou déplacez celui sélectionné avec ▲ ▼ : les onglets latéraux de la section Robot du panneau suivent cet ordre de haut en bas.</translation>
+    </message>
+    <message>
+        <source>Applied with OK.</source>
+        <translation>Appliqué avec OK.</translation>
     </message>
 </context>
 </TS>

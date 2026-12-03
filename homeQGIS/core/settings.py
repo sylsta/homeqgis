@@ -26,6 +26,7 @@ KEY_HISTORY = "valetudo/history"   # record the robot's outings in <project fold
 KEY_VNC_COMMAND = "valetudo/vnc_command"   # remote desktop programs: empty = found
 KEY_RDP_COMMAND = "valetudo/rdp_command"
 KEY_TAB_ORDER = "valetudo/panel_tab_order"   # the robot's side tabs, comma-separated keys
+KEY_TABS_HIDDEN = "valetudo/panel_tabs_hidden"   # the robot's side tabs not shown
 PANEL_TABS = ("clean", "schedule", "history", "camera", "wifi", "maintenance")
 # (their default order; Status and Terminal are in the panel's Servers section)
 KEY_STRIP_DOTS = "valetudo/strip_dots"   # servers in the strip: a dot instead of a label
@@ -138,6 +139,13 @@ def toolbar_keys():
     else:
         chosen = set(str(s.value(KEY_TOOLBAR, "", type=str)).split(","))
     return [key for key in toolbar_order() if key in chosen]
+
+
+def hidden_tabs():
+    """The robot's side tabs unticked in the settings (all shown by default)."""
+    stored = str(QgsSettings().value(KEY_TABS_HIDDEN, "", type=str) or "")
+    hidden = [key for key in stored.split(",") if key in PANEL_TABS]
+    return hidden if len(hidden) < len(PANEL_TABS) else []   # never all of them
 
 
 def tab_order():
