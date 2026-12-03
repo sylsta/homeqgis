@@ -26,9 +26,9 @@ from .settings import (
     DEFAULT_CAMERA_PORT, KEY_ADVANCED, KEY_CAMERA_URL, KEY_CAMERA_VIEWS, KEY_CAMERA_WIDTH,
     KEY_FFMPEG, KEY_FOLLOW_ROBOT, KEY_HISTORY, KEY_INTERVAL, KEY_LIVE_AT_START,
     KEY_NOTIFY_DOCK, KEY_RDP_COMMAND, KEY_RECORD_JOBS, KEY_ROBOT_PROJECT, KEY_STRIP_DOTS,
-    KEY_TAB_ORDER, KEY_TOOLBAR, KEY_TOOLBAR_ORDER, KEY_VNC_COMMAND, PANEL_TABS, PLUGIN_NAME,
+    KEY_TAB_ORDER, KEY_TABS_HIDDEN, KEY_TOOLBAR, KEY_TOOLBAR_ORDER, KEY_VNC_COMMAND, PANEL_TABS, PLUGIN_NAME,
     TOOLBAR_CHOICES, TOOLBAR_MAP_TOOLS, WIFI_DEFAULTS, active_robot_id, default_camera_url, load_settings,
-    save_servers, set_secret, tab_order, toolbar_keys, toolbar_order,
+    save_servers, set_secret, hidden_tabs, tab_order, toolbar_keys, toolbar_order,
 )
 from .ui_loader import load_ui
 
@@ -88,7 +88,8 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
         self.notify_dock.setChecked(cfg["notify_dock"])
         self.record_history.setChecked(cfg["history"])
         self.chk_advanced.setChecked(cfg["advanced_tools"])
-        self._fill_tab_order(tab_order())
+        hidden = hidden_tabs()
+        self._fill_tab_order(tab_order(), [key for key in PANEL_TABS if key not in hidden])
         self._fill_toolbar(toolbar_order(), toolbar_keys())
         self.chk_strip_dots.setChecked(cfg["strip_dots"])
         self.chk_follow_robot.setChecked(cfg["follow_robot"])
@@ -107,29 +108,16 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
     def _build_panel_tab(self):
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.addWidget(QLabel("<b>" + tr("Order of the robot's tabs") + "</b>"))
-        row = QHBoxLayout()
-        self.list_tabs = QListWidget()
-        self.list_tabs.setIconSize(QSize(20, 20))
-        self.list_tabs.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
-        self.list_tabs.setMaximumWidth(260)
-        row.addWidget(self.list_tabs)
-        buttons = QVBoxLayout()
-        self._add_move_buttons(buttons, self.list_tabs)
-        row.addLayout(buttons)
-        row.addStretch(1)
-        layout.addLayout(row)
-        default = QPushButton(tr("Default order"))
-        default.clicked.connect(lambda: self._fill_tab_order(list(PANEL_TABS)))
-        layout.addWidget(default, 0, Qt.AlignmentFlag.AlignLeft)
-        hint = QLabel(tr("Drag the tabs, or move the selected one with ▲ ▼: the side tabs of "
-                         "the panel's Robot section follow this order from top to bottom "
-                         "(applied with OK)."))
-        hint.setWordWrap(True)
-        layout.addWidget(hint)
-        # The plugin's toolbar: which commands it shows
-        layout.addSpacing(8)
-        layout.addWidget(QLabel("<b>" + tr("Toolbar") + "</b>"))
+        # The robot's side tabs and the toolbar: two lists side by side, to tick and order
+        columns = QHBoxLayout()
+        self.list_tabs, tabs_default = self._ordered_list(
+            columns, tr("Robot tabs"), tr("Tick the tabs to show; drag them, or move the "
+                                         "selected one with ▲ ▼: the side tabs of the "
+                                         "panel's Robot section follow this order from top "
+                                         "to bottom."))
+        tabs_default.clicked.connect(lambda: self._fill_tab_order(
+            list(PANEL_TABS), self._tab_order_on_screen(checked_only=True)))
+        self.list_tabs.itemChanged.connect(self._keep_one_tab)
         labels = {"status_panel": tr("{name} panel").format(name=PLUGIN_NAME),
                   "live": tr("Show on map"), "start": tr("Clean everything"),
                   "home": tr("Return to dock"), "zone": tr("Clean a zone…"), "goto": tr("Go to…"),
@@ -140,34 +128,21 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
                   "edit_restrictions": tr("Edit no-go zones and walls"),
                   "send_restrictions": tr("Send no-go zones and walls to robot…")}
         self._toolbar_labels = labels
-        row = QHBoxLayout()
-        self.list_toolbar = QListWidget()
-        self.list_toolbar.setIconSize(QSize(20, 20))
-        self.list_toolbar.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
-        self.list_toolbar.setMaximumWidth(320)
-        self.list_toolbar.setMinimumHeight(240)
-        row.addWidget(self.list_toolbar)
-        buttons = QVBoxLayout()
-        self._add_move_buttons(buttons, self.list_toolbar)
-        row.addLayout(buttons)
-        row.addStretch(1)
-        layout.addLayout(row)
-        default = QPushButton(tr("Default order"))
-        default.clicked.connect(lambda: self._fill_toolbar(
+        self.list_toolbar, toolbar_default = self._ordered_list(
+            columns, tr("Toolbar"), tr("Tick the commands to show; drag them, or move the "
+                                      "selected one with ▲ ▼, to order the toolbar from left "
+                                      "to right. The map tools appear while Show on map is "
+                                      "on; the advanced ones only with Advanced tools."))
+        toolbar_default.clicked.connect(lambda: self._fill_toolbar(
             list(TOOLBAR_CHOICES), self._toolbar_on_screen(checked_only=True)))
-        layout.addWidget(default, 0, Qt.AlignmentFlag.AlignLeft)
+        layout.addLayout(columns)
+        layout.addWidget(QLabel(tr("Applied with OK.")))
         self.chk_strip_dots = QCheckBox(tr("Servers as a coloured dot instead of an "
                                            "On the air / Off the air label"))
         self.chk_strip_dots.setToolTip(tr("Takes less room; hover the dot for the details."))
         self.chk_follow_robot = QCheckBox(tr("Keep the robot in view while Show on map is on"))
         self.chk_follow_robot.setToolTip(tr("Recentres the map when the robot nears the edge "
                                             "of the view. Off: the map stays where you put it."))
-        note = QLabel(tr("Tick the commands to show; drag them, or move the selected one with "
-                         "▲ ▼, to order the toolbar from left to right. The map tools appear "
-                         "while Show on map is on; the advanced ones only with Advanced "
-                         "tools."))
-        note.setWordWrap(True)
-        layout.addWidget(note)
         layout.addSpacing(8)
         layout.addWidget(QLabel("<b>" + tr("Status strip") + "</b>"))
         layout.addWidget(self.chk_strip_dots)
@@ -198,19 +173,56 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
         layout.addStretch(1)
         self.tabs.insertTab(self.tabs.count() - 2, page, tr("UI configuration"))
 
-    def _fill_tab_order(self, order):
+    def _fill_tab_order(self, order, shown):
+        """The robot's side tabs, in this order, ticked when shown."""
         labels = {"status": tr("Status"), "clean": tr("Clean"), "schedule": tr("Schedule"),
                   "history": tr("History"), "wifi": tr("Wi-Fi"), "camera": tr("Camera"),
                   "maintenance": tr("Maintenance"), "terminal": tr("Terminal")}
+        self.list_tabs.blockSignals(True)   # (no _keep_one_tab while filling)
         self.list_tabs.clear()
         for key in order:
             item = QListWidgetItem(icon(f"tab_{key}"), labels.get(key, key))
             item.setData(Qt.ItemDataRole.UserRole, key)
+            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            item.setCheckState(Qt.CheckState.Checked if key in shown
+                               else Qt.CheckState.Unchecked)
             self.list_tabs.addItem(item)
+        self.list_tabs.blockSignals(False)
 
-    def _tab_order_on_screen(self):
-        return [self.list_tabs.item(i).data(Qt.ItemDataRole.UserRole)
-                for i in range(self.list_tabs.count())]
+    def _tab_order_on_screen(self, checked_only=False):
+        items = [self.list_tabs.item(i) for i in range(self.list_tabs.count())]
+        return [item.data(Qt.ItemDataRole.UserRole) for item in items
+                if not checked_only or item.checkState() == Qt.CheckState.Checked]
+
+    def _ordered_list(self, columns, title, hint):
+        """A column of the UI configuration tab: a title, a list to tick and order (with
+        ▲ ▼), a Default order button and a hint. Returns the list and the button."""
+        column = QVBoxLayout()
+        column.addWidget(QLabel("<b>" + title + "</b>"))
+        row = QHBoxLayout()
+        widget = QListWidget()
+        widget.setIconSize(QSize(20, 20))
+        widget.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
+        widget.setMinimumHeight(240)
+        row.addWidget(widget, 1)
+        buttons = QVBoxLayout()
+        self._add_move_buttons(buttons, widget)
+        row.addLayout(buttons)
+        column.addLayout(row)
+        default = QPushButton(tr("Default order"))
+        column.addWidget(default, 0, Qt.AlignmentFlag.AlignLeft)
+        label = QLabel(hint)
+        label.setWordWrap(True)
+        column.addWidget(label)
+        column.addStretch(1)
+        columns.addLayout(column, 1)
+        return widget, default
+
+    def _keep_one_tab(self, item):
+        """At least one robot tab stays shown."""
+        if item.checkState() == Qt.CheckState.Unchecked \
+                and not self._tab_order_on_screen(checked_only=True):
+            item.setCheckState(Qt.CheckState.Checked)
 
     @staticmethod
     def _add_move_buttons(layout, widget):
@@ -396,6 +408,9 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
         s.setValue(KEY_HISTORY, self.record_history.isChecked())
         s.setValue(KEY_ADVANCED, self.chk_advanced.isChecked())
         s.setValue(KEY_TAB_ORDER, ",".join(self._tab_order_on_screen()))
+        shown = self._tab_order_on_screen(checked_only=True)
+        s.setValue(KEY_TABS_HIDDEN, ",".join(key for key in self._tab_order_on_screen()
+                                             if key not in shown))
         s.setValue(KEY_TOOLBAR_ORDER, ",".join(self._toolbar_on_screen()))
         s.setValue(KEY_TOOLBAR, ",".join(self._toolbar_on_screen(checked_only=True)))
         s.setValue(KEY_STRIP_DOTS, self.chk_strip_dots.isChecked())

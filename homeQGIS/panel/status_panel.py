@@ -26,7 +26,7 @@ from ..core import online
 from ..core.i18n import tr
 from ..core.icons import APP_ICON, LOGO, icon
 from ..core.manual import open_manual
-from ..core.settings import KEY_ADVANCED, load_settings, tab_order
+from ..core.settings import KEY_ADVANCED, PANEL_TABS, hidden_tabs, load_settings, tab_order
 from ..core.ui_loader import load_ui, set_row_visible as _set_row_visible
 from ..history.tab import HistoryTab
 from ..home.tab import HomeTab
@@ -264,7 +264,7 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self._set_tab_shown("terminal", False)   # see open_terminal
         last = QgsSettings().value(KEY_TAB, "clean", type=str)
         last = {"care": "maintenance", "system": "maintenance", "terminal": "status"}.get(last, last)
-        if last in self._tab_keys:
+        if last in self._tab_keys and last not in hidden_tabs():
             self.tabs.setCurrentIndex(self._tab_keys.index(last))
         self.tabs.currentChanged.connect(self._on_tab_changed)
         top = QgsSettings().value(KEY_TOP_TAB, "robot", type=str)
@@ -522,7 +522,9 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         return label, row
 
     def _apply_tab_order(self):
-        """The side tabs in the order chosen in the settings (Panel tab)."""
+        """The side tabs in the order chosen in the settings (UI configuration), the
+        unticked ones hidden (shown again for the session when something asks for
+        them: show_tab)."""
         bar = self.tabs.tabBar()
         current = self.tabs.currentWidget()
         self.tabs.blockSignals(True)
@@ -531,8 +533,18 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
             if source != target:
                 bar.moveTab(source, target)
                 self._tab_keys.insert(target, self._tab_keys.pop(source))
+        hidden = hidden_tabs()
+        for key in self._tab_keys:
+            if key in PANEL_TABS:
+                self._set_tab_shown(key, key not in hidden)
+        if current is not None and self._tab_key_of(current) in hidden:
+            current = next((self._tab_pages[k] for k in self._tab_keys
+                            if k in PANEL_TABS and k not in hidden), current)
         self.tabs.setCurrentWidget(current)
         self.tabs.blockSignals(False)
+
+    def _tab_key_of(self, page):
+        return next((k for k, p in getattr(self, "_tab_pages", {}).items() if p is page), None)
 
     # -- top-level tabs: 🤖 Robot · 🏠 Home · 🖥 Servers ---------------------------------
 
@@ -654,6 +666,8 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self.top_tabs.setCurrentWidget(self._top_pages[self._top_for(key)])
         page = self._tab_pages.get(key)
         if page is not None:
+            if key in PANEL_TABS:
+                self._set_tab_shown(key, True)   # hidden in the settings, but asked for
             self._tabs_for(key).setCurrentWidget(page)
 
     def _update_primary(self, *_):
