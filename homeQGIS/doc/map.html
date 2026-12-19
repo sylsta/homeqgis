@@ -1,0 +1,1684 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A home control centre in QGIS — Valetudo robot, Home Assistant, servers">
+      
+      
+      
+        <link rel="canonical" href="https://sylsta.github.io/homeqgis/map.html">
+      
+      
+        <link rel="prev" href="robot/maintenance.html">
+      
+      
+        <link rel="next" href="home.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="images/logo.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>On the map - HomeQGIS — user manual</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#on-the-map" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="index.html" title="HomeQGIS — user manual" class="md-header__button md-logo" aria-label="HomeQGIS — user manual" data-md-component="logo">
+      
+  <img src="images/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            HomeQGIS — user manual
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              On the map
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sylsta/homeqgis" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sylsta/homeqgis
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="index.html" title="HomeQGIS — user manual" class="md-nav__button md-logo" aria-label="HomeQGIS — user manual" data-md-component="logo">
+      
+  <img src="images/logo.png" alt="logo">
+
+    </a>
+    HomeQGIS — user manual
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sylsta/homeqgis" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    sylsta/homeqgis
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="install.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="first-steps.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First steps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="panel.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The panel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The robot
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The robot
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="robot/clean.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Clean
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="robot/schedule.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schedule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="robot/history.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    History
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="robot/camera.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Camera
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="robot/wifi.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wi-Fi
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="robot/maintenance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Maintenance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On the map
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="map.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On the map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#show-on-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Show on map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#measuring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measuring
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#map-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Map tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sensors-on-the-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sensors on the map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-go-zones-and-virtual-walls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No-go zones and virtual walls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#obstacles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Obstacles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#obstacle-diary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Obstacle diary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#camera-views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Camera views
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-history-tells" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the history tells
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#map-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Map changes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-walls-as-lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The walls as lines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-robots-map-itself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The robot's map itself
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#saved-with-the-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Saved with the project
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="home.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="servers.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="app.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HomeQGIS as an app
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="settings.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="files.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extras
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extras
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="extras/robot-recorder.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wi-Fi recorder on the robot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="extras/pi-wifi-maps.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wi-Fi maps on a Raspberry Pi
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="extras/uptime-kuma.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Uptime Kuma on the Pi
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#show-on-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Show on map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#measuring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measuring
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#map-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Map tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sensors-on-the-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sensors on the map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-go-zones-and-virtual-walls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No-go zones and virtual walls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#obstacles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Obstacles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#obstacle-diary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Obstacle diary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#camera-views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Camera views
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-history-tells" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the history tells
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#map-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Map changes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-walls-as-lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The walls as lines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-robots-map-itself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The robot's map itself
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#saved-with-the-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Saved with the project
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="on-the-map">On the map<a class="headerlink" href="#on-the-map" title="Permanent link">&para;</a></h1>
+<p>The robot's map is shown as real QGIS layers, in the robot's own frame (in
+centimetres), in a <em>Valetudo</em> group:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Valetudo - map</em></td>
+<td>rooms, walls, floor (one colour per room, with its name)</td>
+</tr>
+<tr>
+<td><em>Valetudo - zones</em></td>
+<td>the robot's no-go and no-mop zones, as Valetudo shows them</td>
+</tr>
+<tr>
+<td><em>Valetudo - lines</em></td>
+<td>the robot's path, its predicted path, virtual walls</td>
+</tr>
+<tr>
+<td><em>Valetudo - robot</em></td>
+<td>the robot and its dock</td>
+</tr>
+<tr>
+<td><em>Valetudo - obstacles</em></td>
+<td>what the robot avoided: type, confidence, photo (see below)</td>
+</tr>
+<tr>
+<td><em>Valetudo - sensors</em></td>
+<td>Home Assistant sensors you placed</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="The robot's map in QGIS" src="images/map.png" /></p>
+<h2 id="show-on-map">Show on map<a class="headerlink" href="#show-on-map" title="Permanent link">&para;</a></h2>
+<p><strong>🗺 Show on map</strong> (in the status strip) loads the map and refreshes the robot live:
+Valetudo pushes the map and the robot's state as they change, so the position, the
+status and the dock follow within a second (when that live stream cannot be
+opened, the plugin asks every few seconds instead, as before).
+The map stays where you put it; to keep the robot in view (recentring only when it
+nears the edge), tick <em>Keep the robot in view</em> in the settings, <em>UI configuration</em>.
+Click again to stop.</p>
+<p>In a project that has never been saved, it first offers to open the
+<a href="first-steps.html#the-robot-project">robot project</a>, or to save this one as the robot
+project: the map is kept next to it.</p>
+<p>When QGIS starts without a project, it can open the robot project and turn Show on
+map on once the robot answers (within a minute): tick <em>When QGIS starts without a
+project, open the robot project…</em> in the settings, <em>Robot</em> tab, <em>General</em>. A project
+you open yourself is left untouched.</p>
+<p>While it is on:</p>
+<ul>
+<li>the <strong>map tools</strong> appear in the HomeQGIS toolbar (those ticked in the settings'
+  <a href="settings.html#ui-configuration">UI configuration</a>);</li>
+<li>a small <strong>status card</strong> (state, battery, job) sits in the map's top right corner,
+  so you can follow the robot with the panel closed.</li>
+</ul>
+<h2 id="measuring">Measuring<a class="headerlink" href="#measuring" title="Permanent link">&para;</a></h2>
+<p>The robot's frame is a coordinate system of its own, in centimetres (a transverse
+Mercator centred on 0,0, exact to well under a millimetre over a home), and the
+project measures on the plane (<em>Project › Properties › General</em>, ellipsoid <em>None</em>).
+So QGIS's measure tool, the scale bar, <code>$length</code> and <code>$area</code> give real distances and
+areas: choose metres in the measure tool. The plugin sets this when it shows the
+map; layers made before it had no coordinate system and get this one.</p>
+<p>Do not put an online base map (OpenStreetMap…) under it: the home would appear off
+the coast of Africa, where 0,0 is. The robot's map is not georeferenced.</p>
+<h2 id="map-tools">Map tools<a class="headerlink" href="#map-tools" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="" src="images/icon-pick-rooms.png" width="20" /> <strong>Pick rooms on the map</strong></td>
+<td>Click a room to tick or untick it in the Clean tab, which the panel then shows; right-click it for its menu (rename, join, split).</td>
+</tr>
+<tr>
+<td><img alt="" src="images/icon-place-sensor.png" width="20" /> <strong>Place a sensor on the map</strong></td>
+<td>Click a point, choose a Home Assistant sensor: it shows there with its live value. Right-click a sensor to remove it.</td>
+</tr>
+<tr>
+<td><img alt="" src="images/icon-edit-restrictions.png" width="20" /> <strong>Edit no-go zones and walls</strong></td>
+<td>Advanced tool, see below.</td>
+</tr>
+<tr>
+<td><img alt="" src="images/icon-send-restrictions.png" width="20" /> <strong>Send no-go zones and walls to robot…</strong></td>
+<td>Advanced tool, see below.</td>
+</tr>
+</tbody>
+</table>
+<p>Zone and Go to tools (from the Clean tab) switch back to the Pan tool after each use.</p>
+<h2 id="sensors-on-the-map">Sensors on the map<a class="headerlink" href="#sensors-on-the-map" title="Permanent link">&para;</a></h2>
+<p><strong>Place a sensor on the map</strong> needs the Home Assistant server's access token. It
+lists Home Assistant's <code>sensor</code> and <code>binary_sensor</code> entities (temperature, humidity,
+door, motion, leak…); the value is refreshed every 15 s while <em>Show on map</em> is on.
+To move one, remove it and place it again. Positions are kept in the plugin's
+settings, so they follow you from one project to another.</p>
+<h2 id="no-go-zones-and-virtual-walls">No-go zones and virtual walls<a class="headerlink" href="#no-go-zones-and-virtual-walls" title="Permanent link">&para;</a></h2>
+<p><em>Edit no-go zones and walls</em> loads the robot's restrictions into two editable
+layers: <em>no-go zones</em> (polygons, <em>No-go</em> or <em>No-mop</em>) and <em>virtual walls</em> (lines).
+Edit them with the usual QGIS tools (add, move vertices, snapping, undo). A bar at
+the top of the map offers <strong>Send to robot…</strong> (after a confirmation, they replace the
+robot's restrictions) and <strong>Discard changes</strong>.</p>
+<p>Valetudo needs 4 corners per zone and 2 points per wall: other shapes are converted
+(bounding rectangle, line ends), and the confirmation says so.</p>
+<h2 id="obstacles">Obstacles<a class="headerlink" href="#obstacles" title="Permanent link">&para;</a></h2>
+<p>When the robot recognises obstacles (shoes, cables, pet waste…; robots with an AI
+camera), Valetudo puts them on its map and the plugin shows them in <em>Valetudo -
+obstacles</em>: orange triangles labelled with their type, outlined in white when the
+robot took a photo. The attribute table gives <code>kind</code>, <code>confidence</code> (%) and
+<code>photo</code>. <strong>Show the photo</strong> (an action of the layer: right-click the obstacle with
+the Identify tool, or in the attribute table) asks the robot for it.</p>
+<p>The robot does not see everything with its lidar as obstacles: only what it
+recognised. Its raw lidar scans are not available (Valetudo does not have them).</p>
+<h2 id="obstacle-diary">Obstacle diary<a class="headerlink" href="#obstacle-diary" title="Permanent link">&para;</a></h2>
+<p>The map only shows the obstacles of the moment. The plugin keeps every one the
+robot reports in <em>Obstacle diary</em> (<code>map/obstacle_diary.gpkg</code>, once the project is
+saved): type, confidence, first and last seen, and its photo, downloaded once into
+<code>map/obstacles/</code>. The points are semi-transparent: where things are often left on
+the floor, they pile up and darken. Hover one (map tips on, <em>View › Show Map Tips</em>)
+to see the photo, or use its action <em>Open the photo</em>. Filter the table on <code>kind</code>
+("Sock", "Cable"…) or on a date to find something.</p>
+<h2 id="camera-views">Camera views<a class="headerlink" href="#camera-views" title="Permanent link">&para;</a></h2>
+<p>While the camera plays and the robot is out — every recorded job does it — the
+plugin keeps a frame every metre, in <em>Camera views</em> (<code>views/</code> next to the
+project): a small triangle where the robot was, pointing where it looked. Hover
+it (map tips on) to see the image; its action <em>Open the image</em> opens it. A
+street view of your home, at robot height. Untick <em>Place what the camera sees on
+the map</em> in the settings (<em>Robot</em> tab, camera) to stop it; a job of a few hundred
+metres keeps some hundreds of small images.</p>
+<h2 id="what-the-history-tells">What the history tells<a class="headerlink" href="#what-the-history-tells" title="Permanent link">&para;</a></h2>
+<p>From <em>Plugins › HomeQGIS</em>, over the last days you choose (30 by default):</p>
+<ul>
+<li><strong>Days since each place was cleaned…</strong> — the floor coloured by how long since
+  the robot last cleaned it: green today, then yellow, orange, red, and hatched
+  dark red where it did not clean at all in those days. Its paths are widened to
+  the strip it cleans (about 32 cm). The corners it never reaches show at once.</li>
+<li><strong>Where the robot has trouble…</strong> — orange circles where it got stuck (it stayed
+  within 30 cm for 45 s or more while working) and red crosses where it went
+  into error. Where the circles pile up, something is in the way: a cable, a chair,
+  the edge of a rug.</li>
+</ul>
+<p>Both need the history, recorded by the plugin while QGIS runs (see
+<a href="robot/history.html">History</a>).</p>
+<h2 id="map-changes">Map changes<a class="headerlink" href="#map-changes" title="Permanent link">&para;</a></h2>
+<p>The plugin keeps the first map of each day in <code>map/versions/</code> (once the project
+is saved). <em>Plugins › HomeQGIS › <strong>Compare the map with an earlier day…</strong></em> shows
+in a <em>Map changes since …</em> layer what differs from the map of the day you choose:</p>
+<table>
+<thead>
+<tr>
+<th>Colour</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>red</td>
+<td>wall or furniture that was not there (a moved chair, a closed door)</td>
+</tr>
+<tr>
+<td>blue</td>
+<td>wall or furniture that went away</td>
+</tr>
+<tr>
+<td>green</td>
+<td>floor the robot now reaches</td>
+</tr>
+<tr>
+<td>orange</td>
+<td>floor it no longer reaches</td>
+</tr>
+</tbody>
+</table>
+<p>The map is redrawn at each run, so small shifts (about a pixel, 7.5 cm) and pieces
+under 100 cm² of wall or 0.05 m² of floor are not counted as changes. The table
+gives each change's area in m².</p>
+<h2 id="the-walls-as-lines">The walls as lines<a class="headerlink" href="#the-walls-as-lines" title="Permanent link">&para;</a></h2>
+<p><em>Plugins › HomeQGIS › <strong>Draw the walls as lines</strong></em> draws the outline of the floor,
+simplified, in <em>Valetudo - wall lines</em>: the walls as seen from inside the rooms,
+with their length in m, for plans and measurements. It is kept in
+<code>map/robot_map.gpkg</code> once the project is saved; run it again after a new map.</p>
+<h2 id="the-robots-map-itself">The robot's map itself<a class="headerlink" href="#the-robots-map-itself" title="Permanent link">&para;</a></h2>
+<p>In <em>Plugins › HomeQGIS</em>, shown only for robots that offer them:</p>
+<ul>
+<li><strong>Map snapshots…</strong> — the copies of its map the robot keeps (some Roborock
+  robots): <strong>Show on the map</strong> draws one over the current map, in a <em>Map snapshot
+  of …</em> layer, and <strong>Restore…</strong> puts it back on the robot (asked first).</li>
+<li><strong>New mapping pass…</strong> — the robot explores the home to draw its map again,
+  without cleaning (Eureka J15, some Midea, Dreame and Roborock robots).</li>
+<li><strong>Reset the map…</strong> — deletes the robot's map, with its rooms and their names,
+  the no-go zones and the schedules that clean given rooms (asked twice).</li>
+</ul>
+<p>When the robot finds that the home has changed and draws a new map (some Dreame
+robots), a message asks whether to <strong>keep the new map</strong> or <strong>keep the old one</strong>.
+<em>Compare the map with an earlier day</em> helps to see what changed.</p>
+<h2 id="saved-with-the-project">Saved with the project<a class="headerlink" href="#saved-with-the-project" title="Permanent link">&para;</a></h2>
+<p>Once the project is saved:</p>
+<ul>
+<li>the map (rooms, walls, floor) and its zones are kept in
+  <code>map/robot_map.gpkg</code> next to the project, so they show when the project is reopened,
+  even with the robot off;</li>
+<li>each version of the map (after a new mapping) is also kept as
+  <code>map/robot_map_&lt;map id&gt;.gpkg</code>; the outings of the history carry the same map id.</li>
+</ul>
+<p>The robot, its path and the sensors stay temporary layers, filled while the robot
+answers. Reopening a project reuses its layers instead of adding a second set.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="robot/maintenance.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Maintenance">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Maintenance
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="home.html" class="md-footer__link md-footer__link--next" aria-label="Next: The home">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                The home
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Sylvain THÉRY — GPL-2.0-or-later
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy", "toc.follow"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
