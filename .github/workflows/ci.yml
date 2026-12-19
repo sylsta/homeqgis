@@ -62,7 +62,14 @@ jobs:
           for qm in "$RUNNER_TEMP"/qm/*.qm; do
             committed="homeQGIS/resources/i18n/$(basename "$qm")"
             if ! cmp -s "$qm" "$committed"; then
-              echo "::error file=$committed::not compiled from the current .ts: run make translations and commit it (or take it from the translations-qm artifact)"
+              echo "::error file=$committed::not compiled from the current .ts: run make translations and commit it (or take it from the translations-qm artifact, or from this log: base64 below)"
+              # the right file, as text (for those who can read this log but not download
+              # the artifact): between the markers, base64 -d gives it back
+              echo "::group::$(basename "$qm") in base64"
+              echo "-----BEGIN $(basename "$qm")-----"
+              base64 -w 100 "$qm"
+              echo "-----END $(basename "$qm")-----"
+              echo "::endgroup::"
               status=1
             fi
           done
