@@ -12,8 +12,8 @@ from qgis.PyQt.QtGui import QDesktopServices
 
 from .paths import PLUGIN_DIR
 
-ONLINE = "https://sylsta.github.io/homeqgis/"
-LOCAL = os.path.join(PLUGIN_DIR, "doc")
+ONLINE = "https://homeqgis.readthedocs.io/"
+LOCAL = os.path.join(PLUGIN_DIR, "resources", "help")
 
 
 def manual_url(page="index.html"):

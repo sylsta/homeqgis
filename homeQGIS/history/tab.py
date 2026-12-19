@@ -20,10 +20,10 @@ from qgis.core import (
     QgsVectorLayer,
 )
 
-from ..core.coords import robot_crs
+from ..toolbelt.coords import robot_crs
 from .logic import format_duration, period_days, summarize, week_key
 from .store import day_path, history_folder, read_outings
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 ROOT_GROUP_KEY = "domotiqgis/history"      # custom property of our layer groups
 LAYER_KEY = "domotiqgis/history_layer"     # custom property of our layers: "<day> <name>"

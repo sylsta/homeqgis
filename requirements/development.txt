@@ -1,0 +1,4 @@
+# Development: code style hooks (.pre-commit-config.yaml), then the other lists
+pre-commit>=3
+-r documentation.txt
+-r testing.txt

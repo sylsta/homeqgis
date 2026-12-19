@@ -2320,10 +2320,6 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <translation>introuvable (terminal, redémarrage)</translation>
     </message>
     <message>
-        <source>Documentation and source code</source>
-        <translation>Documentation et code source</translation>
-    </message>
-    <message>
         <source>Report a problem</source>
         <translation>Signaler un problème</translation>
     </message>
@@ -4406,6 +4402,10 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
     <message>
         <source>Cleaning: {rooms}</source>
         <translation>Nettoyage : {rooms}</translation>
+    </message>
+    <message>
+        <source>Source code</source>
+        <translation>Code source</translation>
     </message>
 </context>
 </TS>

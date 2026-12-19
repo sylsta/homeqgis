@@ -24,12 +24,12 @@ from qgis.PyQt.QtWidgets import (
 from qgis.core import QgsApplication, QgsSettings
 from qgis.gui import QgsDockWidget
 
-from ..core import online
-from ..core.i18n import tr
-from ..core.icons import APP_ICON, LOGO, icon
-from ..core.manual import open_manual
-from ..core.settings import KEY_ADVANCED, PANEL_TABS, hidden_tabs, load_settings, tab_order
-from ..core.ui_loader import load_ui, set_row_visible as _set_row_visible
+from ..toolbelt import online
+from ..toolbelt.i18n import tr
+from ..toolbelt.icons import APP_ICON, LOGO, icon
+from ..toolbelt.manual import open_manual
+from ..toolbelt.settings import KEY_ADVANCED, PANEL_TABS, hidden_tabs, load_settings, tab_order
+from ..toolbelt.ui_loader import load_ui, set_row_visible as _set_row_visible
 from ..history.tab import HistoryTab
 from ..home.tab import HomeTab
 from ..servers.remote_desktop import RemoteDesktop
@@ -61,7 +61,7 @@ TOP_TABS = ("robot", "home", "servers")
 SERVER_TABS = ("status", "terminal")     # side tabs of the Servers section
 KEY_COMPACT = "valetudo/panel_compact"       # compact mode: strip and big button only
 
-# Layout: ui/status_panel.ui (Qt Designer). The code fills it at run time and
+# Layout: gui/status_panel.ui (Qt Designer). The code fills it at run time and
 # relies on these object names.
 UI_WIDGETS = (
     # strip, details, action bar
@@ -495,7 +495,7 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         return super().eventFilter(obj, event)
 
     def show_about(self, *_):
-        from ..core.about import AboutDialog
+        from ..gui.dlg_about import AboutDialog
         AboutDialog(self).exec()
 
     def _on_advanced_toggled(self, on):
@@ -698,7 +698,7 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
             key, text, tip = ("start", tr("Start cleaning all rooms"),
                               tr("Start cleaning the whole home."))
         self._primary_key = key
-        self.btn_primary.setIcon(icon(key))   # icons/start.svg, icons/pause.svg
+        self.btn_primary.setIcon(icon(key))   # resources/images/start.svg, resources/images/pause.svg
         self.btn_primary.setText(text)
         self.btn_primary.setToolTip(tip)
         self.btn_primary.setEnabled(self.client is not None and key in act

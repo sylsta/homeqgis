@@ -22,8 +22,8 @@ from qgis.core import (
     QgsRasterLayer, QgsVectorLayer,
 )
 
-from ..core.coords import robot_crs, v2q
-from ..core.i18n import tr
+from ..toolbelt.coords import robot_crs, v2q
+from ..toolbelt.i18n import tr
 from .survey import style_wifi_points, style_wifi_raster
 
 LOCAL_DIR = "valetudo_wifi_maps"

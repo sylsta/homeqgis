@@ -19,7 +19,7 @@ from qgis.PyQt.QtWidgets import (QFormLayout, QHBoxLayout, QLabel, QMessageBox,
 from qgis.gui import QgsCollapsibleGroupBox
 
 from ..history.logic import format_duration
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 POLL_MS = 3000          # the updater's state, while it works
 POLL_LIMIT = 40         # …at most this many times (2 minutes)

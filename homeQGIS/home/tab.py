@@ -23,12 +23,12 @@ from qgis.core import Qgis, QgsApplication, QgsMessageLog, QgsSettings
 
 from . import ha_history
 from . import ha_home
-from ..core import online
+from ..toolbelt import online
 from ..panel.charts import color, sparkline_pixmap
 from .ha_client import UNAUTHORISED, HomeAssistantClient
 from .detail import ON_STATES, DetailPane
-from ..core.i18n import tr
-from ..core.settings import load_settings, secret
+from ..toolbelt.i18n import tr
+from ..toolbelt.settings import load_settings, secret
 
 REFRESH_MS = 15_000
 BUSY_GIVE_UP_S = 45      # an answer not back after this: asked again

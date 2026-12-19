@@ -30,13 +30,13 @@ from qgis.core import (
     QgsVectorLayerSimpleLabeling,
 )
 
-from ..core.coords import robot_crs, v2q
+from ..toolbelt.coords import robot_crs, v2q
 from ..history.logic import map_fingerprint
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 from . import changes as map_changes
-from ..core.project_layers import (adopt, make_permanent, new_feature, project_folder,
+from ..toolbelt.project_layers import (adopt, make_permanent, new_feature, project_folder,
                              replace_features, tag, write_gpkg)
-from ..core.paths import PLUGIN_PACKAGE
+from ..toolbelt.paths import PLUGIN_PACKAGE
 
 GROUP_NAME = "Valetudo"
 AREA_ENTITIES = {"no_go_area", "no_mop_area", "active_zone"}

@@ -14,7 +14,7 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.core import QgsSettings
 
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 from ..valetudo import schedule
 from ..valetudo.schedule_view import WeekView
 from ..valetudo.timer_dialog import TimerDialog, day_names, format_offset, utc_offset_minutes

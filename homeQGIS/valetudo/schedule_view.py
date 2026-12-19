@@ -9,7 +9,7 @@ from qgis.PyQt.QtCore import QPointF, QRectF, Qt, pyqtSignal
 from qgis.PyQt.QtGui import QColor, QFont, QPainter, QPen
 from qgis.PyQt.QtWidgets import QSizePolicy, QWidget
 
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 FIRST_HOUR, LAST_HOUR = 6, 24     # the visible part of the day
 BLOCK_MINUTES = 50                 # drawn length of a cleaning (Valetudo has none)

@@ -10,7 +10,7 @@ from qgis.PyQt import uic
 
 from .paths import PLUGIN_DIR
 
-UI_DIR = os.path.join(PLUGIN_DIR, "ui")
+UI_DIR = os.path.join(PLUGIN_DIR, "gui")   # the Qt Designer forms
 
 
 def load_ui(name, widget, required=()):

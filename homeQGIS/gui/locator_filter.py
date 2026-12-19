@@ -14,8 +14,8 @@ import unicodedata
 
 from qgis.core import QgsLocatorFilter, QgsLocatorResult
 
-from .i18n import tr
-from .settings import PLUGIN_NAME
+from ..toolbelt.i18n import tr
+from ..toolbelt.settings import PLUGIN_NAME
 
 PREFIX = "hqg"   # QGIS wants at least 3 letters for a plugin's prefix
 

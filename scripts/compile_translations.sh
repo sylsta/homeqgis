@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Compile homeQGIS/i18n/*.ts into .qm files loaded by the plugin.
+# Compile homeQGIS/resources/i18n/*.ts into .qm files loaded by the plugin.
 # Needs Qt's lrelease (Debian/Ubuntu: qttools5-dev-tools or qt6-l10n-tools;
 # Windows/OSGeo4W: shipped with the Qt tools).
 set -eu
@@ -18,6 +18,6 @@ if [ -z "$LRELEASE" ]; then
     exit 1
 fi
 
-for ts in homeQGIS/i18n/*.ts; do
+for ts in homeQGIS/resources/i18n/*.ts; do
     "$LRELEASE" "$ts" -qm "${ts%.ts}.qm"
 done

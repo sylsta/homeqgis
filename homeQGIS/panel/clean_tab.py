@@ -5,8 +5,8 @@ from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import QAbstractItemView, QInputDialog, QMenu, QMessageBox
 from qgis.core import QgsSettings
 
-from ..core.i18n import tr
-from ..core.icons import icon
+from ..toolbelt.i18n import tr
+from ..toolbelt.icons import icon
 from ..map import room_groups
 from ..map.rooms_tree import RoomsTree
 from .common import (KEY_GOTO_QUIET, preset_labels)

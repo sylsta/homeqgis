@@ -14,7 +14,7 @@ from qgis.PyQt.QtCore import QDateTime, Qt
 from qgis.PyQt.QtWidgets import (QDialog, QDialogButtonBox, QLabel, QListWidget,
                                  QListWidgetItem, QMessageBox, QPushButton, QVBoxLayout)
 
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 API = "/robot/capabilities/"
 SNAPSHOTS = "MapSnapshotCapability"

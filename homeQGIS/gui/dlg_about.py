@@ -19,10 +19,10 @@ from qgis.PyQt.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFrame
 from qgis.core import Qgis
 
 from ..camera.stream import find_ffmpeg
-from .i18n import tr
-from .icons import APP_ICON, icon
-from .settings import PLUGIN_NAME, load_settings
-from .paths import PLUGIN_DIR
+from ..toolbelt.i18n import tr
+from ..toolbelt.icons import APP_ICON, icon
+from ..toolbelt.settings import PLUGIN_NAME, load_settings
+from ..toolbelt.paths import PLUGIN_DIR
 
 VALETUDO_URL = "https://valetudo.cloud"
 
@@ -183,10 +183,13 @@ class AboutWidget(QWidget):
         layout.addLayout(row)
 
         # Links, author, licence (metadata.txt)
-        homepage = meta.get("homepage", "")
+        homepage = meta.get("homepage", "")         # the user manual (Read the Docs)
+        repository = meta.get("repository", "")     # the source code (GitHub)
         tracker = meta.get("tracker", "")
-        links = [f"<a href='{html.escape(homepage)}'>{tr('Documentation and source code')}</a>"
+        links = [f"<a href='{html.escape(homepage)}'>{tr('User manual')}</a>"
                  if homepage else "",
+                 f"<a href='{html.escape(repository)}'>{tr('Source code')}</a>"
+                 if repository else "",
                  f"<a href='{html.escape(tracker)}'>{tr('Report a problem')}</a>" if tracker else "",
                  f"<a href='{VALETUDO_URL}'>Valetudo</a>"]
         author = html.escape(meta.get("author", ""))
@@ -194,8 +197,8 @@ class AboutWidget(QWidget):
         if email:
             author = f"<a href='mailto:{html.escape(email)}'>{author}</a>"
         licence = html.escape(meta.get("license", ""))
-        if licence and homepage:
-            licence = f"<a href='{html.escape(homepage)}/blob/main/LICENSE'>{licence}</a>"
+        if licence and repository:
+            licence = f"<a href='{html.escape(repository)}/blob/main/LICENSE'>{licence}</a>"
         info = QLabel(" · ".join(p for p in links if p) + "<br>"
                       + tr("Author: {author} · Licence: {licence}").format(
                           author=author, licence=licence))

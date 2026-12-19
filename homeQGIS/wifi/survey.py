@@ -7,7 +7,7 @@ sample. ``build_wifi_map()`` interpolates the points (IDW) into a raster,
 optionally clipped to the rooms, styled with fixed dBm thresholds so that two
 surveys can be compared.
 
-All tuning values come from the settings (see ``core/settings.py``, edited in Settings › Options).
+All tuning values come from the settings (see ``toolbelt/settings.py``, edited in Settings › Options).
 """
 
 import os
@@ -21,9 +21,9 @@ from qgis.core import (
     QgsSymbol, QgsSymbolLayer, QgsVectorLayer,
 )
 
-from ..core.coords import robot_crs, v2q
-from ..core.i18n import tr
-from ..core.project_layers import adopt, make_permanent, new_feature, project_folder, tag
+from ..toolbelt.coords import robot_crs, v2q
+from ..toolbelt.i18n import tr
+from ..toolbelt.project_layers import adopt, make_permanent, new_feature, project_folder, tag
 
 WIFI_FOLDER = "wifi"
 WIFI_FILE = "robot_wifi.gpkg"        # the survey points (layer "points")

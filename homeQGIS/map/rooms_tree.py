@@ -11,7 +11,7 @@ from qgis.PyQt.QtWidgets import QTreeWidgetItem
 from qgis.core import QgsSettings
 
 from . import room_groups
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 ID_ROLE = Qt.ItemDataRole.UserRole
 

@@ -26,14 +26,14 @@ from qgis.core import (QgsFeature, QgsField, QgsFillSymbol,
                        QgsProject, QgsProperty, QgsSettings, QgsSymbolLayer, QgsVectorLayer,
                        QgsPalLayerSettings, QgsVectorLayerSimpleLabeling, Qgis)
 
-from ..core.coords import robot_crs
+from ..toolbelt.coords import robot_crs
 from . import ha_history
 from . import ha_home
 from ..panel.charts import ChartWidget
 from ..history.logic import format_duration
 from ..history.store import day_path, history_folder, read_outings
-from ..core.i18n import tr
-from ..core.project_layers import project_folder, role_of, write_gpkg
+from ..toolbelt.i18n import tr
+from ..toolbelt.project_layers import project_folder, role_of, write_gpkg
 
 KEY_PERIOD = "valetudo/home_period"
 ON_STATES = ("on", "open", "playing", "home", "detected")

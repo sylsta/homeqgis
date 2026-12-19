@@ -24,10 +24,10 @@ from qgis.core import QgsSettings
 
 from .stream import CameraStream
 from .recorder import CameraRecorder
-from ..core import online
-from ..core.i18n import tr
-from ..core.project_layers import project_folder
-from ..core.settings import load_settings
+from ..toolbelt import online
+from ..toolbelt.i18n import tr
+from ..toolbelt.project_layers import project_folder
+from ..toolbelt.settings import load_settings
 
 DEFAULT_ASPECT = 9 / 16   # height / width until the first image tells the real one
 KEY_RECORD_DIR = "valetudo/camera_record_dir"   # folder of the last recording

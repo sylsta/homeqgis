@@ -5,11 +5,10 @@ __pycache__/
 .vscode/
 *.swp
 .DS_Store
-*.qm
 dist/
 *.autosave
 
 
 # the user manual, built by mkdocs (CI copies it into the plugin)
 site/
-homeQGIS/doc/
+homeQGIS/resources/help/

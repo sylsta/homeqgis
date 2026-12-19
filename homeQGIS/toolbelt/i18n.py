@@ -1,7 +1,7 @@
 """Internationalisation helpers.
 
 Source strings are written in English and wrapped in ``tr()``. Translations
-live in ``i18n/homeqgis_<lang>.ts`` and are compiled to ``.qm`` files
+live in ``resources/i18n/homeqgis_<lang>.ts`` and are compiled to ``.qm`` files
 (see ``scripts/compile_translations.sh``).
 """
 
@@ -13,7 +13,7 @@ from qgis.core import QgsSettings
 from .paths import PLUGIN_DIR
 
 CONTEXT = "ValetudoQgis"
-I18N_DIR = os.path.join(PLUGIN_DIR, "i18n")
+I18N_DIR = os.path.join(PLUGIN_DIR, "resources", "i18n")
 
 
 def tr(text):

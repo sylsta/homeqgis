@@ -27,7 +27,7 @@ from qgis.PyQt.QtWidgets import (QFrame, QHBoxLayout, QLabel, QProgressBar, QSiz
                                  QToolButton, QVBoxLayout, QWidget)
 from qgis.core import QgsNetworkAccessManager
 
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 POLL_MS = 60_000
 

@@ -1,0 +1,118 @@
+# HomeQGIS CI
+#  - on every push (main, dev) and pull request: the checks, the unit tests, the
+#    translations (the committed .qm files must be what lrelease makes of the .ts)
+#    and the user manual (built strictly; Read the Docs publishes it);
+#  - on a version tag vX.Y.Z only: the zip, a GitHub release with it, and the
+#    upload to plugins.qgis.org (when the OSGEO_USERNAME and OSGEO_PASSWORD secrets
+#    are set). See PUBLISHING.md.
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qttools5-dev-tools python3-pyqt5
+          pip install -q -r requirements/testing.txt -r requirements/documentation.txt
+
+      - name: Check Python syntax
+        run: python3 -m compileall -q homeQGIS scripts pi tests
+
+      - name: Check undefined names
+        run: python3 scripts/check_names.py
+
+      - name: Check translations (every string translated)
+        run: python3 scripts/check_translations.py
+
+      - name: Check the changelog of metadata.txt
+        run: python3 scripts/changelog_to_metadata.py --check
+
+      - name: Unit tests
+        run: python3 -m pytest -q tests/unit
+
+      - name: Check Qt Designer forms
+        run: /usr/bin/python3 scripts/check_ui.py
+
+      - name: Compile translations
+        run: |
+          mkdir -p "$RUNNER_TEMP/qm"
+          for ts in homeQGIS/resources/i18n/*.ts; do
+            lrelease -silent "$ts" -qm "$RUNNER_TEMP/qm/$(basename "${ts%.ts}").qm"
+          done
+
+      - name: The compiled translations, to download and commit if they differ
+        uses: actions/upload-artifact@v4
+        with:
+          name: translations-qm
+          path: ${{ runner.temp }}/qm/*.qm
+
+      - name: Check the committed .qm files are up to date
+        run: |
+          status=0
+          for qm in "$RUNNER_TEMP"/qm/*.qm; do
+            committed="homeQGIS/resources/i18n/$(basename "$qm")"
+            if ! cmp -s "$qm" "$committed"; then
+              echo "::error file=$committed::not compiled from the current .ts: run make translations and commit it (or take it from the translations-qm artifact)"
+              status=1
+            fi
+          done
+          exit $status
+
+      - name: Build the user manual
+        run: mkdocs build --strict -d site
+
+  release:
+    needs: checks
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The tag is the version of metadata.txt
+        run: |
+          version=$(sed -n 's/^version=//p' homeQGIS/metadata.txt)
+          test "v$version" = "$GITHUB_REF_NAME" \
+            || { echo "::error::tag $GITHUB_REF_NAME but metadata.txt says $version"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zip
+          pip install -q -r requirements/testing.txt -r requirements/documentation.txt
+
+      - name: Build the zip
+        run: make zip
+
+      - name: GitHub release (notes from CHANGELOG.md)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="$VERSION" '
+            /^## \[/ { show = index($0, "[" v "]") > 0; next }
+            show' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" "dist/homeQGIS-$VERSION.zip" \
+            --title "HomeQGIS $VERSION" --notes-file notes.md
+
+      - name: Upload to plugins.qgis.org
+        env:
+          OSGEO_USERNAME: ${{ secrets.OSGEO_USERNAME }}
+          OSGEO_PASSWORD: ${{ secrets.OSGEO_PASSWORD }}
+        run: |
+          if [ -z "$OSGEO_USERNAME" ] || [ -z "$OSGEO_PASSWORD" ]; then
+            echo "::warning::OSGEO_USERNAME / OSGEO_PASSWORD secrets not set: not uploaded to plugins.qgis.org"
+            exit 0
+          fi
+          python3 scripts/upload_to_plugins_qgis.py "dist/homeQGIS-$VERSION.zip"

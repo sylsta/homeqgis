@@ -7,7 +7,7 @@
   STUCK_RADIUS_CM for at least STUCK_S while cleaning or going somewhere) or in
   error (its state was "error").
 
-Both read the history files (history/store.py); coordinates in cm (core/coords.py).
+Both read the history files (history/store.py); coordinates in cm (toolbelt/coords.py).
 """
 
 import datetime

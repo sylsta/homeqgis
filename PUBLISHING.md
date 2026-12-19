@@ -1,0 +1,54 @@
+# Publishing HomeQGIS
+
+## Branches and versions
+
+- **`main`**: the version published or about to be: fixes only. Its metadata.txt
+  version is a release, `X.Y.Z`.
+- **`dev`**: the next version, with the new features. Its version is `X.Y.dev`
+  (e.g. `0.4.dev`).
+- After each fix on `main`, merge `main` into `dev`. Merge `dev` into `main` only once
+  the version of `main` is published.
+- Versions are `X.Y.Z`: a new feature raises `Y` (0.4.0), a fix raises `Z` (0.3.2).
+
+## The CI
+
+- On every push (`main`, `dev`) and pull request: checks, unit tests, translations
+  (committed `.qm` up to date) and the manual (built strictly). No zip.
+- On a tag `vX.Y.Z` only: the zip (`make zip`), a GitHub release with it (notes from
+  CHANGELOG.md), and the upload to plugins.qgis.org.
+
+The upload needs two repository secrets (*Settings › Secrets and variables ›
+Actions*): `OSGEO_USERNAME` and `OSGEO_PASSWORD`, an OSGeo ID allowed to upload the
+plugin. Without them the release is made and the upload skipped (a warning says so).
+
+## Releasing a new version (from `dev`)
+
+1. On `dev`: in CHANGELOG.md, rename `[Unreleased]` to `[X.Y.0] - YYYY-MM-DD` and add
+   an empty `[Unreleased]` above it.
+2. Merge `dev` into `main` (the version of `main` being published).
+3. On `main`: `version=X.Y.0` in `homeQGIS/metadata.txt`, then `make changelog`
+   (CHANGELOG.md into metadata.txt), commit, push.
+4. `make release`: checks that `main` is clean and pushed, builds the zip, tags
+   `vX.Y.0`. Then `git push origin vX.Y.0`: the CI publishes it.
+5. On `dev`: merge `main`, set `version=X.(Y+1).dev`, commit, push.
+
+## Releasing a fix (from `main`)
+
+1. On `main`: the fix, its line in CHANGELOG.md under `[X.Y.Z] - YYYY-MM-DD` (the new
+   version), `version=X.Y.Z` in metadata.txt, `make changelog`, commit, push.
+2. `make release`, then `git push origin vX.Y.Z`.
+3. Merge `main` into `dev`.
+
+## Before submitting to plugins.qgis.org
+
+- metadata.txt has no comment, only keys and values; its changelog is CHANGELOG.md's
+  (`make changelog`, checked by `make check`).
+- `homepage` is the manual (Read the Docs), `repository` and `tracker` GitHub.
+- The licence (LICENSE, `license=`) is GPL 3 or later.
+- A version already on plugins.qgis.org cannot be uploaded again: raise it.
+
+## The manual
+
+Read the Docs builds it from `main` (and other branches if enabled in its settings),
+following `.readthedocs.yaml`. The project is imported once on readthedocs.org from
+the GitHub repository; its address is https://homeqgis.readthedocs.io/.

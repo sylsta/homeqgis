@@ -51,7 +51,7 @@ def adopt(project, role, names=(), geometry_type=None):
     if extra:
         project.removeMapLayers(extra)
     tag(keep, role)
-    if not keep.crs().isValid():   # saved before the robot's frame had a CRS (core/coords.py)
+    if not keep.crs().isValid():   # saved before the robot's frame had a CRS (toolbelt/coords.py)
         keep.setCrs(robot_crs())
     return keep
 

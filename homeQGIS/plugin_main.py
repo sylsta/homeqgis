@@ -22,14 +22,14 @@ from qgis.core import (
 from .map import room_groups
 from .valetudo.boot_monitor import BootMonitor
 from .valetudo.client import ValetudoClient
-from .core import online
-from .core.locator import HomeLocatorFilter, groups as locator_groups
-from .core.coords import q2v, robot_crs, v2q
+from .toolbelt import online
+from .gui.locator_filter import HomeLocatorFilter, groups as locator_groups
+from .toolbelt.coords import q2v, robot_crs, v2q
 from .history.recorder import HistoryRecorder
 from .history.store import history_folder
 from .valetudo.goto_emulation import ZONE_SIZE_CM as GOTO_ZONE_SIZE_CM, GoToEmulator
-from .core.i18n import install_translator, remove_translator, tr
-from .core.icons import APP_ICON, has_icon, icon
+from .toolbelt.i18n import install_translator, remove_translator, tr
+from .toolbelt.icons import APP_ICON, has_icon, icon
 from .valetudo import drive_dialog
 from .map import floor_insights
 from .map import admin as map_admin
@@ -37,7 +37,7 @@ from .map import changes as map_changes
 from .camera.views import CameraViews
 from .map.insight_styles import dust_class, dust_renderer, trouble_renderer
 from .map.obstacle_diary import ObstacleDiary
-from .core.project_layers import replace_features
+from .toolbelt.project_layers import replace_features
 from .map.layers import ValetudoLayers, map_folder
 from .map.overlay import MapOverlay
 from .map.tools import GoToMapTool, LineMapTool, RoomPickMapTool, SensorMapTool, ZoneMapTool
@@ -47,9 +47,9 @@ from .wifi import robot_survey
 from .wifi.robot_survey import RobotSurvey
 from .launcher import app as app_launcher
 from .launcher.app import KEY_APP_MODE
-from .core.manual import open_manual
-from .core.options_page import PAGE_NAME as OPTIONS_PAGE, ValetudoOptionsFactory
-from .core.settings import (KEY_ADVANCED, KEY_CAMERA_VIEWS, KEY_ROBOT_PROJECT, PLUGIN_NAME,
+from .toolbelt.manual import open_manual
+from .gui.dlg_settings import PAGE_NAME as OPTIONS_PAGE, ValetudoOptionsFactory
+from .toolbelt.settings import (KEY_ADVANCED, KEY_CAMERA_VIEWS, KEY_ROBOT_PROJECT, PLUGIN_NAME,
                             follow_robot, has_ha_token, load_settings, toolbar_keys)
 from .home.sensors import SensorManager
 from .valetudo.quiet_travel import QUIET_PRESETS, QuietTravel
@@ -682,7 +682,7 @@ class ValetudoPlugin:
             self.history.set_capabilities(self.capabilities)
         self._apply_capabilities()
 
-    # -- QGIS's search bar (the locator: core/locator.py) --------------------------------
+    # -- QGIS's search bar (the locator: gui/locator_filter.py) --------------------------------
 
     def locator_entries(self):
         """What the search bar can find now: the commands available, the rooms and
@@ -1577,7 +1577,7 @@ class ValetudoPlugin:
 
     def run_setup(self, *_):
         """The setup assistant: robot address, other servers; then show the robot."""
-        from .core.setup_wizard import SetupWizard
+        from .gui.dlg_setup_wizard import SetupWizard
         wizard = SetupWizard(self.iface.mainWindow())
         if not wizard.exec():
             return

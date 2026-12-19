@@ -14,7 +14,7 @@ from qgis.PyQt.QtCore import QDateTime, QObject, Qt, QTimer, QUrl
 
 from ..servers import host_info
 from .ha_client import UNAUTHORISED, HomeAssistantClient, parse_timestamp
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 INTERVAL_MS = 60_000
 

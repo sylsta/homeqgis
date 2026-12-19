@@ -1,0 +1,2 @@
+# Unit tests (tests/unit need no QGIS; tests/qgis run where QGIS is installed)
+pytest>=7

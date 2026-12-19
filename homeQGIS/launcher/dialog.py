@@ -8,8 +8,8 @@ from qgis.core import QgsProject
 from qgis.gui import QgsFileWidget
 
 from . import app as app_launcher
-from ..core.i18n import tr
-from ..core.settings import load_settings
+from ..toolbelt.i18n import tr
+from ..toolbelt.settings import load_settings
 
 
 class AppLauncherDialog(QDialog):

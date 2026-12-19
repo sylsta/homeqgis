@@ -16,7 +16,7 @@ _ROBOT_CRS = None
 
 
 def robot_crs():
-    """The CRS of every layer of the plugin (and of the project, see plugin.py)."""
+    """The CRS of every layer of the plugin (and of the project, see plugin_main.py)."""
     global _ROBOT_CRS
     if _ROBOT_CRS is None or not _ROBOT_CRS.isValid():
         _ROBOT_CRS = QgsCoordinateReferenceSystem.fromProj(ROBOT_PROJ)

@@ -6,7 +6,7 @@ from qgis.PyQt.QtCore import QPointF, QRectF, Qt
 from qgis.PyQt.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from qgis.PyQt.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
 
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 SPARK_SECONDS = 600      # the graph shows the last 10 minutes
 SPARK_RANGE = (-90, -30)  # dBm, bottom and top of the graph

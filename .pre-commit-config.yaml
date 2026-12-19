@@ -1,0 +1,43 @@
+# Code style hooks: pip install pre-commit (requirements/development.txt), then
+#   pre-commit install         (run on each commit)
+#   pre-commit run --all-files (on everything)
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]
+      - id: check-case-conflict
+      - id: check-toml
+      - id: check-xml
+      - id: check-yaml
+      - id: end-of-file-fixer
+        exclude: \.(ts|qm|svg)$
+      - id: trailing-whitespace
+        exclude: \.(ts|qm|svg|ui)$
+
+  - repo: https://github.com/pycqa/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+
+  - repo: https://github.com/psf/black
+    rev: 24.10.0
+    hooks:
+      - id: black
+        args: ["--line-length=100", "--target-version=py39"]
+
+  - repo: https://github.com/pycqa/flake8
+    rev: 7.1.1
+    hooks:
+      - id: flake8
+        additional_dependencies: ["flake8-qgis"]
+
+  - repo: local
+    hooks:
+      - id: homeqgis-checks
+        name: HomeQGIS checks (names, translations, changelog)
+        entry: sh -c 'python3 scripts/check_names.py && python3 scripts/check_translations.py && python3 scripts/changelog_to_metadata.py --check'
+        language: system
+        pass_filenames: false
+        files: \.(py|ui|ts|md|txt)$

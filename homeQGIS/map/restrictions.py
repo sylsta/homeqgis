@@ -26,9 +26,9 @@ from qgis.core import (
     QgsVectorLayer,
 )
 
-from ..core.coords import q2v, robot_crs, v2q
-from ..core.i18n import tr
-from ..core.project_layers import adopt, tag
+from ..toolbelt.coords import q2v, robot_crs, v2q
+from ..toolbelt.i18n import tr
+from ..toolbelt.project_layers import adopt, tag
 
 GROUP_NAME = "Valetudo"
 ZONE_TYPES = ("regular", "mop")

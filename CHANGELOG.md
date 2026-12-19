@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to HomeQGIS, one short line each. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions
+[Semantic Versioning](https://semver.org/) (X.Y.Z: Y for new features, Z for fixes).
+
+Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
+(see PUBLISHING.md).
+
+## [Unreleased]
+
+- Stay offline: one switch (toolbar, menu, panel strip) that stops every connection
+- Settings: the parts still reached while offline (robot, Home Assistant, servers)
+- Online/offline icon first in the panel's strip
+- Settings: the toolbar's commands to tick and reorder
+- Settings: the robot's tabs to tick (show or hide) and reorder, beside the toolbar
+- Panel: a Robot settings tab, apart from Maintenance, grouped by theme
+- QGIS's search bar (Ctrl+K): commands, rooms to clean and panel tabs
+- User manual on Read the Docs
+- Licence: GPL 3 or later
+
+## [0.3.1] - 2026-11-24
+
+- Renamed HomeQGIS (formerly DomotiQGIS)
+- Side-tab panel with a Status tab (robot, Raspberry Pi, Home Assistant, NUC, Kodi)
+- Home Assistant, NUC and Kodi
+- SSH consoles and logs (robot, Pi, Home Assistant, NUC)
+- Schedule week view
+- Wi-Fi survey on the robot and maps on the Pi
+- Camera recording
+- Encrypted tokens and passwords
+- Configuration backups and reset
+- About page
+
+## [0.2.0]
+
+- Internationalisation: English source strings, French translation
+
+## [0.1.0]
+
+- First version

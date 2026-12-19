@@ -14,10 +14,10 @@ from qgis.PyQt.QtWidgets import (QCheckBox, QFormLayout, QGridLayout, QHBoxLayou
                                  QLineEdit, QPushButton, QVBoxLayout, QWizard, QWizardPage)
 
 from ..valetudo.client import ValetudoClient
-from .i18n import tr
-from .icons import APP_ICON, HA_LOGO, KODI_ICON, NUC_ICON, RPI_LOGO, icon
+from ..toolbelt.i18n import tr
+from ..toolbelt.icons import APP_ICON, HA_LOGO, KODI_ICON, NUC_ICON, RPI_LOGO, icon
 from ..servers import model as servers_model
-from .settings import (PLUGIN_NAME, active_robot_id, load_settings, save_servers,
+from ..toolbelt.settings import (PLUGIN_NAME, active_robot_id, load_settings, save_servers,
                        server_list)
 
 

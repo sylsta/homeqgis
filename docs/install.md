@@ -14,17 +14,15 @@
 | Home section, sensors on the map | a **Home Assistant** long-lived access token |
 | Remote desktop | a VNC or RDP program (Remmina, TigerVNC, xfreerdp, mstsc…) |
 
-## From a build (recommended)
+## From a release (recommended)
 
-Each change on GitHub builds a ready-to-install zip, with the French translation
-and this manual included.
-
-1. On the [repository's *Actions* page](https://github.com/sylsta/homeqgis/actions),
-   open the latest successful **Build plugin** run.
-2. Download the **homeQGIS** artifact and unzip it once: you get
-   `homeQGIS.zip`.
-3. In QGIS: *Plugins › Manage and Install Plugins › Install from ZIP*, choose that
+1. On the [repository's releases](https://github.com/sylsta/homeqgis/releases),
+   download `homeQGIS-<version>.zip` (French translation and this manual included).
+2. In QGIS: *Plugins › Manage and Install Plugins › Install from ZIP*, choose that
    file, then **Install Plugin**.
+
+Once HomeQGIS is published on plugins.qgis.org, it is also in *Plugins › Manage and
+Install Plugins* (search "HomeQGIS"), and QGIS offers its updates.
 
 ## For development
 
@@ -32,9 +30,7 @@ and this manual included.
 2. Go to `python/plugins/` (create it if needed).
 3. Copy the `homeQGIS` folder of the repository there, or better, make a
    symbolic link to it, so that every `git pull` is picked up.
-4. Optional, for the French interface: `scripts/compile_translations.sh` (needs
-   Qt's `lrelease`).
-5. Restart QGIS and enable **HomeQGIS** in *Plugins › Manage and Install Plugins ›
+4. Restart QGIS and enable **HomeQGIS** in *Plugins › Manage and Install Plugins ›
    Installed*.
 
 !!! tip
@@ -43,27 +39,29 @@ and this manual included.
 
 ## Building the zip yourself
 
-From the repository, with `python3`, `zip`, Qt's `lrelease` and mkdocs (with
-mkdocs-material). On Debian or Ubuntu:
+From the repository, with `python3`, `zip` and mkdocs (with mkdocs-material). On
+Debian or Ubuntu:
 
 ```sh
-sudo apt install zip qttools5-dev-tools python3-pyqt5 pipx
+sudo apt install zip python3-pyqt5 pipx
 pipx install mkdocs && pipx inject mkdocs mkdocs-material
 ```
 
 (or mkdocs in a virtual environment, given with `make zip MKDOCS=<venv>/bin/mkdocs`).
+Qt's `lrelease` (`qttools5-dev-tools`) is only needed to compile a changed
+translation (`make translations`).
 
 | Command | What it does |
 |---|---|
 | `make` | lists the commands, with the version |
-| `make check` | the same checks as GitHub (syntax, names, translations, forms) |
+| `make check` | the same checks as GitHub (syntax, names, translations, forms, changelog, tests) |
 | `make zip` | `dist/homeQGIS-<version>.zip`: checks, French translation, user manual inside |
 | `make install` | copies the plugin into a QGIS profile (`PROFILE=default`) |
-| `make release` | the zip of a committed and pushed `main`, tagged `v<version>` (raise `version` in `metadata.txt` first) |
+| `make release` | tags `v<version>` on a committed and pushed `main` (version `X.Y.Z`) |
 | `make clean` | removes what the build made |
 
-`make release` tags locally; it then says how to push the tag and attach the zip
-to a GitHub release.
+Pushing the tag makes GitHub build the zip, the release and the upload to
+plugins.qgis.org: see `PUBLISHING.md` in the repository.
 
 ## Updating
 

@@ -1,4 +1,4 @@
-"""The plugin's page in QGIS Settings › Options (layout: ``ui/settings_page.ui``).
+"""The plugin's page in QGIS Settings › Options (layout: ``gui/dlg_settings.ui``).
 
 QGIS calls ``apply()`` when the Options dialog is closed with OK (or Apply);
 Cancel saves nothing, like the other Options pages.
@@ -15,14 +15,14 @@ from qgis.PyQt.QtWidgets import (QAbstractItemView, QCheckBox, QHBoxLayout, QLab
 from qgis.core import QgsSettings
 from qgis.gui import QgsFileWidget, QgsOptionsPageWidget, QgsOptionsWidgetFactory
 
-from . import config_backup, online
+from ..toolbelt import config_backup, online
 from ..map import room_groups
-from .about import AboutWidget
-from .i18n import tr
-from .icons import APP_ICON, icon
+from .dlg_about import AboutWidget
+from ..toolbelt.i18n import tr
+from ..toolbelt.icons import APP_ICON, icon
 from ..servers.model import KEY_ACTIVE_ROBOT
 from ..servers.editor import ServersEditor
-from .settings import (
+from ..toolbelt.settings import (
     DEFAULT_CAMERA_PORT, KEY_ADVANCED, KEY_CAMERA_URL, KEY_CAMERA_VIEWS, KEY_CAMERA_WIDTH,
     KEY_FFMPEG, KEY_FOLLOW_ROBOT, KEY_HISTORY, KEY_INTERVAL, KEY_LIVE_AT_START,
     KEY_NOTIFY_DOCK, KEY_RDP_COMMAND, KEY_RECORD_JOBS, KEY_ROBOT_PROJECT, KEY_STRIP_DOTS,
@@ -30,9 +30,9 @@ from .settings import (
     TOOLBAR_CHOICES, TOOLBAR_MAP_TOOLS, WIFI_DEFAULTS, active_robot_id, default_camera_url, load_settings,
     save_servers, set_secret, hidden_tabs, tab_order, toolbar_keys, toolbar_order,
 )
-from .ui_loader import load_ui
+from ..toolbelt.ui_loader import load_ui
 
-PAGE_NAME = "ValetudoOptionsPage"   # object name of the page (root of settings_page.ui)
+PAGE_NAME = "ValetudoOptionsPage"   # object name of the page (root of dlg_settings.ui)
 
 UI_WIDGETS = (
     "interval", "robot_project", "live_at_start", "btn_room_groups",
@@ -49,7 +49,7 @@ UI_WIDGETS = (
 class ValetudoOptionsPage(QgsOptionsPageWidget):
     def __init__(self, parent=None, on_applied=None):
         super().__init__(parent)
-        load_ui("settings_page.ui", self, UI_WIDGETS)
+        load_ui("dlg_settings.ui", self, UI_WIDGETS)
         self.setObjectName(PAGE_NAME)
         self._on_applied = on_applied
         self.servers_editor = ServersEditor(self)

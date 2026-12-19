@@ -1,4 +1,4 @@
-"""Plugin icons (SVG or PNG files in icons/, named after the action keys)."""
+"""Plugin icons (SVG or PNG files in resources/images/, named after the action keys)."""
 
 import os
 
@@ -9,7 +9,7 @@ from qgis.PyQt.QtWidgets import QApplication
 
 from .paths import PLUGIN_DIR
 
-ICON_DIR = os.path.join(PLUGIN_DIR, "icons")
+ICON_DIR = os.path.join(PLUGIN_DIR, "resources", "images")
 APP_ICON = "homeqgis"   # the plugin's own icon: Plugin Manager, menu, panel, Options, About
 LOGO = "valetudo_logo_small"   # Valetudo's: the robot (status strip, Status tab)
 RPI_LOGO = "rpi_logo"   # Raspberry Pi: the official logo, cropped to the berry
@@ -52,7 +52,7 @@ def _themed(path):
 
 
 def icon(name):
-    """QIcon for icons/<name>.svg (or .png), or an empty icon if there is none.
+    """QIcon for resources/images/<name>.svg (or .png), or an empty icon if there is none.
     Single-colour icons follow the theme (see THEMED_COLOR)."""
     path = _path(name)
     if not path:

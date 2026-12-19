@@ -26,11 +26,11 @@ from qgis.gui import QgsCollapsibleGroupBox
 
 from .stream import find_ffmpeg
 from .widget import JOB_VIDEOS, KEY_RECORD_DIR, KEY_SNAPSHOT_DIR, SNAPSHOTS
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 from .views import VIEWS_FOLDER
 from ..map.obstacle_diary import FOLDER as OBSTACLE_FOLDER, PHOTOS as OBSTACLE_PHOTOS
-from ..core.project_layers import project_folder
-from ..core.settings import load_settings
+from ..toolbelt.project_layers import project_folder
+from ..toolbelt.settings import load_settings
 
 MAX_ITEMS = 300            # newest first; older ones are in their folders
 THUMB = QSize(160, 90)

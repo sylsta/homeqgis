@@ -12,11 +12,11 @@ try:
 except ImportError:
     from qgis.PyQt.QtWidgets import QShortcut   # Qt 5
 
-from ..core import online
+from ..toolbelt import online
 from ..camera.recordings import RecordingsBox
 from ..camera.widget import CameraWidget, job_videos_folder
-from ..core.i18n import tr
-from ..core.settings import load_settings
+from ..toolbelt.i18n import tr
+from ..toolbelt.settings import load_settings
 from .widgets import VideoWindow
 
 KEY_RECORDINGS_COLLAPSED = "valetudo/recordings_collapsed"

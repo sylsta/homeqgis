@@ -14,10 +14,10 @@ from qgis.PyQt.QtCore import QDateTime, QMetaType, QObject
 from qgis.core import (QgsAction, QgsField, QgsGeometry, QgsMarkerSymbol,
                        QgsSingleSymbolRenderer)
 
-from ..core.coords import v2q
-from ..core.i18n import tr
+from ..toolbelt.coords import v2q
+from ..toolbelt.i18n import tr
 from .layers import parse_obstacle
-from ..core.project_layers import kept_layer, new_feature, project_folder
+from ..toolbelt.project_layers import kept_layer, new_feature, project_folder
 
 FOLDER = "map"
 FILE = "obstacle_diary.gpkg"
