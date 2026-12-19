@@ -22,7 +22,7 @@ from qgis.core import (
 from .map import room_groups
 from .valetudo.boot_monitor import BootMonitor
 from .valetudo.client import ValetudoClient
-from .toolbelt import online
+from .toolbelt import messages, online
 from .gui.locator_filter import HomeLocatorFilter, groups as locator_groups
 from .toolbelt.coords import q2v, robot_crs, v2q
 from .history.recorder import HistoryRecorder
@@ -274,6 +274,8 @@ class ValetudoPlugin:
         online.switch().changed.connect(self._apply_online)
         self.locator = HomeLocatorFilter(self)
         self.iface.registerLocatorFilter(self.locator)
+        # What HomeQGIS shows in QGIS's message bar is also listed by the panel's ⚠
+        self._bar_watch = messages.watch_message_bar(self.iface.messageBar(), PLUGIN_NAME)
         self._new_action("app_launcher", tr("Create the app launcher…"), self.create_app_launcher)
         self.act["app_launcher"].setIcon(icon(APP_ICON))
         # In the app's profile only: QGIS's other toolbars and panels hidden, or not
@@ -540,6 +542,12 @@ class ValetudoPlugin:
         if getattr(self, "locator", None) is not None:
             self.iface.deregisterLocatorFilter(self.locator)
             self.locator = None
+        if getattr(self, "_bar_watch", None) is not None:
+            try:
+                self.iface.messageBar().widgetAdded.disconnect(self._bar_watch)
+            except (TypeError, RuntimeError):
+                pass
+            self._bar_watch = None
         if getattr(self, "_groups_timer", None) is not None:
             self._groups_timer.stop()
             self._groups_watcher.deleteLater()
@@ -704,6 +712,10 @@ class ValetudoPlugin:
             return entries
         if self.client is not None and online.active("robot"):
             segments = list(getattr(panel, "_segments", []) or [])
+            for name in panel.favourite_names() if segments else []:
+                entries.append({"title": tr("Favourite: {name}").format(name=name),
+                                "keywords": "favourite favorite clean", "group": names["rooms"],
+                                "icon": icon("favourite"), "data": ("favourite", name)})
             for seg_id, name in segments:
                 entries.append({"title": tr("Clean {room}").format(room=name),
                                 "keywords": "clean room", "group": names["rooms"],
@@ -736,6 +748,9 @@ class ValetudoPlugin:
                 client.clean_segments(list(data[1]), passes)
                 self._message(tr("Cleaning: {rooms}").format(rooms=data[2]),
                               Qgis.MessageLevel.Info)
+        elif kind == "favourite" and self.panel is not None:
+            if self._get_client(prompt=True) is not None:
+                self.panel.run_favourite(data[1])
         elif kind == "tab" and self.panel is not None:
             if not self.panel.isVisible():
                 self.panel.show()

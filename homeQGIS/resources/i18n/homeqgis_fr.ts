@@ -4407,5 +4407,113 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <source>Source code</source>
         <translation>Code source</translation>
     </message>
+    <message>
+        <source>Save as favourite…</source>
+        <translation>Enregistrer en favori…</translation>
+    </message>
+    <message>
+        <source>Click: clean now. Right-click: change it.</source>
+        <translation>Clic : nettoyer maintenant. Clic droit : le modifier.</translation>
+    </message>
+    <message>
+        <source>Clean now</source>
+        <translation>Nettoyer maintenant</translation>
+    </message>
+    <message>
+        <source>Replace with the ticked rooms and current settings</source>
+        <translation>Remplacer par les pièces cochées et les réglages actuels</translation>
+    </message>
+    <message>
+        <source>Tick its rooms</source>
+        <translation>Cocher ses pièces</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Renommer</translation>
+    </message>
+    <message>
+        <source>No room</source>
+        <translation>Aucune pièce</translation>
+    </message>
+    <message>
+        <source>Save as favourite</source>
+        <translation>Enregistrer en favori</translation>
+    </message>
+    <message>
+        <source>Name of this favourite cleaning:</source>
+        <translation>Nom de ce nettoyage favori :</translation>
+    </message>
+    <message>
+        <source>No robot connected.</source>
+        <translation>Aucun robot connecté.</translation>
+    </message>
+    <message>
+        <source>Tick rooms (and choose the passes and settings) first.</source>
+        <translation>Cochez d'abord des pièces (et choisissez les passages et réglages).</translation>
+    </message>
+    <message>
+        <source>Save the ticked rooms, the passes and the cleaning settings as a favourite, to run them in one click.</source>
+        <translation>Enregistrer les pièces cochées, les passages et les réglages de nettoyage en favori, pour les lancer en un clic.</translation>
+    </message>
+    <message>
+        <source>Favourite “{name}” saved.</source>
+        <translation>Favori « {name} » enregistré.</translation>
+    </message>
+    <message>
+        <source>{n} passes</source>
+        <translation>{n} passages</translation>
+    </message>
+    <message>
+        <source>Delete the favourite “{name}”?</source>
+        <translation>Supprimer le favori « {name} » ?</translation>
+    </message>
+    <message>
+        <source>Favourite “{name}”: its rooms are no longer on the robot's map.</source>
+        <translation>Favori « {name} » : ses pièces ne sont plus sur la carte du robot.</translation>
+    </message>
+    <message>
+        <source>Favourite “{name}” not started: {error}</source>
+        <translation>Favori « {name} » non lancé : {error}</translation>
+    </message>
+    <message>
+        <source>Favourite “{name}”: {rooms}</source>
+        <translation>Favori « {name} » : {rooms}</translation>
+    </message>
+    <message>
+        <source>“{name}” exists: replace it?</source>
+        <translation>« {name} » existe : le remplacer ?</translation>
+    </message>
+    <message>
+        <source>Recent messages…</source>
+        <translation>Messages récents…</translation>
+    </message>
+    <message>
+        <source>Click: the problems and recent messages</source>
+        <translation>Clic : les problèmes et les messages récents</translation>
+    </message>
+    <message>
+        <source>Recent messages</source>
+        <translation>Messages récents</translation>
+    </message>
+    <message>
+        <source>Now</source>
+        <translation>Maintenant</translation>
+    </message>
+    <message>
+        <source>Clear the list</source>
+        <translation>Vider la liste</translation>
+    </message>
+    <message>
+        <source>{n} new message(s)</source>
+        <translation>{n} nouveau(x) message(s)</translation>
+    </message>
+    <message>
+        <source>None since QGIS started.</source>
+        <translation>Aucun depuis le lancement de QGIS.</translation>
+    </message>
+    <message>
+        <source>Favourite: {name}</source>
+        <translation>Favori : {name}</translation>
+    </message>
 </context>
 </TS>

@@ -34,7 +34,8 @@ Always visible, at the top:
   *Charged*). The status card over the map says the same.
 - **⚠** when something needs you: a dock tank empty or full, a worn consumable, a
   robot error, a server with a wrong clock, Home Assistant devices unavailable or
-  with a battery to change. Hover it for the list; click it to open the right tab.
+  with a battery to change; or a warning or error not seen yet. Hover it for the
+  problems; click it for the [problems and recent messages](#recent-messages).
 - **📷** opens the Camera tab; **🗺 Show on map** shows the robot on the map (see
   [On the map](map.md)).
 - **The servers** you ticked *Show in the status strip* for, in the order of the
@@ -43,7 +44,8 @@ Always visible, at the top:
   token) or *Offline* (grey, [Stay offline](#stay-offline)). The settings can show a
   coloured dot instead. Hover one for the details.
 - **⚙** opens the settings; **⋮** holds the occasional commands: *Locate*, *Watch
-  robot boot*, *Reboot robot (SSH)…*, *Stay offline*, *Settings…*, *Refresh now*,
+  robot boot*, *Reboot robot (SSH)…*, *Stay offline*, *Settings…*, *Recent
+  messages…*, *Refresh now*,
   *Compact mode*, *Advanced tools*, *User manual*, *About…*.
 
 The robot's Wi-Fi signal is in the strip's tooltip. **Click the strip** to open
@@ -85,6 +87,19 @@ unfold or fold the rest. The panel never folds by itself.
 logs in QGIS, the Wi-Fi recorder on the robot, the boot watch and the editing of
 no-go zones. Off on a new installation.
 
+## Recent messages
+
+Click the **⚠** (or *Recent messages…* in the ⋮ menu) for one list:
+
+- **Now**: the problems at the moment;
+- **Recent messages**: the last 20 of the session, newest first, with their time:
+  what HomeQGIS showed in QGIS's message bar (commands sent, errors, warnings) and
+  the problems as they came. The same message again shows once, with its count.
+
+Click a line to open the tab where its subject is seen (Maintenance for the dock,
+Status for a server…). *Clear the list* empties it. Opening the list marks the
+warnings and errors as seen: the ⚠ then stays only while a problem remains.
+
 ## From QGIS's search bar
 
 Without opening the panel: click QGIS's search bar (bottom left, or **Ctrl+K**) and
@@ -93,7 +108,8 @@ type a few letters of what you want, then **Enter**:
 - a command: `dock`, `wash mops`, `clean everything`, `offline`, `locate`… (only those
   available now; a switch says whether it is on);
 - a room or a [room group](robot/clean.md) to clean: `kitchen`, `living`… (with the
-  number of passes chosen in the Clean tab);
+  number of passes chosen in the Clean tab), or a
+  [favourite cleaning](robot/clean.md#favourite-cleanings) by its name;
 - a tab of the panel to open: `camera`, `history`, `maintenance`…
 
 Words can be in any order, partial, without accents; the names are those of QGIS's

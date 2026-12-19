@@ -16,6 +16,8 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 - Settings: the robot's tabs to tick (show or hide) and reorder, beside the toolbar
 - Panel: a Robot settings tab, apart from Maintenance, grouped by theme
 - QGIS's search bar (Ctrl+K): commands, rooms to clean and panel tabs
+- Favourite cleanings: rooms, passes and profile run in one click (Clean tab, search bar)
+- Recent messages: the ⚠ lists the problems and the session's last 20 messages
 - User manual on Read the Docs
 - Licence: GPL 3 or later
 

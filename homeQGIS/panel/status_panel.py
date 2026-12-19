@@ -9,6 +9,7 @@ import html
 import time
 
 from qgis.PyQt.QtCore import QEvent, Qt, QTimer, pyqtSignal
+from qgis.PyQt.QtGui import QCursor
 from qgis.PyQt.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -24,7 +25,7 @@ from qgis.PyQt.QtWidgets import (
 from qgis.core import QgsApplication, QgsSettings
 from qgis.gui import QgsDockWidget
 
-from ..toolbelt import online
+from ..toolbelt import messages, online
 from ..toolbelt.i18n import tr
 from ..toolbelt.icons import APP_ICON, LOGO, icon
 from ..toolbelt.manual import open_manual
@@ -167,6 +168,7 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self.btn_warning.setVisible(False)
         self.btn_warning.clicked.connect(self._on_warning_clicked)
         self._problems = {}          # key -> (text, tab key): shown by the ⚠ button
+        messages.log().changed.connect(self._update_warning_button)
         self.lbl_job.setVisible(False)
         self.lbl_wifi_strip.setVisible(False)   # the Wi-Fi is in the strip's tooltip
         self.strip.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -435,6 +437,8 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
                 self.menu.addSeparator()
             elif key in act:
                 self.menu.addAction(act[key])
+        self.menu.addAction(QgsApplication.getThemeIcon("/mIconWarning.svg"),
+                            tr("Recent messages…"), lambda: self._show_messages())
         self.menu.addAction(QgsApplication.getThemeIcon("/mActionRefresh.svg"), tr("Refresh now"),
                             self.refresh)
         self.act_compact = self.menu.addAction(tr("Compact mode"))
@@ -715,12 +719,13 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
     def _set_problem(self, key, text, tab="status"):
         """A problem shown by the ⚠ of the strip (text None: solved) and on its tab."""
         if text:
+            if self._problems.get(key, (None,))[0] != text:   # new, or changed: logged once
+                messages.log().add(text, "warning", tab)
             self._problems[key] = (text, tab)
         else:
             self._problems.pop(key, None)
         problems = list(self._problems.values())
-        self.btn_warning.setVisible(bool(problems))
-        self.btn_warning.setToolTip("\n".join(f"⚠ {text}" for text, _ in problems))
+        self._update_warning_button()
         if not hasattr(self, "_tab_pages"):
             return
         for tab_key, page in self._tab_pages.items():
@@ -734,10 +739,55 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
                                      badge_icon(self._top_icons[top_key]) if flagged
                                      else self._top_icons[top_key])
 
+    def _update_warning_button(self):
+        """The ⚠ shows while there is a problem, or a warning or error not yet seen;
+        its tooltip lists the problems."""
+        problems = [text for text, _tab in self._problems.values()]
+        unseen = messages.log().unseen_alerts()
+        self.btn_warning.setVisible(bool(problems) or unseen > 0)
+        lines = [f"⚠ {text}" for text in problems]
+        if unseen:
+            lines.append(tr("{n} new message(s)").format(n=unseen))
+        lines.append(tr("Click: the problems and recent messages"))
+        self.btn_warning.setToolTip("\n".join(lines))
+
     def _on_warning_clicked(self, *_):
-        """Open the tab of the first problem that has one."""
-        tab = next((t for _, t in self._problems.values() if t), "status")
-        self.show_tab(tab)
+        self._show_messages(self.btn_warning)
+
+    def _show_messages(self, anchor=None):
+        """The problems now and the recent messages, newest first: one click opens the
+        tab where each one is seen."""
+        menu = QMenu(self)
+        levels = {"critical": QgsApplication.getThemeIcon("/mIconCritical.svg"),
+                  "warning": QgsApplication.getThemeIcon("/mIconWarning.svg"),
+                  "success": QgsApplication.getThemeIcon("/mIconSuccess.svg"),
+                  "info": QgsApplication.getThemeIcon("/mIconInfo.svg")}
+        if self._problems:
+            menu.addSection(tr("Now"))
+            for text, tab in self._problems.values():
+                action = menu.addAction(levels["warning"], text)
+                action.triggered.connect(lambda _=False, t=tab or "status": self.show_tab(t))
+        entries = messages.log().entries()
+        menu.addSection(tr("Recent messages"))
+        if not entries:
+            menu.addAction(tr("None since QGIS started.")).setEnabled(False)
+        for entry in entries:
+            text = entry["text"] if len(entry["text"]) <= 90 else entry["text"][:89] + "…"
+            count = f" (×{entry['count']})" if entry["count"] > 1 else ""
+            action = menu.addAction(levels.get(entry["level"], levels["info"]),
+                                    f"{entry['time'].toString('HH:mm')}  {text}{count}")
+            action.setToolTip(entry["text"])
+            if entry["tab"]:
+                action.triggered.connect(lambda _=False, t=entry["tab"]: self.show_tab(t))
+        if entries:
+            menu.addSeparator()
+            menu.addAction(tr("Clear the list"), messages.log().clear)
+        menu.setToolTipsVisible(True)
+        messages.log().mark_seen()
+        if anchor is not None and anchor.isVisible():
+            menu.exec(anchor.mapToGlobal(anchor.rect().bottomLeft()))
+        else:
+            menu.exec(QCursor.pos())
 
     def _update_job(self):
         """Time and area of the job in progress, in the strip."""

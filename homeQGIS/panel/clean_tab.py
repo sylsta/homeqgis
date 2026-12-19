@@ -2,14 +2,18 @@
 
 from qgis.PyQt.QtCore import Qt, QUrl
 from qgis.PyQt.QtGui import QDesktopServices
-from qgis.PyQt.QtWidgets import QAbstractItemView, QInputDialog, QMenu, QMessageBox
+from qgis.PyQt.QtWidgets import (QAbstractItemView, QInputDialog, QLineEdit, QMenu, QMessageBox,
+                                 QToolButton, QWidget)
 from qgis.core import QgsSettings
 
-from ..toolbelt.i18n import tr
-from ..toolbelt.icons import icon
 from ..map import room_groups
 from ..map.rooms_tree import RoomsTree
-from .common import (KEY_GOTO_QUIET, preset_labels)
+from ..toolbelt import favourites
+from ..toolbelt.i18n import tr
+from ..toolbelt.icons import icon
+from ..toolbelt.settings import active_robot_id
+from .common import KEY_GOTO_QUIET, preset_labels
+from .widgets import FlowLayout
 
 class CleanMixin:
     """Part of ValetudoPanel (see status_panel.py)."""
@@ -28,6 +32,14 @@ class CleanMixin:
         self.btn_rooms.clicked.connect(self._clean_rooms)
         self.btn_rooms.setVisible(False)
         self._segments = []
+        # Favourite cleanings: a row of buttons above the rooms (wrapping when narrow),
+        # added to the form's layout without changing it (see _render_favourites)
+        self.favourites_bar = QWidget()
+        self.favourites_flow = FlowLayout(self.favourites_bar)
+        self.favourites_bar.setVisible(False)
+        clean_layout = self.rooms.parentWidget().layout()
+        clean_layout.insertWidget(clean_layout.indexOf(self.rooms), self.favourites_bar)
+        self.btn_favourite_add = None
         # Shown only for robots whose "Go to" is a small cleaning job (no native go-to).
         self.chk_goto_quiet.setChecked(QgsSettings().value(KEY_GOTO_QUIET, True, type=bool))
         self.chk_goto_quiet.toggled.connect(
@@ -51,7 +63,7 @@ class CleanMixin:
         self._segments = rows
         self.rooms_ctl.set_rooms(rows)
         self.rooms.setVisible(bool(rows))
-        self._update_rooms_button()
+        self._render_favourites()   # (also updates the rooms button)
         self.segmentsChanged.emit(rows)
 
     def set_room_groups(self, groups):
@@ -139,6 +151,13 @@ class CleanMixin:
         """Shown when the robot knows its rooms; says how many are ticked."""
         supported = self.capabilities is None or "MapSegmentationCapability" in self.capabilities
         n = len(self._checked_rooms)
+        self.favourites_bar.setVisible(bool(self._segments) and supported)
+        if self.btn_favourite_add is not None:
+            self.btn_favourite_add.setEnabled(n > 0)
+            self.btn_favourite_add.setToolTip(
+                tr("Tick rooms (and choose the passes and settings) first.") if n == 0 else
+                tr("Save the ticked rooms, the passes and the cleaning settings as a "
+                   "favourite, to run them in one click."))
         self.btn_rooms.setVisible(bool(self._segments) and supported)
         self.btn_rooms.setText(tr("Clean room(s)"))
         self.btn_rooms.setEnabled(self.client is not None and n > 0)
@@ -149,6 +168,152 @@ class CleanMixin:
         ids = self.checked_room_ids()
         if self.client is not None and ids:
             self.client.clean_segments(ids, self.passes())
+
+    # -- favourite cleanings (toolbelt/favourites.py) ------------------------------------
+
+    def favourite_names(self):
+        """The current robot's favourites, by name (QGIS's search bar lists them)."""
+        return [f["name"] for f in favourites.load(active_robot_id())]
+
+    def _render_favourites(self):
+        """One button per favourite of the current robot, then "Save as favourite"."""
+        while self.favourites_flow.count():
+            item = self.favourites_flow.takeAt(0)
+            if item.widget() is not None:
+                item.widget().deleteLater()
+        for favourite in favourites.load(active_robot_id()):
+            button = QToolButton()
+            button.setText(favourite["name"])
+            button.setIcon(icon("favourite"))
+            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+            button.setToolTip(self._favourite_text(favourite))
+            button.clicked.connect(lambda _=False, n=favourite["name"]: self.run_favourite(n))
+            button.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+            button.customContextMenuRequested.connect(
+                lambda pos, b=button, n=favourite["name"]: self._favourite_menu(b, n, pos))
+            self.favourites_flow.addWidget(button)
+        self.btn_favourite_add = QToolButton()
+        self.btn_favourite_add.setIcon(icon("favourite_add"))
+        self.btn_favourite_add.setText(tr("Save as favourite…"))
+        self.btn_favourite_add.setToolButtonStyle(
+            Qt.ToolButtonStyle.ToolButtonTextBesideIcon if not favourites.load(active_robot_id())
+            else Qt.ToolButtonStyle.ToolButtonIconOnly)
+        self.btn_favourite_add.setAutoRaise(True)
+        self.btn_favourite_add.clicked.connect(lambda *_: self._save_favourite())
+        self.favourites_flow.addWidget(self.btn_favourite_add)
+        self._update_rooms_button()
+
+    def _favourite_text(self, favourite):
+        """Its rooms, passes and settings, in words (the button's tooltip)."""
+        names = [name for _id, name in favourite.get("rooms", [])]
+        parts = [", ".join(names) or tr("No room")]
+        passes = int(favourite.get("passes") or 1)
+        if passes > 1:
+            parts.append(tr("{n} passes").format(n=passes))
+        labels = preset_labels()
+        parts += [labels.get(value, value) for value in favourite.get("presets", {}).values()]
+        return " · ".join(parts) + "\n" + tr("Click: clean now. Right-click: change it.")
+
+    def _current_presets(self):
+        """The fan speed, water usage and mode chosen in the tab (those the robot has)."""
+        return {capability: combo.currentData() for capability, combo
+                in self.preset_combos.items() if combo.count() and combo.currentData()}
+
+    def _save_favourite(self, replace=None):
+        rooms = [(i, n) for i, n in self._segments if i in self.checked_room_ids()]
+        if not rooms:
+            return
+        if replace is None:
+            default = ", ".join(n for _i, n in rooms)[:40]
+            name, ok = QInputDialog.getText(self, tr("Save as favourite"),
+                                            tr("Name of this favourite cleaning:"),
+                                            QLineEdit.EchoMode.Normal, default)
+            name = name.strip()
+            if not ok or not name:
+                return
+            if name in self.favourite_names() and QMessageBox.question(
+                    self, tr("Save as favourite"),
+                    tr("“{name}” exists: replace it?").format(name=name)) \
+                    != QMessageBox.StandardButton.Yes:
+                return
+        else:
+            name = replace
+        favourites.save(active_robot_id(), favourites.make(
+            name, rooms, self.passes(), self._current_presets()), replace_name=replace)
+        self._render_favourites()
+        self.show_feedback(tr("Favourite “{name}” saved.").format(name=name), "success")
+
+    def _favourite_menu(self, button, name, pos):
+        menu = QMenu(self)
+        menu.addAction(icon("favourite"), tr("Clean now"), lambda: self.run_favourite(name))
+        update = menu.addAction(tr("Replace with the ticked rooms and current settings"),
+                                lambda: self._save_favourite(replace=name))
+        update.setEnabled(bool(self.checked_room_ids()))
+        menu.addAction(tr("Tick its rooms"), lambda: self._tick_favourite(name))
+        menu.addAction(tr("Rename…"), lambda: self._rename_favourite(name))
+        menu.addSeparator()
+        menu.addAction(tr("Delete"), lambda: self._delete_favourite(name))
+        menu.exec(button.mapToGlobal(pos))
+
+    def _favourite(self, name):
+        return next((f for f in favourites.load(active_robot_id()) if f["name"] == name), None)
+
+    def _tick_favourite(self, name):
+        favourite = self._favourite(name)
+        if favourite is not None:
+            self.rooms_ctl.set_checked(favourites.resolve_rooms(favourite, self._segments))
+
+    def _rename_favourite(self, name):
+        new, ok = QInputDialog.getText(self, tr("Rename"), tr("New name:"),
+                                       QLineEdit.EchoMode.Normal, name)
+        new = new.strip()
+        if ok and new and new != name and new not in self.favourite_names():
+            favourites.rename(active_robot_id(), name, new)
+            self._render_favourites()
+
+    def _delete_favourite(self, name):
+        if QMessageBox.question(self, tr("Delete"), tr("Delete the favourite “{name}”?").format(
+                name=name)) == QMessageBox.StandardButton.Yes:
+            favourites.remove(active_robot_id(), name)
+            self._render_favourites()
+
+    def run_favourite(self, name):
+        """Its settings first (one after the other, each once the robot took the last),
+        then its rooms with its passes."""
+        favourite = self._favourite(name)
+        if favourite is None:
+            return
+        if self.client is None:
+            self.show_feedback(tr("No robot connected."), "warning")
+            return
+        ids = favourites.resolve_rooms(favourite, self._segments)
+        if not ids:
+            self.show_feedback(tr("Favourite “{name}”: its rooms are no longer on the "
+                                  "robot's map.").format(name=name), "warning")
+            return
+        client = self.client
+        current = self._current_presets()
+        steps = [(capability, value) for capability, value in favourite.get("presets", {}).items()
+                 if capability in self.preset_combos and self.preset_combos[capability].count()
+                 and current.get(capability) != value]
+
+        def failed(error):
+            self.show_feedback(tr("Favourite “{name}” not started: {error}").format(
+                name=name, error=error), "critical")
+
+        def next_step(*_):
+            if client is not self.client:   # the robot changed meanwhile
+                return
+            if steps:
+                capability, value = steps.pop(0)
+                client.put_preset(capability, value, on_done=next_step, on_error=failed)
+                return
+            client.clean_segments(ids, int(favourite.get("passes") or 1))
+            rooms = [n for i, n in self._segments if i in ids]
+            self.show_feedback(tr("Favourite “{name}”: {rooms}").format(
+                name=name, rooms=", ".join(rooms)), "success")
+
+        next_step()
 
     def passes(self):
         """Number of passes chosen in the Clean tab (rooms and zones)."""

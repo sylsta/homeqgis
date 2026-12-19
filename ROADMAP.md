@@ -14,9 +14,6 @@ Ideas, not promises; the order is not a priority.
 
 ## Interface
 
-- Favourite cleanings as one-click buttons at the top of the Clean tab.
-- One place for messages: the ⚠ of the strip lists the recent ones, each with its
-  action.
 - A lighter strip with many servers: one "Servers 4/5" pill, detailed on click.
 - Long jobs (Valetudo update, Pi Wi-Fi map, history import) with their progress in
   the strip.
