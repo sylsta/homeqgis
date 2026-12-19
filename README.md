@@ -76,6 +76,7 @@ Inside `homeQGIS/`, one subpackage per feature; the data folders (`ui/`, `icons/
 | `settings.py`, `options_page.py`, `setup_wizard.py` | Setting keys and `load_settings()`; the page in *Settings › Options*; first-start wizard |
 | `i18n.py`, `icons.py`, `ui_loader.py`, `paths.py` | `tr()`, icons, forms of `ui/`, the plugin's folder |
 | `online.py` | *Stay offline*: the switch and the parts still reached |
+| `locator.py` | HomeQGIS in QGIS's search bar (commands, rooms, tabs) |
 | `coords.py` | Frame conversion (the only place that flips the Y axis); the robot's CRS in cm |
 | `project_layers.py` | Our layers found again in a project, saved next to it |
 | `config_backup.py`, `about.py`, `manual.py` | Configuration backup (JSON), About page, user manual |

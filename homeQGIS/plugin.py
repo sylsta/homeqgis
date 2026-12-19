@@ -23,6 +23,7 @@ from .map import room_groups
 from .valetudo.boot_monitor import BootMonitor
 from .valetudo.client import ValetudoClient
 from .core import online
+from .core.locator import HomeLocatorFilter, groups as locator_groups
 from .core.coords import q2v, robot_crs, v2q
 from .history.recorder import HistoryRecorder
 from .history.store import history_folder
@@ -122,6 +123,15 @@ ROBOT_ACTIONS = ("live", "start", "pause", "home", "zone", "goto", "drive", "loc
                  "robot_survey_import", "robot_survey_remove", "map_snapshots", "mapping_pass",
                  "map_reset")
 HOME_ACTIONS = ("place_sensor",)   # read from Home Assistant
+# Words also found by QGIS's search bar (in English, whatever the language of QGIS: the
+# translated name of each command is found too)
+LOCATOR_KEYWORDS = {
+    "status_panel": "panel", "live": "map show live", "start": "clean all everything",
+    "pause": "stop pause", "home": "dock base return go back", "zone": "clean zone area",
+    "goto": "go to point", "locate": "locate find sound where", "empty_dock": "empty bin dust",
+    "mop_wash": "wash mops clean", "mop_dry": "dry mops", "offline": "offline online away",
+    "settings": "settings options preferences", "pick_rooms": "pick rooms map",
+}
 MENU = ["status_panel", "settings", "offline", "setup", "dust_age", "trouble_spots", "map_changes",
         "wall_lines", "map_snapshots",
         "mapping_pass", "map_reset", "app_launcher", "app_mode", "manual"]
@@ -262,6 +272,8 @@ class ValetudoPlugin:
                          checkable=True)
         self._show_online_state()
         online.switch().changed.connect(self._apply_online)
+        self.locator = HomeLocatorFilter(self)
+        self.iface.registerLocatorFilter(self.locator)
         self._new_action("app_launcher", tr("Create the app launcher…"), self.create_app_launcher)
         self.act["app_launcher"].setIcon(icon(APP_ICON))
         # In the app's profile only: QGIS's other toolbars and panels hidden, or not
@@ -525,6 +537,9 @@ class ValetudoPlugin:
                 signal.disconnect(slot)
             except (TypeError, RuntimeError):
                 pass
+        if getattr(self, "locator", None) is not None:
+            self.iface.deregisterLocatorFilter(self.locator)
+            self.locator = None
         if getattr(self, "_groups_timer", None) is not None:
             self._groups_timer.stop()
             self._groups_watcher.deleteLater()
@@ -666,6 +681,65 @@ class ValetudoPlugin:
         if self.history is not None:
             self.history.set_capabilities(self.capabilities)
         self._apply_capabilities()
+
+    # -- QGIS's search bar (the locator: core/locator.py) --------------------------------
+
+    def locator_entries(self):
+        """What the search bar can find now: the commands available, the rooms and
+        room groups to clean, the panel's tabs."""
+        names = locator_groups()
+        entries = []
+        for key, action in self.act.items():
+            if not action.isEnabled() or not action.isVisible():
+                continue
+            title = action.text().replace("&", "").rstrip("…").strip()
+            description = action.toolTip()
+            if action.isCheckable():
+                description = (tr("On") if action.isChecked() else tr("Off")) + " · " + description
+            entries.append({"title": title, "keywords": LOCATOR_KEYWORDS.get(key, key),
+                            "description": description, "icon": action.icon(),
+                            "group": names["commands"], "data": ("action", key)})
+        panel = self.panel
+        if panel is None:
+            return entries
+        if self.client is not None and online.active("robot"):
+            segments = list(getattr(panel, "_segments", []) or [])
+            for seg_id, name in segments:
+                entries.append({"title": tr("Clean {room}").format(room=name),
+                                "keywords": "clean room", "group": names["rooms"],
+                                "icon": icon("pick_rooms"), "data": ("rooms", [seg_id], name)})
+            for title, members in getattr(panel, "_room_groups", []) or []:
+                ids = [i for i in (room_groups.resolve(m, segments) for m in members) if i]
+                if ids:
+                    entries.append({"title": tr("Clean {room}").format(room=title),
+                                    "keywords": "clean rooms group", "group": names["rooms"],
+                                    "description": ", ".join(name for seg_id, name in segments
+                                                             if seg_id in ids),
+                                    "icon": icon("pick_rooms"), "data": ("rooms", ids, title)})
+        titles = {key: label.text() for key, (label, _row) in
+                  getattr(panel, "_tab_titles", {}).items() if key != "terminal"}
+        titles["home"] = tr("Home")
+        for key, title in titles.items():
+            entries.append({"title": tr("Show the {tab} tab").format(tab=title),
+                            "keywords": f"tab panel show open {key}", "group": names["tabs"],
+                            "icon": icon(f"tab_{key}"), "data": ("tab", key)})
+        return entries
+
+    def run_locator_entry(self, data):
+        kind = data[0]
+        if kind == "action" and data[1] in self.act:
+            self.act[data[1]].trigger()
+        elif kind == "rooms":
+            client = self._get_client(prompt=True)
+            if client is not None:
+                passes = self.panel.passes() if self.panel is not None else 1
+                client.clean_segments(list(data[1]), passes)
+                self._message(tr("Cleaning: {rooms}").format(rooms=data[2]),
+                              Qgis.MessageLevel.Info)
+        elif kind == "tab" and self.panel is not None:
+            if not self.panel.isVisible():
+                self.panel.show()
+            self.panel.show_tab(data[1])
 
     # -- Stay offline ------------------------------------------------------------------
 

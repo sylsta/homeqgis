@@ -85,6 +85,21 @@ unfold or fold the rest. The panel never folds by itself.
 logs in QGIS, the Wi-Fi recorder on the robot, the boot watch and the editing of
 no-go zones. Off on a new installation.
 
+## From QGIS's search bar
+
+Without opening the panel: click QGIS's search bar (bottom left, or **Ctrl+K**) and
+type a few letters of what you want, then **Enter**:
+
+- a command: `dock`, `wash mops`, `clean everything`, `offline`, `locate`… (only those
+  available now; a switch says whether it is on);
+- a room or a [room group](robot/clean.md) to clean: `kitchen`, `living`… (with the
+  number of passes chosen in the Clean tab);
+- a tab of the panel to open: `camera`, `history`, `maintenance`…
+
+Words can be in any order, partial, without accents; the names are those of QGIS's
+language, and the commands are also found by their English words. Start with
+**`hqg `** (and a space) to see only HomeQGIS's answers.
+
 ## Stay offline
 
 Away from home, the robot, Home Assistant and the servers cannot be reached: without

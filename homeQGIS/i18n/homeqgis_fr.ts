@@ -4379,5 +4379,33 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <source>The robot's own settings appear here once it is connected (only those it offers).</source>
         <translation>Les réglages propres au robot apparaissent ici une fois qu'il est connecté (seulement ceux qu'il propose).</translation>
     </message>
+    <message>
+        <source>Commands</source>
+        <translation>Commandes</translation>
+    </message>
+    <message>
+        <source>Clean a room</source>
+        <translation>Nettoyer une pièce</translation>
+    </message>
+    <message>
+        <source>Panel tabs</source>
+        <translation>Onglets du panneau</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Activé</translation>
+    </message>
+    <message>
+        <source>Show the {tab} tab</source>
+        <translation>Afficher l'onglet {tab}</translation>
+    </message>
+    <message>
+        <source>Clean {room}</source>
+        <translation>Nettoyer {room}</translation>
+    </message>
+    <message>
+        <source>Cleaning: {rooms}</source>
+        <translation>Nettoyage : {rooms}</translation>
+    </message>
 </context>
 </TS>
