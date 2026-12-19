@@ -177,6 +177,7 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
         """The robot's side tabs, in this order, ticked when shown."""
         labels = {"status": tr("Status"), "clean": tr("Clean"), "schedule": tr("Schedule"),
                   "history": tr("History"), "wifi": tr("Wi-Fi"), "camera": tr("Camera"),
+                  "robot_settings": tr("Robot settings"),
                   "maintenance": tr("Maintenance"), "terminal": tr("Terminal")}
         self.list_tabs.blockSignals(True)   # (no _keep_one_tab while filling)
         self.list_tabs.clear()

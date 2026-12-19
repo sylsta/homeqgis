@@ -27,7 +27,8 @@ KEY_VNC_COMMAND = "valetudo/vnc_command"   # remote desktop programs: empty = fo
 KEY_RDP_COMMAND = "valetudo/rdp_command"
 KEY_TAB_ORDER = "valetudo/panel_tab_order"   # the robot's side tabs, comma-separated keys
 KEY_TABS_HIDDEN = "valetudo/panel_tabs_hidden"   # the robot's side tabs not shown
-PANEL_TABS = ("clean", "schedule", "history", "camera", "wifi", "maintenance")
+PANEL_TABS = ("clean", "schedule", "history", "camera", "wifi", "robot_settings",
+              "maintenance")
 # (their default order; Status and Terminal are in the panel's Servers section)
 KEY_STRIP_DOTS = "valetudo/strip_dots"   # servers in the strip: a dot instead of a label
 KEY_FOLLOW_ROBOT = "valetudo/follow_robot"   # Show on map recentres on the robot
@@ -149,11 +150,17 @@ def hidden_tabs():
 
 
 def tab_order():
-    """The panel's side tabs in the order chosen in the settings (tabs not in the stored
-    order, e.g. added by a later version, keep their default place at the end)."""
+    """The panel's side tabs in the order chosen in the settings. A tab not in the
+    stored order (added by a later version) goes just before the tab that follows it
+    by default (Robot settings before Maintenance), else at the end."""
     stored = QgsSettings().value(KEY_TAB_ORDER, "", type=str)
     order = [key for key in str(stored).split(",") if key in PANEL_TABS]
-    return order + [key for key in PANEL_TABS if key not in order]
+    for index, key in reversed(list(enumerate(PANEL_TABS))):
+        if key in order:
+            continue
+        after = next((k for k in PANEL_TABS[index + 1:] if k in order), None)
+        order.insert(order.index(after) if after else len(order), key)
+    return order
 
 
 def follow_robot():

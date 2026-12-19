@@ -60,6 +60,7 @@ nav:
       - History: robot/history.md
       - Camera: robot/camera.md
       - Wi-Fi: robot/wifi.md
+      - Robot settings: robot/robot-settings.md
       - Maintenance: robot/maintenance.md
       - On the map: map.md
   - The home: home.md

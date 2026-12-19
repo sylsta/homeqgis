@@ -15,6 +15,7 @@ and the manual uses it at the next build: nothing else to change.
 | `history.png` | the History tab: a day with two or three outings |
 | `camera.png` | the Camera tab with the live image |
 | `wifi.png` | the Wi-Fi tab: signal graph and the sections below |
+| `robot-settings.png` | the Robot settings tab: Cleaning, Dock station and Robot sections |
 | `maintenance.png` | the Maintenance tab: robot, consumables, dock |
 | `map.png` | the robot's map in QGIS: rooms, robot, path |
 | `home.png` | the Home section: devices by area, with 24 h graphs |

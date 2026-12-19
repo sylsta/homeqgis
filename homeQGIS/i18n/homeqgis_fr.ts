@@ -4375,5 +4375,9 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <source>Applied with OK.</source>
         <translation>Appliqué avec OK.</translation>
     </message>
+    <message>
+        <source>The robot's own settings appear here once it is connected (only those it offers).</source>
+        <translation>Les réglages propres au robot apparaissent ici une fois qu'il est connecté (seulement ceux qu'il propose).</translation>
+    </message>
 </context>
 </TS>

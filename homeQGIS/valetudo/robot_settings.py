@@ -1,6 +1,7 @@
-"""The robot's own settings, as Valetudo offers them, in the Maintenance tab.
+"""The robot's own settings, as Valetudo offers them: the Robot settings tab.
 
-Only what the robot has (its capabilities) is shown:
+Grouped by theme (Cleaning, Dock station, Robot, then Valetudo's quirks); only what
+the robot has (its capabilities) is shown, and a group without any is hidden:
 - switches (Valetudo's SimpleToggleCapability family: GET {enabled}, PUT {action});
 - choices (GET {<key>}, GET /properties {supported<Keys>}, PUT {<key>});
 - the speaker volume (0-100) and its test sound;
@@ -16,7 +17,8 @@ import time
 
 from qgis.PyQt.QtCore import Qt, QTime
 from qgis.PyQt.QtWidgets import (QCheckBox, QComboBox, QFormLayout, QHBoxLayout,
-                                 QLabel, QPushButton, QSlider, QTimeEdit, QWidget)
+                                 QLabel, QPushButton, QSlider, QTimeEdit, QVBoxLayout,
+                                 QWidget)
 
 from qgis.gui import QgsCollapsibleGroupBox
 
@@ -48,6 +50,28 @@ CHOICES = {
     "AutoEmptyDockAutoEmptyIntervalControlCapability": ("interval", "supportedIntervals"),
     "AutoEmptyDockAutoEmptyDurationControlCapability": ("duration", "supportedDurations"),
 }
+# The theme of each setting (quirks: their own group, last)
+GROUP_OF = {
+    "ObstacleAvoidanceControlCapability": "cleaning",
+    "PetObstacleAvoidanceControlCapability": "cleaning",
+    "CollisionAvoidantNavigationControlCapability": "cleaning",
+    "CarpetModeControlCapability": "cleaning",
+    "CarpetSensorModeControlCapability": "cleaning",
+    "FloorMaterialDirectionAwareNavigationControlCapability": "cleaning",
+    "CleanRouteControlCapability": "cleaning",
+    "MopExtensionControlCapability": "cleaning",
+    "MopExtensionFurnitureLegHandlingControlCapability": "cleaning",
+    "MopTwistControlCapability": "cleaning",
+    "MopDockMopWashTemperatureControlCapability": "dock",
+    "MopDockMopAutoDryingControlCapability": "dock",
+    "MopDockMopDryingTimeControlCapability": "dock",
+    "AutoEmptyDockAutoEmptyIntervalControlCapability": "dock",
+    "AutoEmptyDockAutoEmptyDurationControlCapability": "dock",
+    "KeyLockCapability": "robot",
+    "SpeakerVolumeControlCapability": "robot",
+    "DoNotDisturbCapability": "robot",
+}
+GROUPS = ("cleaning", "dock", "robot", "quirks")
 VOLUME = "SpeakerVolumeControlCapability"
 TEST_SOUND = "SpeakerTestCapability"
 DND = "DoNotDisturbCapability"
@@ -79,6 +103,11 @@ def setting_labels():
     }
 
 
+def group_labels():
+    return {"cleaning": tr("Cleaning"), "dock": tr("Dock station"), "robot": tr("Robot"),
+            "quirks": tr("Quirks")}
+
+
 def value_labels():
     """Valetudo's values, readable (unknown ones are shown as they come)."""
     return {
@@ -94,29 +123,52 @@ def value_labels():
     }
 
 
-class RobotSettingsBox(QgsCollapsibleGroupBox):
-    """Built again for each robot (set_robot); load() reads the values."""
+class RobotSettingsBox(QWidget):
+    """The Robot settings tab's content: a section per theme (QGIS collapsible, see
+    sections), and a status line. Built again for each robot (set_robot); load()
+    reads the values."""
 
     def __init__(self, parent=None):
-        super().__init__(tr("Robot settings"), parent)
+        super().__init__(parent)
         self.client = None
         self.capabilities = set()
-        self.form = QFormLayout(self)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        self.lbl_empty = QLabel(tr("The robot's own settings appear here once it is "
+                                   "connected (only those it offers)."))
+        self.lbl_empty.setWordWrap(True)
+        layout.addWidget(self.lbl_empty)
+        self.sections, self.forms = {}, {}
+        for key, title in group_labels().items():
+            section = QgsCollapsibleGroupBox(title)
+            self.forms[key] = QFormLayout(section)
+            section.setVisible(False)
+            layout.addWidget(section)
+            self.sections[key] = section
         self.lbl_status = QLabel()
         self.lbl_status.setWordWrap(True)
         self.lbl_status.setStyleSheet("color: palette(mid);")
-        self._widgets = {}   # capability (or quirk id) -> widget
+        layout.addWidget(self.lbl_status)
+        layout.addStretch(1)
+        self._widgets = {}   # capability (or ("quirk", id)) -> widget
         self._loaded_at = 0.0
-        self.setVisible(False)
+
+    def _form(self, capability):
+        return self.forms[GROUP_OF.get(capability, "robot")]
+
+    def _show_sections(self):
+        for key, form in self.forms.items():
+            self.sections[key].setVisible(form.rowCount() > 0)
+        self.lbl_empty.setVisible(not any(form.rowCount() for form in self.forms.values()))
 
     # -- building ----------------------------------------------------------------------
 
     def set_robot(self, client, capabilities):
         self.client, self.capabilities = client, set(capabilities or [])
-        while self.form.rowCount():
-            self.form.removeRow(0)
-        self.lbl_status = QLabel()
-        self.lbl_status.setWordWrap(True)
+        for form in self.forms.values():
+            while form.rowCount():
+                form.removeRow(0)
+        self.lbl_status.setText("")
         self._widgets = {}
         self._loaded_at = 0.0
         labels, caps = setting_labels(), self.capabilities
@@ -125,14 +177,14 @@ class RobotSettingsBox(QgsCollapsibleGroupBox):
                 box = QCheckBox(labels[capability])
                 box.setEnabled(False)   # until its value is read
                 box.toggled.connect(lambda on, c=capability: self._set_toggle(c, on))
-                self.form.addRow(box)
+                self._form(capability).addRow(box)
                 self._widgets[capability] = box
         for capability in CHOICES:
             if capability in caps:
                 combo = QComboBox()
                 combo.setEnabled(False)
                 combo.activated.connect(lambda _i, c=capability: self._set_choice(c))
-                self.form.addRow(labels[capability], combo)
+                self._form(capability).addRow(labels[capability], combo)
                 self._widgets[capability] = combo
         if VOLUME in caps:
             row = QWidget()
@@ -147,7 +199,7 @@ class RobotSettingsBox(QgsCollapsibleGroupBox):
                 test = QPushButton(tr("Test"))
                 test.clicked.connect(self._test_sound)
                 line.addWidget(test)
-            self.form.addRow(labels[VOLUME], row)
+            self._form(VOLUME).addRow(labels[VOLUME], row)
             self._widgets[VOLUME] = slider
         if DND in caps:
             row = QWidget()
@@ -167,16 +219,16 @@ class RobotSettingsBox(QgsCollapsibleGroupBox):
             enabled.toggled.connect(self._set_dnd)
             start.editingFinished.connect(self._set_dnd)
             end.editingFinished.connect(self._set_dnd)
-            self.form.addRow(labels[DND], row)
+            self._form(DND).addRow(labels[DND], row)
             self._widgets[DND] = (enabled, start, end)
-        self.form.addRow(self.lbl_status)
-        self.setVisible(bool(self._widgets) or QUIRKS in caps)
+        self._show_sections()   # (the quirks' section once they are read)
 
     # -- reading -----------------------------------------------------------------------
 
     def load(self, force=False):
         """Read every value (when shown; at most every RELOAD_S unless forced)."""
-        if self.client is None or not self.isVisible():
+        if self.client is None or not self.isVisible() or not self._widgets \
+                and QUIRKS not in self.capabilities:
             return
         if not force and time.monotonic() - self._loaded_at < RELOAD_S:
             return
@@ -263,13 +315,13 @@ class RobotSettingsBox(QgsCollapsibleGroupBox):
             if not qid or not quirk.get("options"):
                 continue
             combo = self._widgets.get(("quirk", qid))
-            if combo is None:   # added the first time, before the status line
+            if combo is None:   # added the first time
                 combo = QComboBox()
                 combo.activated.connect(lambda _i, q=qid: self._set_quirk(q))
                 label = QLabel(str(quirk.get("title") or qid))
                 label.setToolTip(str(quirk.get("description") or ""))
                 combo.setToolTip(str(quirk.get("description") or ""))
-                self.form.insertRow(self.form.rowCount() - 1, label, combo)
+                self.forms["quirks"].addRow(label, combo)
                 self._widgets[("quirk", qid)] = combo
             combo.blockSignals(True)
             combo.clear()
@@ -277,8 +329,7 @@ class RobotSettingsBox(QgsCollapsibleGroupBox):
                 combo.addItem(str(option), option)
             combo.setCurrentIndex(combo.findData(quirk.get("value")))
             combo.blockSignals(False)
-        if any(isinstance(k, tuple) for k in self._widgets):
-            self.setVisible(True)
+        self._show_sections()
 
     # -- changing --------------------------------------------------------------------------
 

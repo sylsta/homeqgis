@@ -55,7 +55,7 @@ At the top of the panel, three sections:
 
 | Section | What is in it |
 |---|---|
-| **🤖 Robot** | The robot's side tabs: [Clean](robot/clean.md), [Schedule](robot/schedule.md), [History](robot/history.md), [Camera](robot/camera.md), [Wi-Fi](robot/wifi.md), [Maintenance](robot/maintenance.md). |
+| **🤖 Robot** | The robot's side tabs: [Clean](robot/clean.md), [Schedule](robot/schedule.md), [History](robot/history.md), [Camera](robot/camera.md), [Wi-Fi](robot/wifi.md), [Robot settings](robot/robot-settings.md), [Maintenance](robot/maintenance.md). |
 | **🏠 Home** | [Home Assistant's devices](home.md), their graphs. |
 | **🖥 Servers** | [A frame per server](servers.md), and the Terminal when a console or log is open. |
 

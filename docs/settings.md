@@ -103,7 +103,7 @@ Two lists side by side, applied with **OK**:
 - **Robot tabs**: the side tabs of the panel's Robot section, and their order. Tick
   the ones to show (at least one); drag them, or move the selected one with ▲ ▼
   (top to bottom). *Default order* (Clean, Schedule, History, Camera, Wi-Fi,
-  Maintenance) keeps the ticks. A hidden tab still does its work (the camera still
+  Robot settings, Maintenance) keeps the ticks. A hidden tab still does its work (the camera still
   records the robot's jobs, the history is still written), and something that leads
   to it (the strip's camera button, a warning) shows it again until QGIS restarts.
 - **Toolbar**: the commands the HomeQGIS toolbar shows, and their order. Tick the

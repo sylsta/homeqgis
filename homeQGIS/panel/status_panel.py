@@ -10,11 +10,13 @@ import time
 
 from qgis.PyQt.QtCore import QEvent, Qt, QTimer, pyqtSignal
 from qgis.PyQt.QtWidgets import (
-    QTabWidget,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QMenu,
+    QScrollArea,
     QSizePolicy,
+    QTabWidget,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -235,6 +237,22 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self.tabs.insertTab(self.tabs.indexOf(self.tab_schedule) + 1, self.tab_history,
                             tr("History"))
 
+        # -- Robot settings: the robot's own settings, by theme (before Maintenance) ------
+        self.tab_robot_settings = QWidget()
+        self.tab_robot_settings.setObjectName("tab_robot_settings")
+        QVBoxLayout(self.tab_robot_settings).setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.box_robot_settings = RobotSettingsBox()
+        scroll.setWidget(self.box_robot_settings)
+        self.tab_robot_settings.layout().addWidget(scroll)
+        self.tabs.insertTab(self.tabs.indexOf(self.tab_maintenance), self.tab_robot_settings,
+                            tr("Robot settings"))
+        for key, section in self.box_robot_settings.sections.items():
+            self._remember_section(section, f"robot_settings_{key}",
+                                   open_default=key != "quirks")
+
         # -- Side tabs: icons, their titles as tooltips; each page starts with its title
         self._tab_keys = [self.tabs.widget(i).objectName().removeprefix("tab_")
                           for i in range(self.tabs.count())]
@@ -280,27 +298,25 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self._build_robot_sections()
 
     def _build_robot_sections(self):
-        """Maintenance: the robot's own settings and Valetudo itself, after the robot."""
-        self.box_robot_settings = RobotSettingsBox()
+        """Maintenance: Valetudo itself, after the dock station. (The robot's own
+        settings have their tab: see _build_ui.)"""
         self.box_valetudo = ValetudoBox()
-        layout = self.box_status.parentWidget().layout()
-        index = layout.indexOf(self.box_status)
-        for offset, (box, key) in enumerate(((self.box_robot_settings, "robot_settings"),
-                                             (self.box_valetudo, "valetudo"))):
-            layout.insertWidget(index + 1 + offset, box)
-            self._remember_section(box, key, open_default=False)
-            box.collapsedStateChanged.connect(lambda *_: self._update_maintenance())
+        layout = self.box_dock.parentWidget().layout()
+        layout.insertWidget(layout.indexOf(self.box_dock) + 1, self.box_valetudo)
+        self._remember_section(self.box_valetudo, "valetudo", open_default=False)
+        self.box_valetudo.collapsedStateChanged.connect(lambda *_: self._update_maintenance())
         self.box_valetudo.setVisible(False)   # once a robot is set
 
     def _update_maintenance(self):
-        """The Maintenance tab in front: read the robot's settings and Valetudo's state."""
+        """Robot settings in front: read the robot's settings; Maintenance: Valetudo's
+        state."""
         if not self.isVisible() or self.client is None:
             return
-        if self._page_shown(self._tab_pages.get("maintenance")):
-            if not self.box_robot_settings.isCollapsed():
-                self.box_robot_settings.load()
-            if not self.box_valetudo.isCollapsed():
-                self.box_valetudo.load()
+        if self._page_shown(self._tab_pages.get("robot_settings")):
+            self.box_robot_settings.load()
+        if self._page_shown(self._tab_pages.get("maintenance")) \
+                and not self.box_valetudo.isCollapsed():
+            self.box_valetudo.load()
 
     @staticmethod
     def _remember_section(box, key, open_default=True):
