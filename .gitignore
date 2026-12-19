@@ -12,3 +12,7 @@ dist/
 # the user manual, built by mkdocs (CI copies it into the plugin)
 site/
 homeQGIS/resources/help/
+# old places of the manual, the .qm and the instructions (never to commit)
+homeQGIS/doc/
+homeQGIS/i18n/
+INSTRUCTIONS.md
