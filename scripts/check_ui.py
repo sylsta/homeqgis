@@ -96,7 +96,7 @@ def main():
 
     ok = True
     required = required_names()
-    forms = sorted((PLUGIN / "ui").glob("*.ui"))
+    forms = sorted((PLUGIN / "gui").glob("*.ui"))
     for path in forms:
         root = ET.parse(path).getroot()
         if root.findtext("class") != CONTEXT:
@@ -117,8 +117,8 @@ def main():
         else:
             print(f"{path.name}: OK ({len(required.get(path.name, []))} names checked)")
     for form in required:
-        if not (PLUGIN / "ui" / form).exists():
-            print(f"{form}: loaded by the code but not found in homeQGIS/ui/")
+        if not (PLUGIN / "gui" / form).exists():
+            print(f"{form}: loaded by the code but not found in homeQGIS/gui/")
             ok = False
     return 0 if ok else 1
 

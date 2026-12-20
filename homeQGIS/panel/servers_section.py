@@ -8,10 +8,10 @@ from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import QLabel, QMenu, QToolButton
 from qgis.core import Qgis
 
-from ..core import online
-from ..core.i18n import tr
-from ..core.icons import icon
-from ..core.settings import PLUGIN_NAME, active_robot_id, has_secret, load_settings, secret
+from ..toolbelt import online
+from ..toolbelt.i18n import tr
+from ..toolbelt.icons import icon
+from ..toolbelt.settings import PLUGIN_NAME, active_robot_id, has_secret, load_settings, secret
 from ..home.ha_block import HaBlock
 from ..servers import system_terminal, remote_desktop, wol, model as servers_model, ssh_auth
 from ..servers.editor import TYPE_ICONS as SERVER_ICONS, display_name as server_display_name

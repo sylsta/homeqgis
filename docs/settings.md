@@ -3,6 +3,19 @@
 *Settings › Options › HomeQGIS*, or **⚙** in the panel. As on every Options page,
 **OK** applies and **Cancel** saves nothing.
 
+## Searching the settings
+
+The box above the tabs finds a setting by a word of its name or its explanation:
+`volume`, `ffmpeg`, `token`, `interval`… (two letters at least, in any order,
+accents ignored). It opens the tab where the first one is, unfolds its section,
+scrolls to it and marks it in orange; the other matches are marked in yellow, and
+each tab says how many it holds, e.g. *Robot (3)*.
+
+**Enter** or **▼** goes to the next match, **Shift+Enter** or **▲** to the previous
+one (*2 / 7* says where you are); **Escape** clears the search. QGIS's own search box,
+at the top left of the Options window, finds them too but does not open the tabs of
+this page.
+
 ## Servers
 
 The servers the plugin works with, in the order of the panel. There is none to
@@ -110,9 +123,9 @@ Two lists side by side, applied with **OK**:
   ones to show; drag them, or move the selected one with ▲ ▼: the toolbar follows the
   list from left to right (*Default order* puts it back, ticks kept). Commands: the
   panel, *Show on map*, *Clean everything*, *Return to dock*, *Clean a zone…*,
-  *Go to…*, *Drive by hand…*, *Settings…*, *Stay offline*, and the map tools
-  (marked *with Show on map*: shown only while it is on, set apart from the other
-  commands; the advanced ones only with *Advanced tools*).
+  *Go to…*, *Drive by hand…*, *Settings…*, *Stay offline*, and the map tools,
+  *Map view* among them (marked *with Show on map*: shown only while it is on, set
+  apart from the other commands; the advanced ones only with *Advanced tools*).
 - **Status strip**: servers as a coloured dot instead of an *On the air* / *Off the
   air* label.
 - **Map**: *Keep the robot in view while Show on map is on* recentres the map when

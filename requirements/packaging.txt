@@ -1,0 +1,3 @@
+# Packaging: the zip is made by "make zip" (Makefile: zip, mkdocs, Qt's lrelease to
+# compile translations); nothing to install from PyPI beyond the documentation.
+-r documentation.txt

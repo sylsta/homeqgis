@@ -1,7 +1,7 @@
 """Map tools: draw a cleaning zone, pick a go-to target, pick rooms.
 
 The tools only emit coordinates in the QGIS frame; the plugin converts and
-sends them through the client (the Y flip stays in core/coords.py).
+sends them through the client (the Y flip stays in toolbelt/coords.py).
 """
 
 from qgis.PyQt.QtCore import Qt, pyqtSignal

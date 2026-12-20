@@ -14,7 +14,7 @@ from qgis.PyQt.QtCore import QDateTime, QObject, Qt, QTimer, QUrl
 
 from ..servers import host_info
 from .ha_client import UNAUTHORISED, HomeAssistantClient, parse_timestamp
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 INTERVAL_MS = 60_000
 
@@ -40,7 +40,9 @@ class HaBlock(QObject):
 
     @property
     def ok(self):
-        return {"online": True, "no_token": True, "offline": False}.get(self.state)
+        if self.state in ("online", "no_token"):   # answers (with or without its token)
+            return True
+        return False if self.state == "offline" else None
 
     def strip_state(self):
         return {"online": "on", "offline": "off", None: "connecting"}.get(self.state, self.state)

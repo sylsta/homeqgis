@@ -7,7 +7,7 @@ sample. ``build_wifi_map()`` interpolates the points (IDW) into a raster,
 optionally clipped to the rooms, styled with fixed dBm thresholds so that two
 surveys can be compared.
 
-All tuning values come from the settings (see ``core/settings.py``, edited in Settings › Options).
+All tuning values come from the settings (see ``toolbelt/settings.py``, edited in Settings › Options).
 """
 
 import os
@@ -21,9 +21,10 @@ from qgis.core import (
     QgsSymbol, QgsSymbolLayer, QgsVectorLayer,
 )
 
-from ..core.coords import robot_crs, v2q
-from ..core.i18n import tr
-from ..core.project_layers import adopt, make_permanent, new_feature, project_folder, tag
+from ..toolbelt import layer_tree
+from ..toolbelt.coords import robot_crs, v2q
+from ..toolbelt.i18n import tr
+from ..toolbelt.project_layers import adopt, make_permanent, new_feature, project_folder, tag
 
 WIFI_FOLDER = "wifi"
 WIFI_FILE = "robot_wifi.gpkg"        # the survey points (layer "points")
@@ -137,8 +138,7 @@ class WifiSurvey(QObject):
         lyr.updateFields()
         tag(lyr, NETWORKS_ROLE)
         style_wifi_points(lyr, self.cfg)
-        self.project.addMapLayer(lyr, False)
-        self.project.layerTreeRoot().insertLayer(0, lyr)
+        layer_tree.add_layer(self.project, lyr)   # in the Wi-Fi group
         lyr.setCrs(robot_crs())
         self._networks_id = lyr.id()
         try:
@@ -177,8 +177,7 @@ class WifiSurvey(QObject):
         lyr.updateFields()
         tag(lyr, ROLE)
         style_wifi_points(lyr, self.cfg)
-        self.project.addMapLayer(lyr, False)
-        self.project.layerTreeRoot().insertLayer(0, lyr)
+        layer_tree.add_layer(self.project, lyr)   # in the Wi-Fi group
         lyr.setCrs(robot_crs())   # the robot's frame (not the default CRS)
         self._layer_id = lyr.id()
         try:
@@ -379,16 +378,20 @@ def build_wifi_map(points, rooms, cfg, project):
     if not raster.isValid():
         raise RuntimeError(output)
     raster.setCrs(robot_crs())
+    tag(raster, layer_tree.WIFI_MAP_ROLE)
     style_wifi_raster(raster, cfg)
     style_wifi_points(points, cfg)
-    project.addMapLayer(raster, False)
-    root = project.layerTreeRoot()
-    root.insertLayer(0, raster)
-    node = root.findLayer(points.id())
+    # A map built before on the same file (a saved project) is that file now: replaced
+    # by this layer rather than shown twice
+    project.removeMapLayers([
+        layer.id() for layer in project.mapLayers().values()
+        if layer_tree.role_of(layer) == layer_tree.WIFI_MAP_ROLE
+        and layer.source() == raster.source()])
+    group = layer_tree.section("wifi", project)
+    layer_tree.add_layer(project, raster, "wifi")
+    node = project.layerTreeRoot().findLayer(points.id())
     if node is not None:   # keep the points above the raster
-        clone = node.clone()
-        root.insertChildNode(0, clone)
-        node.parent().removeChildNode(node)
+        layer_tree.move(node, group, 0)
     return raster, clipped
 
 

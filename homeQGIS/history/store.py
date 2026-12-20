@@ -18,7 +18,7 @@ from qgis.core import (Qgis, QgsFeature, QgsFeatureRequest,
                        QgsField, QgsFields, QgsGeometry, QgsPointXY, QgsProject, QgsVectorFileWriter,
                        QgsVectorLayer)
 
-from ..core.coords import robot_crs
+from ..toolbelt.coords import robot_crs
 
 FOLDER = "history"
 PREFIX = "robot_"

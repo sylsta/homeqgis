@@ -18,7 +18,7 @@ import tempfile
 
 from qgis.PyQt.QtCore import QProcessEnvironment
 
-PASSWORD_ENV = "VALETUDO_QGIS_SSH_PASSWORD"
+SSH_ENV_NAME = "VALETUDO_QGIS_SSH_PASSWORD"
 
 _passwords = {}   # (host, user, port) -> password
 
@@ -41,10 +41,10 @@ def askpass_script():
     if sys.platform.startswith("win"):
         path = os.path.join(folder, "homeqgis_askpass.cmd")
         content = ("@powershell -NoProfile -NonInteractive -Command "
-                   f"\"[Console]::Out.WriteLine($env:{PASSWORD_ENV})\"\r\n")
+                   f"\"[Console]::Out.WriteLine($env:{SSH_ENV_NAME})\"\r\n")
     else:
         path = os.path.join(folder, f"homeqgis_askpass_{os.getuid()}.sh")
-        content = f"#!/bin/sh\nprintf '%s\\n' \"${PASSWORD_ENV}\"\n"
+        content = f"#!/bin/sh\nprintf '%s\\n' \"${SSH_ENV_NAME}\"\n"
     try:
         with open(path, encoding="utf-8") as existing:
             if existing.read() == content:
@@ -80,6 +80,6 @@ def prepare(process, args, host, user, port):
     env.insert("SSH_ASKPASS_REQUIRE", "force")
     if not env.contains("DISPLAY"):
         env.insert("DISPLAY", "none")   # older ssh only uses SSH_ASKPASS with a DISPLAY
-    env.insert(PASSWORD_ENV, password)
+    env.insert(SSH_ENV_NAME, password)
     process.setProcessEnvironment(env)
     return password_arguments(args)

@@ -19,7 +19,10 @@ from qgis.PyQt.QtWidgets import (QFormLayout, QHBoxLayout, QLabel, QMessageBox,
 from qgis.gui import QgsCollapsibleGroupBox
 
 from ..history.logic import format_duration
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
+from ..toolbelt.jobs import jobs
+
+JOB = "valetudo_update"   # in the panel's strip while the updater works (toolbelt/jobs.py)
 
 POLL_MS = 3000          # the updater's state, while it works
 POLL_LIMIT = 40         # …at most this many times (2 minutes)
@@ -74,6 +77,7 @@ class ValetudoBox(QgsCollapsibleGroupBox):
         form.addRow(tr("Updates"), row)
         self._state = {}
         self._polls = 0
+        self._applying = False   # "apply" asked: the update runs until Valetudo is back
         self._poll = QTimer(self)
         self._poll.setInterval(POLL_MS)
         self._poll.timeout.connect(self._poll_state)
@@ -81,6 +85,8 @@ class ValetudoBox(QgsCollapsibleGroupBox):
     def set_client(self, client):
         self.client = client
         self._poll.stop()
+        self._applying = False
+        jobs().finish(JOB)
 
     def load(self):
         if self.client is None or not self.isVisible():
@@ -131,7 +137,18 @@ class ValetudoBox(QgsCollapsibleGroupBox):
         self.btn_update.setVisible(button is not None)
         if button:
             self.btn_update.setText(button)
-        if not (self._state.get("busy") or kind == "downloading"):
+        version_text = self._state.get("version") or ""
+        if self._state.get("busy"):
+            jobs().start(JOB, tr("Valetudo: checking for updates"), "maintenance")
+        elif kind == "downloading":   # (Valetudo does not say how far: a busy bar)
+            jobs().start(JOB, tr("Valetudo {v}: downloading").format(v=version_text),
+                         "maintenance")
+        elif kind == "ready" and self._applying:   # installing: Valetudo restarts
+            pass
+        else:
+            self._applying = False
+            jobs().finish(JOB)
+        if not (self._state.get("busy") or kind == "downloading" or self._applying):
             self._poll.stop()
 
     # -- updating ------------------------------------------------------------------------
@@ -149,12 +166,19 @@ class ValetudoBox(QgsCollapsibleGroupBox):
             if answer != QMessageBox.StandardButton.Yes:
                 return
             action = "apply"
+            self._applying = True
+            jobs().start(JOB, tr("Valetudo {v}: installing").format(
+                v=self._state.get("version") or ""), "maintenance")
         else:
             action = "check"
         self.btn_update.setVisible(False)
         self.lbl_update.setText(tr("Asked…"))
-        self.client.put_json("/updater", {"action": action}, self._follow,
-                             lambda e: self.lbl_update.setText(tr("Error: {m}").format(m=e)))
+        self.client.put_json("/updater", {"action": action}, self._follow, self._failed)
+
+    def _failed(self, error):
+        self._applying = False
+        jobs().finish(JOB)
+        self.lbl_update.setText(tr("Error: {m}").format(m=error))
 
     def _follow(self, *_):
         self._polls = 0
@@ -164,5 +188,7 @@ class ValetudoBox(QgsCollapsibleGroupBox):
         self._polls += 1
         if self.client is None or self._polls > POLL_LIMIT:
             self._poll.stop()
+            self._applying = False
+            jobs().finish(JOB)   # no answer for a long time: no longer shown as running
             return
         self.client.get_json("/updater/state", self._show_updater)

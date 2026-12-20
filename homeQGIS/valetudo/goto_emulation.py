@@ -14,7 +14,7 @@ import time
 from qgis.PyQt.QtCore import QObject, QTimer, pyqtSignal
 from qgis.core import QgsRectangle
 
-from ..core.coords import q2v
+from ..toolbelt.coords import q2v
 
 ZONE_SIZE_CM = 60       # side of the zone sent to the robot
 ARRIVAL_CM = 50         # distance at which the robot is considered arrived

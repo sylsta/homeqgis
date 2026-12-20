@@ -16,7 +16,7 @@ import time
 from qgis.PyQt.QtCore import QObject, QTimer, pyqtSignal
 from qgis.core import Qgis, QgsMessageLog
 
-from ..core.coords import v2q
+from ..toolbelt.coords import v2q
 from .logic import (PATH_LONGER, OutingTracker, active_rooms, clock_offset, job_type,
                             refine_segments, rooms_on_path,
                             map_fingerprint, map_path, path_length_m, robot_runs)

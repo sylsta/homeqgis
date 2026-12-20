@@ -14,7 +14,7 @@ from qgis.PyQt.QtCore import QByteArray, QObject, QUrl
 from qgis.PyQt.QtNetwork import QNetworkReply, QNetworkRequest
 from qgis.core import QgsNetworkAccessManager
 
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 
 UNAUTHORISED = "401"   # error text of a request made without a token, answered 401
@@ -95,7 +95,7 @@ class HomeAssistantClient(QObject):
         reply.finished.connect(finished)
 
 
-def error_message(status, fallback, token=""):
+def error_message(status, fallback, token=None):
     if status == 401:
         return tr("the access token was refused") if token else UNAUTHORISED
     if status == 404:

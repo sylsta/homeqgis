@@ -12,11 +12,11 @@ try:
 except ImportError:
     from qgis.PyQt.QtWidgets import QShortcut   # Qt 5
 
-from ..core import online
+from ..toolbelt import online
 from ..camera.recordings import RecordingsBox
 from ..camera.widget import CameraWidget, job_videos_folder
-from ..core.i18n import tr
-from ..core.settings import load_settings
+from ..toolbelt.i18n import tr
+from ..toolbelt.settings import load_settings
 from .widgets import VideoWindow
 
 KEY_RECORDINGS_COLLAPSED = "valetudo/recordings_collapsed"
@@ -52,6 +52,7 @@ class CameraMixin:
         self.camera_layout.insertWidget(0, self.camera)
         # The recordings (videos, snapshots, camera views, obstacle photos), above the spacer
         self.recordings = RecordingsBox()
+        self.recordings.settingsRequested.connect(self.settingsRequested)
         self.recordings.setCollapsed(QgsSettings().value(KEY_RECORDINGS_COLLAPSED, True, type=bool))
         self.recordings.collapsedStateChanged.connect(self._on_recordings_collapsed)
         self.camera_layout.insertWidget(self.camera_layout.count() - 1, self.recordings)

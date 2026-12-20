@@ -20,7 +20,7 @@ and a launcher: a .desktop file (Linux), a .lnk shortcut (Windows) or a small .a
 (--authdbdirectory: the tokens and passwords of this profile, shared if asked.)
 
 In the profile, the plugin sees "app mode" (KEY_APP_MODE) and hides QGIS's other
-toolbars and panels (plugin.py, _apply_app_mode).
+toolbars and panels (plugin_main.py, _apply_app_mode).
 """
 
 import os
@@ -34,8 +34,8 @@ import sys
 from qgis.PyQt.QtCore import QCoreApplication, QProcess, QSettings, QStandardPaths
 from qgis.core import QgsApplication, QgsSettings
 
-from ..core.icons import APP_ICON, icon
-from ..core.paths import PLUGIN_DIR, PLUGIN_PACKAGE
+from ..toolbelt.icons import APP_ICON, icon
+from ..toolbelt.paths import PLUGIN_DIR, PLUGIN_PACKAGE
 
 APP_NAME = "HomeQGIS"
 DEFAULT_PROFILE = "HomeQGIS"
@@ -294,7 +294,7 @@ def _mac_app(path, command):
     script = os.path.join(macos, APP_NAME)
     with open(script, "w", encoding="utf-8") as handle:
         handle.write("#!/bin/sh\nexec " + " ".join(shlex.quote(a) for a in command) + "\n")
-    os.chmod(script, 0o755)
+    os.chmod(script, 0o744)   # run by its owner (others may read it)
     with open(os.path.join(path, "Contents", "Info.plist"), "w", encoding="utf-8") as handle:
         handle.write(
             '<?xml version="1.0" encoding="UTF-8"?>\n'

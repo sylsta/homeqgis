@@ -44,7 +44,7 @@ folder* in the Pi's settings). Thresholds, cell size and IDW coefficient have op
 ## In QGIS
 
 **Load Wi-Fi map from the Pi** (Wi-Fi tab) fetches the newest run, or the full map
-when **Full map (all runs)** is ticked, and adds it to a *Wi-Fi maps (Pi)* group: the
+when **Full map (all runs)** is ticked, and adds it to a *Wi-Fi maps (Pi)* group (in *HomeQGIS › Wi-Fi*): the
 map, styled with the plugin's thresholds, and its readings as points. The files are
 kept in the QGIS profile folder (`valetudo_wifi_maps/`), so a saved project finds
 them again. It needs key-based login from your computer to the Pi. The Pi's

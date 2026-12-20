@@ -59,9 +59,9 @@ def ts_messages(path):
 
 def main():
     sources = source_strings()
-    ts_files = sorted((PLUGIN / "i18n").glob("*.ts"))
+    ts_files = sorted((PLUGIN / "resources" / "i18n").glob("*.ts"))
     if not ts_files:
-        print("No .ts file found in homeQGIS/i18n/")
+        print("No .ts file found in homeQGIS/resources/i18n/")
         return 1
     ok = True
     for ts in ts_files:

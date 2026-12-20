@@ -22,7 +22,7 @@ from qgis.PyQt.QtWidgets import (QCheckBox, QComboBox, QFormLayout, QHBoxLayout,
 
 from qgis.gui import QgsCollapsibleGroupBox
 
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 RELOAD_S = 60
 API = "/robot/capabilities/"

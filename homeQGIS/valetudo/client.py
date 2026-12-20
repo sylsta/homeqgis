@@ -16,7 +16,7 @@ from qgis.PyQt.QtCore import QObject, QUrl, QTimer, QByteArray, pyqtSignal
 from qgis.PyQt.QtNetwork import QNetworkRequest, QNetworkReply
 from qgis.core import QgsApplication, QgsNetworkAccessManager, QgsPointXY
 
-from ..core.coords import q2v
+from ..toolbelt.coords import q2v
 from .sse import EventStream
 
 COMMAND_KEYS = ("start", "pause", "stop", "home", "segments", "zone", "goto",

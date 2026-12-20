@@ -24,11 +24,11 @@ from . import wol
 from . import model
 from ..valetudo.client import ValetudoClient
 from ..home.ha_client import UNAUTHORISED, HomeAssistantClient
-from ..core.i18n import tr
-from ..core.icons import HA_LOGO, KODI_ICON, LOGO, NUC_ICON, RPI_LOGO, icon
+from ..toolbelt.i18n import tr
+from ..toolbelt.icons import HA_LOGO, KODI_ICON, LOGO, NUC_ICON, RPI_LOGO, icon
 from .kodi_client import KodiClient
 from ..wifi.robot_survey import RobotSurvey
-from ..core.settings import secret
+from ..toolbelt.settings import secret
 
 TYPE_ICONS = {"valetudo": LOGO, "rpi": RPI_LOGO, "ha": HA_LOGO, "kodi": KODI_ICON,
               "linux": NUC_ICON, "windows": "computer", "web": "web"}
