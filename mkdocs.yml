@@ -1,6 +1,6 @@
 site_name: HomeQGIS — user manual
 site_description: A home control centre in QGIS — Valetudo robot, Home Assistant, servers
-site_url: https://homeqgis.readthedocs.io
+site_url: https://sylsta.github.io/homeqgis/
 repo_url: https://github.com/sylsta/homeqgis
 repo_name: sylsta/homeqgis
 edit_uri: edit/main/docs/
