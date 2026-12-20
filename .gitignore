@@ -6,6 +6,8 @@ __pycache__/
 *.swp
 .DS_Store
 dist/
+# the licence, copied into the package while the zip is made (Makefile)
+homeQGIS/LICENSE
 *.autosave
 
 

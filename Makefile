@@ -79,8 +79,12 @@ zip: check doc
 		|| { echo "$${ts%.ts}.qm missing: make translations, then commit it."; exit 1; }; done
 	mkdir -p $(DIST)
 	rm -f $(ZIP)
+	@# The licence goes inside the package too: plugins.qgis.org requires <package>/LICENSE
+	cp LICENSE $(PLUGIN)/LICENSE
 	zip -qr $(ZIP) $(PLUGIN) \
-		-x '*__pycache__*' '*.py[cod]' '$(PLUGIN)/resources/i18n/*.ts' '*.swp' '*.autosave' '*/.DS_Store'
+		-x '*__pycache__*' '*.py[cod]' '$(PLUGIN)/resources/i18n/*.ts' '*.swp' '*.autosave' \
+		'*/.DS_Store' '*/.gitignore'; status=$$?; rm -f $(PLUGIN)/LICENSE; exit $$status
+	$(PYTHON) scripts/check_package.py $(ZIP)
 	@echo "$(ZIP): $$(du -h $(ZIP) | cut -f1), $$(unzip -l $(ZIP) | tail -1 | awk '{print $$2}') files"
 
 # A release: the tag of a committed, pushed main whose version is X.Y.Z. Pushing the
