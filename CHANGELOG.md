@@ -9,6 +9,10 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-20
+
+- Author shown by its full name, Sylvain Théry
+
 ## [0.4.2] - 2026-12-20
 
 - Passes the security scan of plugins.qgis.org (0.4.1 was blocked by false alarms)
