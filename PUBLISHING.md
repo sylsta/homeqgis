@@ -19,7 +19,9 @@
 
 The upload needs two repository secrets (*Settings › Secrets and variables ›
 Actions*): `OSGEO_USERNAME` and `OSGEO_PASSWORD`, an OSGeo ID allowed to upload the
-plugin. Without them the release is made and the upload skipped (a warning says so).
+plugin. Without them the release is made and the upload skipped (a warning says so):
+set them, then *Re-run all jobs* of the tag's run (the release is kept, its zip
+replaced, and the upload made).
 
 ## Releasing a new version (from `dev`)
 
