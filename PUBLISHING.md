@@ -51,4 +51,15 @@ plugin. Without them the release is made and the upload skipped (a warning says 
 
 Read the Docs builds it from `main` (and other branches if enabled in its settings),
 following `.readthedocs.yaml`. The project is imported once on readthedocs.org from
-the GitHub repository; its address is https://homeqgis.readthedocs.io/.
+the GitHub repository; its address is https://homeqgis.readthedocs.io/. `main`, the
+default branch, is its version `latest` (`/en/latest/`, French under
+`/en/latest/fr/`): the plugin's *User manual* opens it when the manual is not built
+inside the plugin. Activate the `dev` version in Read the Docs to read the manual of
+the next version (`/en/dev/`).
+
+The manual used to be on GitHub Pages (https://sylsta.github.io/homeqgis/). From
+0.3.1's `main` (`.github/workflows/build.yml`), Pages only holds one redirection per
+page to the same page on Read the Docs, for the links already out there. That
+workflow is gone once `dev` is merged into `main`, but the last deployment stays
+online; turn GitHub Pages off (*Settings › Pages*) when those links no longer
+matter.
