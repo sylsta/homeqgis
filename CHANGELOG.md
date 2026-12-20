@@ -9,6 +9,8 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-20
+
 - Map views (Live, Cleaning, History, Wi-Fi, Home), also kept as QGIS map themes
 - All the plugin's layers in one HomeQGIS group, a group per part; older projects tidied
 - Panel: long jobs in progress shown in the strip, with a bar
