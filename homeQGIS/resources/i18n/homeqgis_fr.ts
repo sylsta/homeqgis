@@ -2652,10 +2652,6 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <translation>Lancée à la main ou depuis QGIS</translation>
     </message>
     <message>
-        <source>Robot history</source>
-        <translation>Historique du robot</translation>
-    </message>
-    <message>
         <source>Points</source>
         <translation>Points</translation>
     </message>
@@ -3094,14 +3090,6 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
     <message>
         <source>Device</source>
         <translation>Appareil</translation>
-    </message>
-    <message>
-        <source>Add a Home Assistant server in the settings (Servers tab) to see your devices here.</source>
-        <translation>Ajoutez un serveur Home Assistant dans les paramètres (onglet Serveurs) pour voir vos appareils ici.</translation>
-    </message>
-    <message>
-        <source>Home Assistant needs an access token to list its devices: add one in the settings (Servers tab).</source>
-        <translation>Home Assistant demande un jeton d'accès pour lister ses appareils : ajoutez-en un dans les paramètres (onglet Serveurs).</translation>
     </message>
     <message>
         <source>Reading Home Assistant…</source>
@@ -4534,6 +4522,98 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
     <message>
         <source>Not found</source>
         <translation>Introuvable</translation>
+    </message>
+    <message>
+        <source>The robot's jobs are not recorded: turn on “Record the camera whenever the robot runs” in the settings (Robot tab).</source>
+        <translation>Les tâches du robot ne sont pas enregistrées : activez « Enregistrer la caméra dès que le robot roule » dans les paramètres (onglet Robot).</translation>
+    </message>
+    <message>
+        <source>Map view</source>
+        <translation>Vue de la carte</translation>
+    </message>
+    <message>
+        <source>Save the project…</source>
+        <translation>Enregistrer le projet…</translation>
+    </message>
+    <message>
+        <source>The robot's outings are not recorded: turn on “Record the robot's outings” in the settings (Robot tab).</source>
+        <translation>Les sorties du robot ne sont pas enregistrées : activez « Enregistrer les sorties du robot » dans les paramètres (onglet Robot).</translation>
+    </message>
+    <message>
+        <source>No Home Assistant server yet: add one in the settings to see your devices here.</source>
+        <translation>Pas encore de serveur Home Assistant : ajoutez-en un dans les paramètres pour voir vos appareils ici.</translation>
+    </message>
+    <message>
+        <source>Home Assistant needs an access token to list its devices: create one on your profile page in Home Assistant (Security), then paste it in the settings.</source>
+        <translation>Home Assistant a besoin d'un jeton d'accès pour lister ses appareils : créez-en un sur votre page de profil dans Home Assistant (Sécurité), puis collez-le dans les paramètres.</translation>
+    </message>
+    <message>
+        <source>Home Assistant refused the access token: create a new one on your profile page in Home Assistant (Security), then paste it in the settings.</source>
+        <translation>Home Assistant a refusé le jeton d'accès : créez-en un nouveau sur votre page de profil dans Home Assistant (Sécurité), puis collez-le dans les paramètres.</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>Direct</translation>
+    </message>
+    <message>
+        <source>No scheduled cleaning: the robot cleans only when asked. Double-click a time in the week, or:</source>
+        <translation>Aucun nettoyage programmé : le robot ne nettoie que quand on le lui demande. Double-cliquez sur une heure de la semaine, ou :</translation>
+    </message>
+    <message>
+        <source>No robot yet: the setup assistant asks for its address, then the other servers of the home.</source>
+        <translation>Pas encore de robot : l'assistant de configuration demande son adresse, puis les autres serveurs de la maison.</translation>
+    </message>
+    <message>
+        <source>No server yet: add your robot, Home Assistant, a Raspberry Pi, computers or web services in the settings.</source>
+        <translation>Pas encore de serveur : ajoutez votre robot, Home Assistant, un Raspberry Pi, des ordinateurs ou des services web dans les paramètres.</translation>
+    </message>
+    <message>
+        <source>Click to open its tab.</source>
+        <translation>Cliquez pour ouvrir son onglet.</translation>
+    </message>
+    <message>
+        <source>Show the layers of one use (Live, Cleaning, History, Wi-Fi, Home) and hide the others; also kept as QGIS map themes.</source>
+        <translation>Afficher les couches d'un usage (Direct, Nettoyage, Historique, Wi-Fi, Maison) et masquer les autres ; gardées aussi comme thèmes de carte QGIS.</translation>
+    </message>
+    <message>
+        <source>Robot boot</source>
+        <translation>Démarrage du robot</translation>
+    </message>
+    <message>
+        <source>Nothing to show yet: the layers come with Show on map, the history, the Wi-Fi survey or Home Assistant's sensors.</source>
+        <translation>Rien à afficher pour l'instant : les couches viennent avec Afficher sur la carte, l'historique, le relevé Wi-Fi ou les capteurs de Home Assistant.</translation>
+    </message>
+    <message>
+        <source>Wi-Fi recorder: installing on the robot</source>
+        <translation>Enregistreur Wi-Fi : installation sur le robot</translation>
+    </message>
+    <message>
+        <source>Wi-Fi recorder: reading its readings</source>
+        <translation>Enregistreur Wi-Fi : lecture de ses mesures</translation>
+    </message>
+    <message>
+        <source>Wi-Fi recorder: removing it</source>
+        <translation>Enregistreur Wi-Fi : suppression</translation>
+    </message>
+    <message>
+        <source>History: reading the robot's recorder</source>
+        <translation>Historique : lecture de l'enregistreur du robot</translation>
+    </message>
+    <message>
+        <source>Wi-Fi map from the Pi</source>
+        <translation>Carte Wi-Fi du Pi</translation>
+    </message>
+    <message>
+        <source>Valetudo: checking for updates</source>
+        <translation>Valetudo : recherche de mises à jour</translation>
+    </message>
+    <message>
+        <source>Valetudo {v}: downloading</source>
+        <translation>Valetudo {v} : téléchargement</translation>
+    </message>
+    <message>
+        <source>Valetudo {v}: installing</source>
+        <translation>Valetudo {v} : installation</translation>
     </message>
 </context>
 </TS>

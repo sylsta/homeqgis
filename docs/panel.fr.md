@@ -33,6 +33,12 @@ Toujours visible, en haut :
   tâche de la base (*À la base · Lavage des serpillières*, *Séchage*, *Vidage*),
   sinon la charge (*À la base · En charge*, *Chargée*). La fiche d'état sur la carte
   dit la même chose.
+- **Une tâche longue en cours** : son nom et une petite barre, avec un pourcentage
+  quand la tâche dit où elle en est (le suivi du démarrage, par étape), sinon une
+  barre d'activité (une mise à jour de Valetudo, la carte Wi-Fi du Pi, l'enregistreur
+  Wi-Fi sur le robot, la lecture de l'enregistreur du robot pour l'historique) ;
+  *+1* quand il y en a d'autres, toutes dans l'infobulle. Cliquez dessus pour
+  l'onglet de la tâche.
 - **⚠** quand quelque chose vous attend : un réservoir de la base vide ou plein, un
   consommable usé, une erreur du robot, un serveur à l'horloge fausse, des appareils
   Home Assistant indisponibles ou dont la pile est à changer ; ou un avertissement
@@ -65,7 +71,12 @@ En haut du panneau, trois sections :
 | **🖥 Serveurs** | [Un cadre par serveur](servers.md), et le Terminal quand une console ou un journal est ouvert. |
 
 Une section, comme un onglet latéral, reçoit une **pastille orange** quand l'un des
-problèmes du ⚠ la concerne. La page de chaque onglet commence par son titre, qui
+problèmes du ⚠ la concerne. Une section ou un onglet qui n'a encore rien à afficher
+dit pourquoi, avec un bouton pour y remédier : *Pas encore de robot*
+(**Assistant de configuration…**), *Pas encore de serveur*, pas de serveur ou de
+jeton d'accès Home Assistant (**Paramètres…**), aucun nettoyage programmé
+(**Nouveau…**), un projet jamais enregistré pour l'historique (**Enregistrer le
+projet…**), les sorties ou les vidéos des tâches non enregistrées (**Paramètres…**). La page de chaque onglet commence par son titre, qui
 reste en place pendant que la page défile. L'ordre des onglets latéraux du robot se
 règle dans les paramètres
 ([Configuration de l'interface](settings.md#ui-configuration)).

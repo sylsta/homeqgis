@@ -46,7 +46,7 @@ with the date in front of each outing.
 - **Selecting** an outing already on the map selects it there and zooms to it.
 - **Load on map** (or a double-click) adds the day, or the whole week, month or
   year (only the selected outing's day in a month or a year), under
-  *Robot history › Week NN · YYYY › day*: segments coloured by activity over a light
+  *HomeQGIS › History › Week NN · YYYY › day*: segments coloured by activity over a light
   halo of each outing, and the points, hidden at first.
 - **Replay** plays the selected outing (or the day) in QGIS's **Temporal
   Controller** in about 30 seconds: the points appear as the robot went.

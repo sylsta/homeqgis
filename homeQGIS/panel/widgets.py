@@ -1,12 +1,15 @@
 """Small widgets of the status panel: signal graph, full-screen video, tab badges, a
-layout that wraps its widgets like words (favourite cleanings)."""
+layout that wraps its widgets like words (favourite cleanings), the long jobs in the
+strip, and the note a tab shows when it has nothing to show yet."""
 
 import time
 
-from qgis.PyQt.QtCore import QPoint, QPointF, QRect, QRectF, QSize, Qt
+from qgis.PyQt.QtCore import QPoint, QPointF, QRect, QRectF, QSize, Qt, pyqtSignal
 from qgis.PyQt.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap
-from qgis.PyQt.QtWidgets import QLabel, QLayout, QSizePolicy, QVBoxLayout, QWidget
+from qgis.PyQt.QtWidgets import (QFrame, QHBoxLayout, QLabel, QLayout, QProgressBar,
+                                 QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
+from ..toolbelt import jobs as jobs_module
 from ..toolbelt.i18n import tr
 
 SPARK_SECONDS = 600      # the graph shows the last 10 minutes
@@ -187,3 +190,104 @@ class FlowLayout(QLayout):
             x += hint.width() + self.spacing()
             row_height = max(row_height, hint.height())
         return y + row_height - rect.y() + margins.bottom()
+
+
+class JobStrip(QWidget):
+    """The long jobs in progress (toolbelt/jobs.py), in the panel's strip: the oldest
+    one's name and a small bar (a percentage when it is known, else a busy bar), "+n"
+    for the others; all of them in the tooltip. Hidden when none runs. A click opens
+    the tab of the job (tabRequested)."""
+    tabRequested = pyqtSignal(str)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        row = QHBoxLayout(self)
+        row.setContentsMargins(2, 0, 2, 0)
+        row.setSpacing(4)
+        self.label = QLabel()
+        self.label.setMaximumWidth(140)
+        self.bar = QProgressBar()
+        self.bar.setFixedSize(64, 14)
+        self.bar.setFormat("%p %")
+        font = self.bar.font()
+        font.setPointSizeF(max(6.0, font.pointSizeF() * 0.75))
+        self.bar.setFont(font)
+        self.more = QLabel()
+        row.addWidget(self.label)
+        row.addWidget(self.bar)
+        row.addWidget(self.more)
+        self._tab = None
+        jobs_module.jobs().changed.connect(self.render)
+        self.render()
+
+    def render(self):
+        running = jobs_module.jobs().running()
+        self.setVisible(bool(running))
+        if not running:
+            self._tab = None
+            return
+        job = running[0]
+        self._tab = job.get("tab")
+        metrics = self.label.fontMetrics()
+        self.label.setText(metrics.elidedText(job["text"], Qt.TextElideMode.ElideRight,
+                                              self.label.maximumWidth()))
+        share = jobs_module.percent(job)
+        if share is None:   # how far is not known: a busy bar
+            self.bar.setRange(0, 0)
+            self.bar.setTextVisible(False)
+        else:
+            self.bar.setRange(0, 100)
+            self.bar.setValue(share)
+            self.bar.setTextVisible(True)
+        self.more.setText(f"+{len(running) - 1}" if len(running) > 1 else "")
+        self.more.setVisible(len(running) > 1)
+        self.setToolTip("\n".join(jobs_module.summary(j) for j in running)
+                        + ("\n" + tr("Click to open its tab.") if self._tab else ""))
+
+    def mousePressEvent(self, event):
+        event.accept()
+
+    def mouseReleaseEvent(self, event):
+        # Accepted here: not passed on to the strip, whose click opens the Status tab
+        event.accept()
+        if self._tab:
+            self.tabRequested.emit(self._tab)
+
+
+class EmptyNote(QFrame):
+    """What a tab says when it has nothing to show yet, and the way to change that:
+    a short text and, if given, a button (Setup assistant…, Settings…, New…)."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("homeqgisEmptyNote")
+        self.setFrameShape(QFrame.Shape.StyledPanel)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(8, 6, 8, 6)
+        self.label = QLabel()
+        self.label.setWordWrap(True)
+        self.button = QPushButton()
+        self.button.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
+        self.button.clicked.connect(self._clicked)
+        layout.addWidget(self.label, 1)
+        layout.addWidget(self.button, 0, Qt.AlignmentFlag.AlignVCenter)
+        self._callback = None
+        self.setVisible(False)
+
+    def show_note(self, text, button=None, callback=None):
+        """Show the note (button: its text, and callback() when it is clicked)."""
+        self.label.setText(text)
+        self._callback = callback
+        self.button.setVisible(bool(button and callback))
+        if button:
+            self.button.setText(button)
+        self.setVisible(True)
+
+    def clear(self):
+        self._callback = None
+        self.setVisible(False)
+
+    def _clicked(self):
+        if self._callback is not None:
+            self._callback()

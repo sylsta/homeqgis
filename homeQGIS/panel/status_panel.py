@@ -53,7 +53,7 @@ from .robot_state import RobotStateMixin
 from .schedule_tab import ScheduleMixin
 from .servers_section import ServersMixin
 from .terminal_tab import TerminalMixin
-from .widgets import badge_icon
+from .widgets import EmptyNote, JobStrip, badge_icon
 from .wifi_tab import WifiMixin
 
 KEY_TAB = "valetudo/panel_tab"
@@ -127,6 +127,8 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
     summaryChanged = pyqtSignal(str)        # one-line status (HTML) for the map overlay
     jobStarted = pyqtSignal()               # the robot leaves its dock for a job
     advancedChanged = pyqtSignal(bool)      # the ⋮ menu's "Advanced tools" was toggled
+    settingsRequested = pyqtSignal(str)     # an empty tab's button: a tab of the settings
+    saveProjectRequested = pyqtSignal()     # the History tab's "Save the project…"
 
     def __init__(self, parent=None):
         super().__init__(parent)   # title and object name come from the .ui
@@ -170,6 +172,11 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self._problems = {}          # key -> (text, tab key): shown by the ⚠ button
         messages.log().changed.connect(self._update_warning_button)
         self.lbl_job.setVisible(False)
+        # Long jobs in progress (toolbelt/jobs.py): a small bar, before the ⚠
+        self.job_strip = JobStrip()
+        self.job_strip.tabRequested.connect(self.show_tab)
+        self.strip_layout.insertWidget(self.strip_layout.indexOf(self.btn_warning),
+                                       self.job_strip)
         self.lbl_wifi_strip.setVisible(False)   # the Wi-Fi is in the strip's tooltip
         self.strip.setCursor(Qt.CursorShape.PointingHandCursor)
         self.strip.installEventFilter(self)
@@ -235,6 +242,8 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self.tab_history.setObjectName("tab_history")
         QVBoxLayout(self.tab_history).setContentsMargins(4, 0, 4, 4)
         self.history_tab = HistoryTab(self.tab_history)
+        self.history_tab.settingsRequested.connect(self.settingsRequested)
+        self.history_tab.saveProjectRequested.connect(self.saveProjectRequested)
         self.tab_history.layout().addWidget(self.history_tab)
         self.tabs.insertTab(self.tabs.indexOf(self.tab_schedule) + 1, self.tab_history,
                             tr("History"))
@@ -379,6 +388,7 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
     def bind_actions(self, act):
         """Place the plugin's actions; called once by the plugin."""
         self.act = act
+        self._update_empty_notes()   # (its "Setup assistant…" is one of them)
 
         def put(grid, keys, row=0, columns=2, hide=False):
             buttons = []
@@ -596,14 +606,19 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         index = root.indexOf(self.tabs)
         root.removeWidget(self.tabs)
         pages = {}
-        for key, inner in (("robot", self.tabs), ("servers", self.server_tabs)):
+        # What a section says while it has nothing to show (_update_empty_notes)
+        self.robot_note, self.servers_note = EmptyNote(), EmptyNote()
+        for key, inner, note in (("robot", self.tabs, self.robot_note),
+                                 ("servers", self.server_tabs, self.servers_note)):
             page = QWidget()
             layout = QVBoxLayout(page)
             layout.setContentsMargins(0, 0, 0, 0)
+            layout.addWidget(note)
             layout.addWidget(inner)
             pages[key] = page
         self.home_tab = HomeTab()
         self.home_tab.problemsChanged.connect(self._on_home_problems)
+        self.home_tab.settingsRequested.connect(self.settingsRequested)
         self.home_tab.robotDaysRequested.connect(
             lambda days: [self.history_tab._load_day(day) for day in days])
         pages["home"] = self.home_tab
@@ -876,6 +891,7 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
             self._set_badge(None)
             self.lbl_error.setVisible(False)
             self._timers, self._timer_props = [], None
+            self._timers_read = False
             self._render_timers()
             return
         client.reachable.connect(self._on_reachable)
@@ -924,6 +940,29 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self.home_tab.settings_changed()
         self._build_server_frames()
         self._update_console()
+        self._update_empty_notes()
+        self.history_tab.refresh()   # "outings not recorded" follows the setting
+        self.recordings.refresh()    # "jobs not recorded" too
+
+    def _update_empty_notes(self):
+        """A section with nothing to show says what to do: no robot yet (Setup
+        assistant), no server at all (Settings)."""
+        cfg = load_settings()
+        act = getattr(self, "act", {})
+        if not cfg["url"] and "setup" in act:
+            self.robot_note.show_note(
+                tr("No robot yet: the setup assistant asks for its address, then the "
+                   "other servers of the home."), tr("Setup assistant…"),
+                act["setup"].trigger)
+        else:
+            self.robot_note.clear()
+        if not cfg["servers"]:
+            self.servers_note.show_note(
+                tr("No server yet: add your robot, Home Assistant, a Raspberry Pi, "
+                   "computers or web services in the settings."), tr("Settings…"),
+                lambda: self.settingsRequested.emit("servers"))
+        else:
+            self.servers_note.clear()
 
     def clear_boot_log(self):
         self.txt_boot.clear()

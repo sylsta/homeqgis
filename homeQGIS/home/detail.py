@@ -26,6 +26,7 @@ from qgis.core import (QgsFeature, QgsField, QgsFillSymbol,
                        QgsProject, QgsProperty, QgsSettings, QgsSymbolLayer, QgsVectorLayer,
                        QgsPalLayerSettings, QgsVectorLayerSimpleLabeling, Qgis)
 
+from ..toolbelt import layer_tree
 from ..toolbelt.coords import robot_crs
 from . import ha_history
 from . import ha_home
@@ -463,10 +464,11 @@ class DetailPane(QWidget):
         properties.setEndField("end")
         properties.setIsActive(True)
         project = QgsProject.instance()
-        root = project.layerTreeRoot()
-        group = next((g for g in root.findGroups() if g.customProperty(REPLAY_GROUP)), None)
+        # In the Home group of the HomeQGIS group (toolbelt/layer_tree.py)
+        home = layer_tree.section("home", project)
+        group = next((g for g in home.findGroups() if g.customProperty(REPLAY_GROUP)), None)
         if group is None:
-            group = root.insertGroup(0, tr("Home replay"))
+            group = home.insertGroup(0, tr("Home replay"))
             group.setCustomProperty(REPLAY_GROUP, True)
         for child in list(group.findLayers()):   # one replay at a time
             project.removeMapLayer(child.layerId())

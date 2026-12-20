@@ -58,6 +58,8 @@ subpackage per feature.
 | `online.py` | *Stay offline*: the switch and the parts still reached |
 | `coords.py` | Frame conversion (the only place that flips the Y axis); the robot's CRS in cm |
 | `project_layers.py` | Our layers found again in a project, saved next to it |
+| `layer_tree.py` | The HomeQGIS group of the layer tree, its sub-groups; projects of earlier versions tidied |
+| `messages.py`, `jobs.py` | Recent messages (the strip's ⚠); long jobs in progress (the strip's bar) |
 | `config_backup.py`, `manual.py` | Configuration backup (JSON); the user manual |
 | **`resources/`** | `images/` (icons), `i18n/` (`homeqgis_fr.ts` and its `.qm`), `help/` (the manual, built) |
 | **`valetudo/`** | **The robot's API and what is built on it** |
@@ -69,13 +71,14 @@ subpackage per feature.
 | `layers.py`, `overlay.py`, `tools.py` | Map JSON → layers; status card over the canvas; zone / go-to / room tools |
 | `restrictions.py`, `rooms_tree.py`, `room_groups.py` | No-go zones and virtual walls; rooms tree and room groups |
 | `admin.py`, `changes.py` | Map snapshots, pending map, mapping pass, reset; map changes and walls |
+| `views.py` | Ready-made map views (Live, Cleaning…), kept as QGIS map themes |
 | `floor_insights.py`, `insight_styles.py`, `obstacle_diary.py` | Days since cleaned, trouble spots, the obstacle diary |
 | **`camera/`** | `stream.py`, `widget.py`, `recorder.py`, `views.py`, `recordings.py`: H.264 with ffmpeg, video widget, MP4 recording, frames on the map, recordings browser |
 | **`history/`** | `logic.py`, `store.py`, `recorder.py`, `tab.py`: outings computed, stored per day, recorded, browsed |
 | **`wifi/`** | `survey.py`, `robot_survey.py` (+ `valetudo_wifi_survey.sh`, run on the robot), `pi_maps.py`: Wi-Fi maps |
 | **`home/`** | `ha_client.py`, `ha_home.py`, `ha_history.py` (no Qt), `ha_block.py`, `tab.py`, `detail.py`, `sensors.py`: Home Assistant |
 | **`servers/`** | `model.py`, `editor.py`, `frames.py`, `host_info.py`, `ssh_*.py`, `console_tab.py`, `log_tab.py`, `log_tail.py`, `system_terminal.py`, `remote_desktop.py`, `wol.py`, `kodi_*.py`: the servers |
-| **`panel/`** | `status_panel.py` (`ValetudoPanel`) and its mixins, one per tab (`clean_tab.py`, `schedule_tab.py`, `wifi_tab.py`, `camera_tab.py`, `terminal_tab.py`, `servers_section.py`, `robot_state.py`); `common.py`, `widgets.py`, `charts.py` |
+| **`panel/`** | `status_panel.py` (`ValetudoPanel`) and its mixins, one per tab (`clean_tab.py`, `schedule_tab.py`, `wifi_tab.py`, `camera_tab.py`, `terminal_tab.py`, `servers_section.py`, `robot_state.py`); `common.py`, `widgets.py` (with the strip's job bar and the empty tabs' notes), `charts.py` |
 | **`launcher/`** | `app.py`, `dialog.py`: HomeQGIS as an app (its own QGIS profile) |
 
 Outside the plugin: `docs/` (the manual, MkDocs), `tests/`, `scripts/` (checks,

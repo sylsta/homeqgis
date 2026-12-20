@@ -133,8 +133,8 @@ Deux listes côte à côte, appliquées avec **OK** :
   sélectionnée avec ▲ ▼ : la barre d'outils suit la liste de gauche à droite
   (*Ordre par défaut* la remet, coches gardées). Commandes : le panneau, *Afficher sur
   la carte*, *Tout nettoyer*, *Retour à la base*, *Nettoyer une zone…*, *Aller à…*,
-  *Piloter à la main…*, *Paramètres…*, *Rester hors ligne*, et les outils de carte
-  (marqués *avec Afficher sur la carte* : affichés seulement quand il est actif, mis à
+  *Piloter à la main…*, *Paramètres…*, *Rester hors ligne*, et les outils de carte,
+  dont *Vue de la carte* (marqués *avec Afficher sur la carte* : affichés seulement quand il est actif, mis à
   part des autres commandes ; les avancés seulement avec *Outils avancés*).
 - **Barre d'état** : serveurs en pastille colorée au lieu d'une étiquette *À
   l'antenne* / *Hors antenne*.

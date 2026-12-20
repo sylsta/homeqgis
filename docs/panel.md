@@ -32,6 +32,11 @@ Always visible, at the top:
   its dock, the label says what is going on there: a dock task first (*Docked ·
   Washing mops*, *Drying*, *Emptying*), else the charge (*Docked · Charging*,
   *Charged*). The status card over the map says the same.
+- **A long job in progress**: its name and a small bar, a percentage when the job
+  says how far it is (the boot watch, by stage) or a busy bar otherwise (a Valetudo
+  update, the Pi's Wi-Fi map, the Wi-Fi recorder on the robot, reading the robot's
+  recorder for the history); *+1* when there are more, all of them in the tooltip.
+  Click it for the tab of the job.
 - **⚠** when something needs you: a dock tank empty or full, a worn consumable, a
   robot error, a server with a wrong clock, Home Assistant devices unavailable or
   with a battery to change; or a warning or error not seen yet. Hover it for the
@@ -62,7 +67,11 @@ At the top of the panel, three sections:
 | **🖥 Servers** | [A frame per server](servers.md), and the Terminal when a console or log is open. |
 
 A section, like a side tab, gets an **orange dot** when one of the ⚠ problems
-belongs to it. Each tab's page starts with its title, which stays in place while
+belongs to it. A section or a tab with nothing to show yet says why, with a button
+to change it: *No robot yet* (**Setup assistant…**), *No server yet*, no Home
+Assistant server or access token (**Settings…**), no scheduled cleaning
+(**New…**), a project never saved for the history (**Save the project…**), the
+outings or the jobs' videos not recorded (**Settings…**). Each tab's page starts with its title, which stays in place while
 the page scrolls. The order of the robot's side tabs is set in the settings
 ([UI configuration](settings.md#ui-configuration)).
 

@@ -52,6 +52,7 @@ class CameraMixin:
         self.camera_layout.insertWidget(0, self.camera)
         # The recordings (videos, snapshots, camera views, obstacle photos), above the spacer
         self.recordings = RecordingsBox()
+        self.recordings.settingsRequested.connect(self.settingsRequested)
         self.recordings.setCollapsed(QgsSettings().value(KEY_RECORDINGS_COLLAPSED, True, type=bool))
         self.recordings.collapsedStateChanged.connect(self._on_recordings_collapsed)
         self.camera_layout.insertWidget(self.camera_layout.count() - 1, self.recordings)

@@ -20,10 +20,13 @@ from qgis.core import (
     QgsVectorLayer,
 )
 
+from ..toolbelt import layer_tree
 from ..toolbelt.coords import robot_crs
 from .logic import format_duration, period_days, summarize, week_key
 from .store import day_path, history_folder, read_outings
 from ..toolbelt.i18n import tr
+from ..toolbelt.settings import load_settings
+from ..panel.widgets import EmptyNote
 
 ROOT_GROUP_KEY = "domotiqgis/history"      # custom property of our layer groups
 LAYER_KEY = "domotiqgis/history_layer"     # custom property of our layers: "<day> <name>"
@@ -73,6 +76,8 @@ def _summary_text(outings):
 
 class HistoryTab(QWidget):
     importRequested = pyqtSignal()   # "From the robot": the plugin reads its recorder
+    saveProjectRequested = pyqtSignal()    # the note's "Save the project…"
+    settingsRequested = pyqtSignal(str)    # the note's "Settings…" (a tab of the settings)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -107,6 +112,9 @@ class HistoryTab(QWidget):
         nav.addStretch(1)
         layout.addLayout(nav)
 
+        # Nothing can be recorded yet: said, with the way to change it (refresh())
+        self.note = EmptyNote()
+        layout.addWidget(self.note)
         self.lbl_summary = QLabel()
         layout.addWidget(self.lbl_summary)
         self.tree = QTreeWidget()
@@ -223,10 +231,18 @@ class HistoryTab(QWidget):
         folder = self._folder()
         if folder is None:
             self.lbl_summary.setText("")
-            self.lbl_info.setText(tr("Save the project: the robot's history is kept in a "
-                                     "history folder next to the project file."))
+            self.lbl_info.setText("")
+            self.note.show_note(tr("Save the project: the robot's history is kept in a "
+                                   "history folder next to the project file."),
+                                tr("Save the project…"), self.saveProjectRequested.emit)
             self._update_buttons()
             return
+        if not load_settings()["history"]:
+            self.note.show_note(tr("The robot's outings are not recorded: turn on “Record "
+                                   "the robot's outings” in the settings (Robot tab)."),
+                                tr("Settings…"), lambda: self.settingsRequested.emit("robot"))
+        else:
+            self.note.clear()
         period = self.mode.currentData()
         self.tree.setRootIsDecorated(period != "day")
         everything = []
@@ -331,12 +347,9 @@ class HistoryTab(QWidget):
         return None
 
     def _day_group(self, day):
-        root = QgsProject.instance().layerTreeRoot()
-        top = next((g for g in root.findGroups() if g.customProperty(ROOT_GROUP_KEY) == "root"),
-                   None)
-        if top is None:
-            top = root.insertGroup(0, tr("Robot history"))
-            top.setCustomProperty(ROOT_GROUP_KEY, "root")
+        # The History group of the HomeQGIS group (toolbelt/layer_tree.py): a group per
+        # week, then per day
+        top = layer_tree.section("history")
         year, number = week_key(day)
         week_id = f"{year}-W{number:02d}"
         week = next((g for g in top.findGroups() if g.customProperty(ROOT_GROUP_KEY) == week_id),

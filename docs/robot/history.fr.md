@@ -49,7 +49,7 @@ par jour ; une année par mois, replié, avec la date devant chaque sortie.
 - **Sélectionner** une sortie déjà sur la carte l'y sélectionne et zoome dessus.
 - **Charger sur la carte** (ou un double-clic) ajoute le jour, ou toute la semaine,
   le mois ou l'année (seulement le jour de la sortie sélectionnée pour un mois ou une
-  année), sous *Historique du robot › Semaine NN · AAAA › jour* : les segments
+  année), sous *HomeQGIS › Historique › Semaine NN · AAAA › jour* : les segments
   colorés par activité sur un halo clair de chaque sortie, et les points, masqués au
   départ.
 - **Rejouer** joue la sortie sélectionnée (ou le jour) dans le **contrôleur

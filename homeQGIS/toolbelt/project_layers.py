@@ -108,9 +108,11 @@ def make_permanent(layer, path, layer_name):
 def kept_layer(project, role, name, geometry, fields, folder, file_name, layer_name,
                setup=None):
     """A layer of ours kept in folder/file_name (once the project is saved): found again
-    by its role, or created (memory, then the file) at the top of the "Valetudo" group.
-    setup(layer) styles a new one. Returns the layer."""
+    by its role, or created (memory, then the file) at the top of its group of the
+    HomeQGIS group (layer_tree.py, from the role). setup(layer) styles a new one.
+    Returns the layer."""
     from qgis.core import Qgis, QgsVectorLayer
+    from . import layer_tree   # (imports this module)
     types = {"Point": Qgis.GeometryType.Point, "LineString": Qgis.GeometryType.Line,
              "Polygon": Qgis.GeometryType.Polygon}
     layer = adopt(project, role, {name}, types[geometry])
@@ -125,9 +127,7 @@ def kept_layer(project, role, name, geometry, fields, folder, file_name, layer_n
             tag(layer, role)
             if setup is not None:
                 setup(layer)
-            project.addMapLayer(layer, False)
-            root = project.layerTreeRoot()
-            (root.findGroup("Valetudo") or root.insertGroup(0, "Valetudo")).insertLayer(0, layer)
+            layer_tree.add_layer(project, layer)
     if layer is None:
         layer = QgsVectorLayer(geometry, name, "memory")
         layer.setCrs(robot_crs())
@@ -136,10 +136,7 @@ def kept_layer(project, role, name, geometry, fields, folder, file_name, layer_n
         tag(layer, role)
         if setup is not None:
             setup(layer)
-        project.addMapLayer(layer, False)
-        root = project.layerTreeRoot()
-        group = root.findGroup("Valetudo") or root.insertGroup(0, "Valetudo")
-        group.insertLayer(0, layer)
+        layer_tree.add_layer(project, layer)
     if folder is not None and layer.providerType() == "memory":
         try:
             make_permanent(layer, os.path.join(folder, file_name), layer_name)

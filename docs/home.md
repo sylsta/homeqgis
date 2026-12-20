@@ -53,7 +53,7 @@ level, power** or **pressure** (the first such sensor of each area).
 ## ▶ Map
 
 After a Compare, **▶ Map** colours the robot's rooms named like the Home Assistant
-areas by that value, hour by hour (*Home replay* group), loads the robot's outings
+areas by that value, hour by hour (*Home replay* group, in *HomeQGIS › Home*), loads the robot's outings
 of those days, and plays it all in QGIS's **Temporal Controller**: rooms warm and
 cool, and the robot passes through. The robot's map must be shown.
 

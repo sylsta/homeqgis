@@ -9,6 +9,10 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 
 ## [Unreleased]
 
+- Map views (Live, Cleaning, History, Wi-Fi, Home), also kept as QGIS map themes
+- All the plugin's layers in one HomeQGIS group, a group per part; older projects tidied
+- Panel: long jobs in progress shown in the strip, with a bar
+- Panel: an empty tab says why, with a button to change it
 - User manual in French, opened in French when QGIS runs in French
 - Stay offline: one switch (toolbar, menu, panel strip) that stops every connection
 - Settings: the parts still reached while offline (robot, Home Assistant, servers)

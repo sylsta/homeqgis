@@ -1,8 +1,9 @@
 """Turns the Valetudo map into QGIS layers, and manages those layers.
 
-Layers are created once, in a "Valetudo" group, ordered
-robot > lines > zones > map. Afterwards only entities are refreshed; rooms
-are recomputed only when the map itself has changed.
+Layers are created once, in the Robot group of the HomeQGIS group
+(toolbelt/layer_tree.py), ordered robot > lines > zones > map; the Home
+Assistant sensors go in its Home group. Afterwards only entities are refreshed;
+rooms are recomputed only when the map itself has changed.
 """
 
 import hashlib
@@ -30,6 +31,7 @@ from qgis.core import (
     QgsVectorLayerSimpleLabeling,
 )
 
+from ..toolbelt import layer_tree
 from ..toolbelt.coords import robot_crs, v2q
 from ..history.logic import map_fingerprint
 from ..toolbelt.i18n import tr
@@ -38,7 +40,6 @@ from ..toolbelt.project_layers import (adopt, make_permanent, new_feature, proje
                              replace_features, tag, write_gpkg)
 from ..toolbelt.paths import PLUGIN_PACKAGE
 
-GROUP_NAME = "Valetudo"
 AREA_ENTITIES = {"no_go_area", "no_mop_area", "active_zone"}
 POINT_ENTITIES = {"robot_position", "charger_location", "go_to_target"}
 OBSTACLE = "obstacle"   # its own layer: what it is, how sure, its photo
@@ -436,11 +437,11 @@ class ValetudoLayers:
 
     def _add_to_tree(self, created):
         self.project.addMapLayers(list(created.values()), False)
-        root = self.project.layerTreeRoot()
-        group = root.findGroup(GROUP_NAME) or root.insertGroup(0, GROUP_NAME)
         roles = list(ROLES)
         for role, lyr in created.items():
             lyr.setCrs(robot_crs())     # the robot's frame (not the default CRS)
+            # Its group: Home for the sensors, Robot for the rest
+            group = layer_tree.section_for_layer(lyr, self.project)
             # Above the first existing layer of a role further down the list
             index = len(group.children())
             for lower in roles[roles.index(role) + 1:]:
@@ -471,9 +472,7 @@ class ValetudoLayers:
         ids = [lid for lid in self._ids.values() if self.project.mapLayer(lid)]
         if ids:
             self.project.removeMapLayers(ids)
-        group = self.project.layerTreeRoot().findGroup(GROUP_NAME)
-        if group is not None and not group.children():
-            group.parent().removeChildNode(group)
+        layer_tree.prune(self.project)   # our groups left empty
         self._ids = {}
         self._signature = self._areas = None
 
@@ -535,16 +534,14 @@ class ValetudoLayers:
             write_gpkg(rooms, path, map_changes.SNAPSHOT_LAYER)
 
     def extra_layer(self, role, name, geometry, fields, renderer):
-        """A layer of ours outside ROLES (changes, wall lines): found again or created
-        at the top of the Valetudo group."""
+        """A layer of ours outside ROLES (changes, wall lines, what the history tells):
+        found again or created at the top of its group (by its role: Robot or
+        History)."""
         lyr = adopt(self.project, role, {name}, GEOMETRY[geometry])
         if lyr is None:
             lyr = _memory_layer(geometry, name, fields)
             tag(lyr, role)
-            self.project.addMapLayer(lyr, False)
-            root = self.project.layerTreeRoot()
-            group = root.findGroup(GROUP_NAME) or root.insertGroup(0, GROUP_NAME)
-            group.insertLayer(0, lyr)
+            layer_tree.add_layer(self.project, lyr)
         lyr.setName(name)
         lyr.setRenderer(renderer)
         return lyr

@@ -25,6 +25,7 @@ from . import ha_history
 from . import ha_home
 from ..toolbelt import online
 from ..panel.charts import color, sparkline_pixmap
+from ..panel.widgets import EmptyNote
 from .ha_client import UNAUTHORISED, HomeAssistantClient
 from .detail import ON_STATES, DetailPane
 from ..toolbelt.i18n import tr
@@ -56,6 +57,7 @@ def _state_words():
 class HomeTab(QWidget):
     problemsChanged = pyqtSignal(int, int, int)   # unavailable, low batteries, soon empty
     robotDaysRequested = pyqtSignal(list)         # see DetailPane
+    settingsRequested = pyqtSignal(str)           # the note's "Settings…" (a settings tab)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -80,6 +82,10 @@ class HomeTab(QWidget):
     def _build(self):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(4, 4, 4, 4)
+        # No Home Assistant to read (no server, no token, token refused): said, with
+        # the way to the settings
+        self.note = EmptyNote()
+        layout.addWidget(self.note)
         row = QHBoxLayout()
         self.edit_filter = QLineEdit()
         self.edit_filter.setPlaceholderText(tr("Filter: name, model, area…"))
@@ -180,6 +186,7 @@ class HomeTab(QWidget):
             self.lbl_status.setText("")
 
     def settings_changed(self):
+        self.note.clear()   # (said again by the next refresh if still so)
         self._token, self._for, self._data, self._model = None, None, None, None
         self._spark, self._spark_at, self._batteries, self._battery_at = {}, 0.0, {}, 0.0
         self.tree.clear()
@@ -216,12 +223,15 @@ class HomeTab(QWidget):
         client = self._ha()
         if client is None:
             self.tree.clear()
-            self.lbl_status.setText(tr("Add a Home Assistant server in the settings "
-                                       "(Servers tab) to see your devices here."))
+            self.lbl_status.setText("")
+            self._note(tr("No Home Assistant server yet: add one in the settings to see "
+                          "your devices here."))
             return
         if not client.token:
-            self.lbl_status.setText(tr("Home Assistant needs an access token to list its "
-                                       "devices: add one in the settings (Servers tab)."))
+            self.lbl_status.setText("")
+            self._note(tr("Home Assistant needs an access token to list its devices: "
+                          "create one on your profile page in Home Assistant (Security), "
+                          "then paste it in the settings."))
             return
         if self._busy and time.monotonic() - self._busy_since < BUSY_GIVE_UP_S:
             return   # the previous answer is still awaited (given up after a while)
@@ -231,6 +241,7 @@ class HomeTab(QWidget):
 
         def ok(data):
             self._busy = False
+            self.note.clear()   # read: nothing missing
             if not isinstance(data, dict):
                 self.lbl_status.setText(tr("Unexpected answer from Home Assistant."))
                 return
@@ -251,10 +262,20 @@ class HomeTab(QWidget):
 
         def failed(error):
             self._busy = False
-            self.lbl_status.setText(tr("Home Assistant: {error}").format(
-                error=tr("the access token was refused") if error == UNAUTHORISED else error))
+            if error == UNAUTHORISED:   # a token to create again: the way to the settings
+                self.lbl_status.setText("")
+                self._note(tr("Home Assistant refused the access token: create a new one "
+                              "on your profile page in Home Assistant (Security), then "
+                              "paste it in the settings."))
+                return
+            self.lbl_status.setText(tr("Home Assistant: {error}").format(error=error))
 
         client.post("/template", {"template": ha_home.TEMPLATE}, ok, failed, timeout_ms=15000)
+
+    def _note(self, text):
+        """The note with its "Settings…" button (the Servers tab of the settings)."""
+        self.note.show_note(text, tr("Settings…"),
+                            lambda: self.settingsRequested.emit("servers"))
 
     def _read_histories(self):
         """The 24 h graphs of the list (every 5 min) and the batteries' 10 days (every

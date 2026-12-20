@@ -14,11 +14,6 @@ Ideas, not promises; the order is not a priority.
 ## Interface
 
 - A lighter strip with many servers: one "Servers 4/5" pill, detailed on click.
-- Long jobs (Valetudo update, Pi Wi-Fi map, history import) with their progress in
-  the strip.
-- Empty tabs that say what to do (no robot yet, no token…).
-- Ready-made map views (QGIS map themes): Live, History, Wi-Fi, Cleaning.
-- The plugin's layers in one HomeQGIS group, with sub-groups.
 
 ## Robot
 

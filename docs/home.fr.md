@@ -58,7 +58,7 @@ chaque pièce).
 ## ▶ Carte {#map}
 
 Après un Comparer, **▶ Carte** colore les pièces du robot nommées comme les pièces
-Home Assistant selon cette valeur, heure par heure (groupe *Relecture maison*),
+Home Assistant selon cette valeur, heure par heure (groupe *Relecture maison*, dans *HomeQGIS › Maison*),
 charge les sorties du robot de ces jours, et rejoue le tout dans le **Contrôleur
 temporel** de QGIS : les pièces se réchauffent et se refroidissent, et le robot passe.
 La carte du robot doit être affichée.

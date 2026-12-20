@@ -19,6 +19,7 @@ from ..valetudo import schedule
 from ..valetudo.schedule_view import WeekView
 from ..valetudo.timer_dialog import TimerDialog, day_names, format_offset, utc_offset_minutes
 from .common import (KEY_ONCE_TIMERS, preset_labels)
+from .widgets import EmptyNote
 
 ONCE_GRACE_S = 3600                          # deleted an hour after their start time
 
@@ -29,6 +30,10 @@ class ScheduleMixin:
     def _build_schedule(self):
         """Schedule: Valetudo's timers (run by the robot); read when the tab is shown."""
         self._timers, self._timer_props = [], None
+        self._timers_read = False   # the robot's timers have been read (see _on_timers)
+        # No timer on the robot: said, with "New…" (widgets.EmptyNote)
+        self.schedule_note = EmptyNote()
+        self.tab_schedule.layout().insertWidget(0, self.schedule_note)
         self.week = WeekView()
         self.week.drop_source = self.rooms
         self.week_layout.addWidget(self.week)
@@ -65,6 +70,7 @@ class ScheduleMixin:
     def _on_timers(self, timers):
         offset = utc_offset_minutes()
         self._timers = sorted(timers, key=lambda t: schedule.sort_key(t, offset))
+        self._timers_read = True
         self._render_timers()
         self._remove_done_once_timers()
 
@@ -126,6 +132,12 @@ class ScheduleMixin:
             tr("Run by the robot itself, even when QGIS is closed. Local times ({offset}).")
             .format(offset=format_offset(offset)) if self.client is not None
             else tr("Not connected."))
+        if self.client is not None and self._timers_read and not self._timers:
+            self.schedule_note.show_note(
+                tr("No scheduled cleaning: the robot cleans only when asked. Double-click "
+                   "a time in the week, or:"), tr("New…"), self._new_timer)
+        else:
+            self.schedule_note.clear()
         self._update_timer_buttons()
 
     def _selected_timer_id(self):

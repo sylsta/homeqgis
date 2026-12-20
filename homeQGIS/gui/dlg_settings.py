@@ -127,6 +127,7 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
                   "home": tr("Return to dock"), "zone": tr("Clean a zone…"), "goto": tr("Go to…"),
                   "drive": tr("Drive by hand…"),
                   "settings": tr("Settings…"), "offline": tr("Stay offline"),
+                  "map_views": tr("Map view"),
                   "pick_rooms": tr("Pick rooms on the map"),
                   "place_sensor": tr("Place a sensor on the map"),
                   "edit_restrictions": tr("Edit no-go zones and walls"),
@@ -458,13 +459,21 @@ class ValetudoOptionsFactory(QgsOptionsWidgetFactory):
         self._page = ValetudoOptionsPage(parent, self._on_applied)
         return self._page
 
-    def select_page(self):
-        """Show our page in the open Options dialog.
+    def select_page(self, tab=None):
+        """Show our page in the open Options dialog, on one of its tabs (tab: "servers",
+        "robot", "wifi", "backup", "about"; the objects tab_<key> of the form).
 
         Backs up showOptionsDialog(currentPage=…), which matches the object
         name of the stacked pages: QGIS may wrap a plugin page in a scroll area.
         """
         widget = self._page
+        if tab and widget is not None:
+            try:
+                page = widget.tabs.findChild(QWidget, f"tab_{tab}")
+                if page is not None:
+                    widget.tabs.setCurrentWidget(page)
+            except RuntimeError:   # the page of a previous, closed dialog
+                pass
         try:
             for _ in range(10):   # the dialog's stack is a few levels up at most
                 if widget is None:

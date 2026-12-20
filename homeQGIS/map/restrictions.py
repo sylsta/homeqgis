@@ -26,11 +26,11 @@ from qgis.core import (
     QgsVectorLayer,
 )
 
+from ..toolbelt import layer_tree
 from ..toolbelt.coords import q2v, robot_crs, v2q
 from ..toolbelt.i18n import tr
 from ..toolbelt.project_layers import adopt, tag
 
-GROUP_NAME = "Valetudo"
 ZONE_TYPES = ("regular", "mop")
 POINT_KEYS = ("pA", "pB", "pC", "pD")
 
@@ -129,14 +129,13 @@ class RestrictionLayers:
                                                   "line_width": "1.2"})
         walls.renderer().setSymbol(wall_symbol)
 
+        tag(zones, "restrictions/zones")
+        tag(walls, "restrictions/walls")
         self.project.addMapLayers([zones, walls], False)
-        root = self.project.layerTreeRoot()
-        group = root.findGroup(GROUP_NAME) or root.insertGroup(0, GROUP_NAME)
+        group = layer_tree.section("robot", self.project)   # with the robot's map
         for lyr in (walls, zones):
             lyr.setCrs(robot_crs())
             group.insertLayer(0, lyr)   # on top of the map layers
-        tag(zones, "restrictions/zones")
-        tag(walls, "restrictions/walls")
         self._ids = {"zones": zones.id(), "walls": walls.id()}
 
     def load(self, data):

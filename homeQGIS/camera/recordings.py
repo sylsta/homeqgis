@@ -17,7 +17,7 @@ import glob
 import hashlib
 import os
 
-from qgis.PyQt.QtCore import QDateTime, QProcess, QSize, Qt, QTimer, QUrl
+from qgis.PyQt.QtCore import QDateTime, QProcess, QSize, Qt, QTimer, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices, QIcon, QPixmap
 from qgis.PyQt.QtWidgets import (QComboBox, QHBoxLayout, QListWidget, QListWidgetItem,
                                  QMenu, QMessageBox, QPushButton, QVBoxLayout, QWidget)
@@ -31,6 +31,7 @@ from .views import VIEWS_FOLDER
 from ..map.obstacle_diary import FOLDER as OBSTACLE_FOLDER, PHOTOS as OBSTACLE_PHOTOS
 from ..toolbelt.project_layers import project_folder
 from ..toolbelt.settings import load_settings
+from ..panel.widgets import EmptyNote
 
 MAX_ITEMS = 300            # newest first; older ones are in their folders
 THUMB = QSize(160, 90)
@@ -97,6 +98,8 @@ def describe(path):
 
 
 class RecordingsBox(QgsCollapsibleGroupBox):
+    settingsRequested = pyqtSignal(str)   # the note's "Settings…" (a tab of the settings)
+
     def __init__(self, parent=None):
         super().__init__(tr("Recordings"), parent)
         layout = QVBoxLayout(self)
@@ -114,6 +117,9 @@ class RecordingsBox(QgsCollapsibleGroupBox):
         self.btn_refresh.clicked.connect(lambda *_: self.refresh())
         row.addWidget(self.btn_refresh)
         layout.addLayout(row)
+        # No video and the jobs not recorded: said, with the way to the setting
+        self.note = EmptyNote()
+        layout.addWidget(self.note)
         self.list = QListWidget()
         self.list.setViewMode(QListWidget.ViewMode.IconMode)
         self.list.setIconSize(THUMB)
@@ -157,6 +163,13 @@ class RecordingsBox(QgsCollapsibleGroupBox):
             self.list.addItem(item)
             self._pending.append(item)
         self.btn_folder.setEnabled(bool(paths))
+        if not paths and kind == "videos" and not load_settings()["record_jobs"]:
+            self.note.show_note(tr("The robot's jobs are not recorded: turn on “Record the "
+                                   "camera whenever the robot runs” in the settings "
+                                   "(Robot tab)."), tr("Settings…"),
+                                lambda: self.settingsRequested.emit("robot"))
+        else:
+            self.note.clear()
         if not paths:
             empty = QListWidgetItem(tr("Nothing yet."))
             empty.setFlags(Qt.ItemFlag.NoItemFlags)

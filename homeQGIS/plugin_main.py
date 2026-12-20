@@ -12,7 +12,7 @@ from qgis.PyQt.QtCore import QFileSystemWatcher, QLocale, QMetaType, Qt, QTimer,
 from qgis.PyQt.QtGui import QPixmap
 from qgis.PyQt.QtWidgets import (
     QAction, QApplication, QCheckBox, QDialog, QDockWidget, QFileDialog, QInputDialog,
-    QLabel, QMessageBox, QPushButton, QToolBar, QToolButton, QVBoxLayout,
+    QLabel, QMenu, QMessageBox, QPushButton, QToolBar, QToolButton, QVBoxLayout,
 )
 from qgis.core import (
     QgsApplication,
@@ -22,7 +22,8 @@ from qgis.core import (
 from .map import room_groups
 from .valetudo.boot_monitor import BootMonitor
 from .valetudo.client import ValetudoClient
-from .toolbelt import messages, online
+from .toolbelt import layer_tree, messages, online
+from .toolbelt.jobs import jobs
 from .gui.locator_filter import HomeLocatorFilter, groups as locator_groups
 from .toolbelt.coords import q2v, robot_crs, v2q
 from .history.recorder import HistoryRecorder
@@ -34,6 +35,7 @@ from .valetudo import drive_dialog
 from .map import floor_insights
 from .map import admin as map_admin
 from .map import changes as map_changes
+from .map import views as map_views
 from .camera.views import CameraViews
 from .map.insight_styles import dust_class, dust_renderer, trouble_renderer
 from .map.obstacle_diary import ObstacleDiary
@@ -111,7 +113,7 @@ REQUIRED_CAPABILITY = {
 
 # Layout, None = separator. The panel shows the robot and map rows.
 # Simple menu and toolbar: everything else is in the panel's command list.
-MAP_TOOLS = ["pick_rooms", "place_sensor", "edit_restrictions",
+MAP_TOOLS = ["map_views", "pick_rooms", "place_sensor", "edit_restrictions",
              "send_restrictions"]   # shown with "Show on map"
 # Hidden unless "Advanced tools" is on (with the panel's Terminal, recorder and boot log)
 ADVANCED_ACTIONS = ["edit_restrictions", "send_restrictions", "watch_boot",
@@ -131,8 +133,10 @@ LOCATOR_KEYWORDS = {
     "goto": "go to point", "locate": "locate find sound where", "empty_dock": "empty bin dust",
     "mop_wash": "wash mops clean", "mop_dry": "dry mops", "offline": "offline online away",
     "settings": "settings options preferences", "pick_rooms": "pick rooms map",
+    "map_views": "map view theme layers live cleaning history wifi home",
 }
-MENU = ["status_panel", "settings", "offline", "setup", "dust_age", "trouble_spots", "map_changes",
+MENU = ["status_panel", "settings", "offline", "setup", "map_views", "dust_age", "trouble_spots",
+        "map_changes",
         "wall_lines", "map_snapshots",
         "mapping_pass", "map_reset", "app_launcher", "app_mode", "manual"]
 # Not shown at all (rather than greyed out) when the robot does not have them
@@ -151,6 +155,8 @@ def command_hints():
         "home": tr("Send the robot back to its dock."),
         "locate": tr("The robot beeps, to find it."),
         "live": tr("Show the robot's map in QGIS and follow the robot live."),
+        "map_views": tr("Show the layers of one use (Live, Cleaning, History, Wi-Fi, Home) "
+                        "and hide the others; also kept as QGIS map themes."),
         "edit_restrictions": tr("Load no-go zones and walls as layers you can edit."),
         "send_restrictions": tr("Send the edited no-go zones and walls to the robot."),
         "place_sensor": tr("Click a point on the map to place a Home Assistant sensor; "
@@ -336,6 +342,17 @@ class ValetudoPlugin:
                          checkable=True)
         self._new_action("place_sensor", tr("Place a sensor on the map"),
                          self.activate_sensor_tool, checkable=True)
+        # Ready-made views of the map (map/views.py): a menu, from the toolbar or the
+        # plugin's menu
+        self._new_action("map_views", tr("Map view"))
+        views_menu = QMenu(win)
+        self._view_entries = {}   # view -> its menu entry, ticked for the view shown
+        for key, label in map_views.labels().items():
+            entry = views_menu.addAction(label)
+            entry.setCheckable(True)
+            entry.triggered.connect(lambda _checked=False, k=key: self.show_map_view(k))
+            self._view_entries[key] = entry
+        self.act["map_views"].setMenu(views_menu)
         self.pi_ssh = RobotSurvey()   # the same one-shot SSH runner, towards the Pi
         self.pi_ssh.finished.connect(self._on_pi_wifi_map)
         self._update_pi_actions()
@@ -368,6 +385,9 @@ class ValetudoPlugin:
         self.panel.clientRequested.connect(self._on_panel_needs_client)
         self.panel.history_tab.importRequested.connect(
             lambda: self._import_robot_history(auto=False))
+        # The buttons of the notes of empty tabs (panel/widgets.py: EmptyNote)
+        self.panel.settingsRequested.connect(lambda tab: self.configure(tab=tab))
+        self.panel.saveProjectRequested.connect(self.iface.actionSaveProject().trigger)
         self._update_robot_survey_actions()   # the History tab's "From the robot"
         self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.panel)
         self.panel.hide()
@@ -505,6 +525,8 @@ class ValetudoPlugin:
         self.restrictions._adopt()
         if self.survey is not None:
             self.survey.layer()   # takes over a survey layer of the project
+        # Layers and groups of earlier versions: into the HomeQGIS group (layer_tree.py)
+        layer_tree.tidy(QgsProject.instance())
         if self.layers.layer("rooms") is not None:
             self._prepare_project()   # a project of the robot: measured in metres
         self._persist_layers()   # e.g. a project saved by an older version
@@ -564,6 +586,8 @@ class ValetudoPlugin:
             self.robot_survey.stop()
         if getattr(self, "pi_ssh", None) is not None:
             self.pi_ssh.stop()
+        for job in jobs().running():   # none goes on after the plugin
+            jobs().finish(job["key"])
         if getattr(self, "goto_emulator", None) is not None:
             self.goto_emulator.stop()
         if self.sensors is not None:
@@ -698,8 +722,8 @@ class ValetudoPlugin:
         names = locator_groups()
         entries = []
         for key, action in self.act.items():
-            if not action.isEnabled() or not action.isVisible():
-                continue
+            if not action.isEnabled() or not action.isVisible() or action.menu() is not None:
+                continue   # (a menu, as Map view: its entries are listed below)
             title = action.text().replace("&", "").rstrip("…").strip()
             description = action.toolTip()
             if action.isCheckable():
@@ -707,6 +731,12 @@ class ValetudoPlugin:
             entries.append({"title": title, "keywords": LOCATOR_KEYWORDS.get(key, key),
                             "description": description, "icon": action.icon(),
                             "group": names["commands"], "data": ("action", key)})
+        for key, entry in getattr(self, "_view_entries", {}).items():
+            entries.append({"title": f"{self.act['map_views'].text()}: {entry.text()}",
+                            "keywords": f"map view theme layers {key}",
+                            "description": command_hints()["map_views"],
+                            "icon": icon("map_views"), "group": names["commands"],
+                            "data": ("view", key)})
         panel = self.panel
         if panel is None:
             return entries
@@ -741,6 +771,8 @@ class ValetudoPlugin:
         kind = data[0]
         if kind == "action" and data[1] in self.act:
             self.act[data[1]].trigger()
+        elif kind == "view":
+            self.show_map_view(data[1])
         elif kind == "rooms":
             client = self._get_client(prompt=True)
             if client is not None:
@@ -792,6 +824,7 @@ class ValetudoPlugin:
         if not online.active("robot"):
             if getattr(self, "boot", None) is not None and self.boot.is_running():
                 self.boot.stop()
+                jobs().finish("boot")
             self._drop_client()   # also stops the history, the survey, "Show on map"
         elif self.client is None:
             self._get_client(prompt=False)
@@ -935,12 +968,13 @@ class ValetudoPlugin:
     # Actions
     # ------------------------------------------------------------------
 
-    def configure(self, *_):
-        """Open Settings › Options on the Valetudo page; True if a robot is then set."""
+    def configure(self, *_, tab=None):
+        """Open Settings › Options on the Valetudo page (on one of its tabs: "servers",
+        "robot"…); True if a robot is then set."""
         if self._unloaded or self.options_factory is None:
             return False
         # Runs once the (modal) Options dialog is open and its pages exist.
-        QTimer.singleShot(0, self.options_factory.select_page)
+        QTimer.singleShot(0, lambda: self.options_factory.select_page(tab))
         self.iface.showOptionsDialog(self.iface.mainWindow(), currentPage=OPTIONS_PAGE)
         return bool(load_settings()["url"])
 
@@ -1365,6 +1399,22 @@ class ValetudoPlugin:
                          "the circles pile up, something is in the way.").format(
             stuck=stuck, errors=len(found) - stuck, days=days),
             Qgis.MessageLevel.Success if found else Qgis.MessageLevel.Info)
+
+    # -- ready-made views of the map (map/views.py) ----------------------------------
+
+    def show_map_view(self, key):
+        """Show the layers of one use and hide the others (the HomeQGIS group only)."""
+        view = self.iface.layerTreeView()
+        model = view.layerTreeModel() if view is not None else None
+        shown = map_views.apply(key, model, QgsProject.instance())
+        for other, entry in self._view_entries.items():   # one ticked: the view shown
+            entry.setChecked(shown and other == key)
+        if not shown:
+            self._message(tr("Nothing to show yet: the layers come with Show on map, the "
+                             "history, the Wi-Fi survey or Home Assistant's sensors."),
+                          Qgis.MessageLevel.Info)
+            return
+        self.iface.mapCanvas().refresh()
 
     # -- what the map tells (map/changes.py) -----------------------------------------
 
@@ -1801,6 +1851,8 @@ class ValetudoPlugin:
                 button = QToolButton(self.toolbar)
                 button.setDefaultAction(self.act[key])
                 button.setAutoRaise(True)
+                if self.act[key].menu() is not None:   # Map view: its menu at once
+                    button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
                 self._map_tool_entries.append((self.toolbar.addWidget(button), button))
                 previous = "map"
             else:
@@ -2052,6 +2104,15 @@ class ValetudoPlugin:
                           Qgis.MessageLevel.Info)
             return False
         self._update_robot_survey_actions()   # greyed out while it runs
+        # In the panel's strip while it runs (not the quick checks made at each
+        # connection and each job)
+        texts = {"install": (tr("Wi-Fi recorder: installing on the robot"), "wifi"),
+                 "import": (tr("Wi-Fi recorder: reading its readings"), "wifi"),
+                 "remove": (tr("Wi-Fi recorder: removing it"), "wifi"),
+                 "history": (tr("History: reading the robot's recorder"), "history")}
+        if operation in texts and not (operation == "history"
+                                       and getattr(self, "_history_import_auto", False)):
+            jobs().start("robot_survey", *texts[operation])
         return True
 
     def install_robot_survey(self, *_):
@@ -2183,6 +2244,7 @@ class ValetudoPlugin:
             self._robot_survey_run("remove", robot_survey.remove_command(directory))
 
     def _on_robot_survey_finished(self, operation, ok, output, detail):
+        jobs().finish("robot_survey")
         if self._unloaded:
             return
         self._update_robot_survey_actions()   # the operation is over (and on early returns)
@@ -2300,11 +2362,13 @@ class ValetudoPlugin:
         full = False if instead else QgsSettings().value(KEY_PI_MAP_FULL, False, type=bool)
         if self.pi_ssh.run("pi_map", cfg["pi_host"], cfg["pi_user"], cfg["pi_port"],
                            pi_maps.fetch_command(cfg["pi_wifi_dir"], full)):
+            jobs().start("pi_map", tr("Wi-Fi map from the Pi"), "wifi")   # in the strip
             self._update_pi_actions()
             self._message(tr("Reading the full Wi-Fi map from the Pi…") if full else
                           tr("Reading the latest Wi-Fi map from the Pi…"), Qgis.MessageLevel.Info)
 
     def _on_pi_wifi_map(self, _operation, ok, _text, detail):
+        jobs().finish("pi_map")
         if self._unloaded:
             return
         self._update_pi_actions()
@@ -2379,6 +2443,11 @@ class ValetudoPlugin:
         host = QUrl(cfg["url"]).host()
         camera_port = QUrl(cfg["camera_url"]).port() if cfg["camera_url"] else -1
         self.panel.clear_boot_log()
+        # In the panel's strip: the stages to come, one step each (see _on_boot_stage)
+        self._boot_steps = ((["offline"] if expect_offline else [])
+                            + ["network_up", "valetudo_up", "robot_ready"]
+                            + (["camera_up"] if camera_port > 0 else []))
+        jobs().start("boot", tr("Robot boot"), "maintenance", total=len(self._boot_steps))
         self.boot.start(client, host, cfg["ssh_port"],
                         camera_port if camera_port > 0 else None, expect_offline)
 
@@ -2410,6 +2479,11 @@ class ValetudoPlugin:
         return key
 
     def _on_boot_stage(self, key, seconds, detail):
+        steps = getattr(self, "_boot_steps", [])
+        if key in steps:
+            jobs().progress("boot", steps.index(key) + 1)
+        elif key in ("done", "timeout", "camera_missing"):
+            jobs().finish("boot")
         text = self._boot_text(key, detail)
         line = f"[+{seconds:5.1f} s] {text}"
         problem = key in ("no_offline", "camera_missing", "timeout")

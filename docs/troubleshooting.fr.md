@@ -49,7 +49,7 @@ majuscules). Renommez l'une des deux pour qu'elles correspondent.
 
 Rouvrir un projet réutilise ses couches ; les doublons laissés par d'anciennes
 versions sont supprimés à l'ouverture du projet. Si vous voyez encore deux séries,
-supprimez le groupe *Valetudo* et cliquez de nouveau sur *Afficher sur la carte*.
+supprimez le groupe *HomeQGIS* et cliquez de nouveau sur *Afficher sur la carte*.
 
 ## Signaler un problème {#reporting-a-problem}
 

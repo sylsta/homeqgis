@@ -47,7 +47,7 @@ passages.
 
 **Charger la carte Wi-Fi du Pi** (onglet Wi-Fi) récupère le passage le plus récent,
 ou la carte complète quand **Carte complète** est choisi, et l'ajoute à un groupe
-*Cartes Wi-Fi (Pi)* : la carte, stylée avec les seuils du plugin, et ses mesures en
+*Cartes Wi-Fi (Pi)* (dans *HomeQGIS › Wi-Fi*) : la carte, stylée avec les seuils du plugin, et ses mesures en
 points. Les fichiers sont gardés dans le dossier du profil QGIS
 (`valetudo_wifi_maps/`), donc un projet enregistré les retrouve. Il faut une
 connexion par clé de votre ordinateur vers le Pi. Le **Journal** du Pi dans le

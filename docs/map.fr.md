@@ -1,7 +1,8 @@
 # Sur la carte
 
 La carte du robot est affichée en vraies couches QGIS, dans le repère propre au robot
-(en centimètres), dans un groupe *Valetudo* :
+(en centimètres), dans le groupe *HomeQGIS* (voir
+[Les groupes de couches](#the-layer-groups)) :
 
 | Couche | Quoi |
 |---|---|
@@ -60,6 +61,7 @@ géoréférencée.
 
 | Outil | Ce qu'il fait |
 |---|---|
+| ![](images/icon-map-views.png){ width=20 } **Vue de la carte** | Une vue toute prête : les couches d'un usage affichées, les autres masquées (voir plus bas). |
 | ![](images/icon-pick-rooms.png){ width=20 } **Choisir les pièces sur la carte** | Cliquez une pièce pour la cocher ou la décocher dans l'onglet Nettoyer, que le panneau affiche alors ; clic droit pour son menu (renommer, fusionner, diviser). |
 | ![](images/icon-place-sensor.png){ width=20 } **Placer un capteur sur la carte** | Cliquez un point, choisissez un capteur Home Assistant : il s'y affiche avec sa valeur en direct. Clic droit sur un capteur pour le retirer. |
 | ![](images/icon-edit-restrictions.png){ width=20 } **Modifier les zones interdites et les murs** | Outil avancé, voir plus bas. |
@@ -67,6 +69,45 @@ géoréférencée.
 
 Les outils Zone et Aller à (de l'onglet Nettoyer) reviennent à l'outil Se déplacer
 après chaque usage.
+
+## Vues de la carte {#map-views}
+
+**Vue de la carte** (barre d'outils, ou *Extensions › HomeQGIS*) affiche les couches
+d'un usage et masque les autres, parmi les couches du plugin :
+
+| Vue | Affiché |
+|---|---|
+| **Direct** | le robot, son trajet, les obstacles, les zones et les pièces ; les capteurs |
+| **Nettoyage** | pièces, zones, zones interdites et murs modifiables, le robot et sa base, changements de la carte, murs en lignes, jours depuis le nettoyage et difficultés |
+| **Historique** | les pièces sous les sorties du robot, le journal des obstacles et les vues de la caméra |
+| **Wi-Fi** | les pièces sous le relevé et les cartes Wi-Fi |
+| **Maison** | les pièces sous les capteurs Home Assistant et la relecture maison |
+
+Vos propres couches, hors du groupe *HomeQGIS*, ne sont pas touchées. Dans un groupe
+qu'une vue affiche en entier, les choix faits par les onglets restent (la couche des
+points d'un jour reste masquée). Chaque vue est aussi gardée comme thème de carte
+QGIS, *HomeQGIS · Direct*… : choisissez-la de nouveau depuis le bouton des thèmes du
+panneau Couches, ou pour une carte d'une mise en page. Elle est réenregistrée chaque
+fois que vous choisissez la vue (avec les couches ajoutées depuis) : les
+modifications faites à ces thèmes dans QGIS ne durent pas.
+
+## Les groupes de couches {#the-layer-groups}
+
+Toutes les couches du plugin sont dans un groupe *HomeQGIS*, un groupe par partie :
+
+| Groupe | Couches |
+|---|---|
+| *Maison* | les capteurs Home Assistant, la relecture maison |
+| *Wi-Fi* | le relevé Wi-Fi, les réseaux vus, la carte Wi-Fi, les cartes du Pi |
+| *Historique* | les sorties du robot (un groupe par semaine, puis par jour), jours depuis le nettoyage, difficultés, journal des obstacles, vues de la caméra |
+| *Robot* | le robot, son trajet, les obstacles, les zones et les pièces ; les zones interdites et murs modifiables ; changements de la carte, murs en lignes, copies |
+
+Le groupe *Robot* est en bas, parce que les pièces sont remplies : ce qui est dessiné
+sur le sol vient au-dessus. Les groupes peuvent être renommés ou repliés : le plugin
+les retrouve. Un projet fait par une version précédente est rangé à son ouverture :
+ses groupes *Valetudo* et *Historique du robot* et ses couches Wi-Fi vont dans ces
+groupes, les copies en trop d'une carte Wi-Fi sont retirées, et un ancien groupe
+resté vide disparaît. Une couche à vous n'est jamais déplacée.
 
 ## Capteurs sur la carte {#sensors-on-the-map}
 
