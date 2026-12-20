@@ -46,7 +46,14 @@ replaced, and the upload made).
 - metadata.txt has no comment, only keys and values; its changelog is CHANGELOG.md's
   (`make changelog`, checked by `make check`).
 - `homepage` is the manual (Read the Docs), `repository` and `tracker` GitHub.
-- The licence (LICENSE, `license=`) is GPL 3 or later.
+- The licence (LICENSE, `license=`) is GPL 3 or later, and `homeQGIS/LICENSE` is in
+  the zip (`make zip` copies it there, and `scripts/check_package.py` checks the zip as
+  the site's validator does).
+- The site scans each version with Bandit and detect-secrets and blocks it on their
+  critical findings: a name such as `*_TOKEN`, `*_PASSWORD`, `*_SECRET` or `*_PASS`
+  given a string (even a settings key or a capability name), or a file made
+  executable by everyone. `scripts/check_security.py` (in `make check` and the CI)
+  fails on those first.
 - A version already on plugins.qgis.org cannot be uploaded again: raise it.
 
 ## The manual

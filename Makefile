@@ -38,6 +38,7 @@ check:
 	$(PYTHON) scripts/check_names.py
 	$(PYTHON) scripts/check_translations.py
 	$(PYTHON) scripts/changelog_to_metadata.py --check
+	$(PYTHON) scripts/check_security.py
 	@if $(PYTHON) -c "import pytest" 2>/dev/null; then \
 		$(PYTHON) -m pytest -q tests/unit; \
 	else \

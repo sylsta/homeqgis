@@ -40,6 +40,9 @@ jobs:
       - name: Unit tests
         run: python3 -m pytest -q tests/unit
 
+      - name: Security checks of plugins.qgis.org (Bandit, detect-secrets)
+        run: python3 scripts/check_security.py
+
       - name: Check Qt Designer forms
         run: /usr/bin/python3 scripts/check_ui.py
 

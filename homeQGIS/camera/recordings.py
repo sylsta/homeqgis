@@ -87,7 +87,8 @@ def thumbs_folder():
 def thumb_path(video):
     stat = os.stat(video)
     key = f"{os.path.realpath(video)}|{stat.st_size}|{int(stat.st_mtime)}"
-    return os.path.join(thumbs_folder(), hashlib.sha1(key.encode()).hexdigest() + ".jpg")
+    digest = hashlib.sha1(key.encode(), usedforsecurity=False).hexdigest()   # a file name
+    return os.path.join(thumbs_folder(), digest + ".jpg")
 
 
 def describe(path):

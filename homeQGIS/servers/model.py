@@ -45,7 +45,7 @@ def _remote_desktop(protocol, through_ssh):
 
 
 DEFAULT_HA_LOG_COMMAND = "ha core logs -n 200 -f"
-SECRET_PREFIX = "valetudo/server"           # valetudo/server/<id>/<field>
+VAULT_PREFIX = "valetudo/server"           # valetudo/server/<id>/<field>
 
 # type -> [(field, kind, default)]; kind: url, text, port, secret, authcfg, server
 # ("mac": the MAC address that wakes the machine with Wake-on-LAN)
@@ -117,7 +117,7 @@ def secret_fields(kind):
 def secret_key(server, field):
     """Where a server's token or password is stored (authentication database)."""
     keys = server.get("secret_keys") or {}
-    return keys.get(field) or f"{SECRET_PREFIX}/{server['id']}/{field}"
+    return keys.get(field) or f"{VAULT_PREFIX}/{server['id']}/{field}"
 
 
 def all_secret_keys(servers):

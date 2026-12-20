@@ -19,7 +19,7 @@ from ..toolbelt.i18n import tr
 API = "/robot/capabilities/"
 SNAPSHOTS = "MapSnapshotCapability"
 PENDING = "PendingMapChangeHandlingCapability"
-MAPPING_PASS = "MappingPassCapability"
+MAPPING_RUN = "MappingPassCapability"
 RESET = "MapResetCapability"
 
 

@@ -100,7 +100,7 @@ def map_fingerprint(map_json):
                    for layer in (map_json or {}).get("layers", [])
                    if layer.get("type") == "segment"
                    for meta in [layer.get("metaData") or {}])
-    return hashlib.sha1(repr(rooms).encode()).hexdigest()[:12] if rooms else ""
+    return hashlib.sha1(repr(rooms).encode(), usedforsecurity=False).hexdigest()[:12] if rooms else ""
 
 
 def active_rooms(map_json):

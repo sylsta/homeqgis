@@ -105,7 +105,7 @@ REQUIRED_CAPABILITY = {
     "wifi_scan": "WifiScanCapability",
     "drive": "HighResolutionManualControlCapability",
     "map_snapshots": "MapSnapshotCapability",
-    "mapping_pass": "MappingPassCapability",
+    "mapping_run": "MappingPassCapability",
     "map_reset": "MapResetCapability",
 }
 
@@ -122,7 +122,7 @@ ADVANCED_ACTIONS = ["edit_restrictions", "send_restrictions", "watch_boot",
 ROBOT_ACTIONS = ("live", "start", "pause", "home", "zone", "goto", "drive", "locate",
                  "empty_dock", "mop_wash", "mop_dry", "edit_restrictions", "send_restrictions",
                  "watch_boot", "reboot", "wifi_survey", "wifi_scan", "robot_survey_install",
-                 "robot_survey_import", "robot_survey_remove", "map_snapshots", "mapping_pass",
+                 "robot_survey_import", "robot_survey_remove", "map_snapshots", "mapping_run",
                  "map_reset")
 HOME_ACTIONS = ("place_sensor",)   # read from Home Assistant
 # Words also found by QGIS's search bar (in English, whatever the language of QGIS: the
@@ -138,9 +138,9 @@ LOCATOR_KEYWORDS = {
 MENU = ["status_panel", "settings", "offline", "setup", "map_views", "dust_age", "trouble_spots",
         "map_changes",
         "wall_lines", "map_snapshots",
-        "mapping_pass", "map_reset", "app_launcher", "app_mode", "manual"]
+        "mapping_run", "map_reset", "app_launcher", "app_mode", "manual"]
 # Not shown at all (rather than greyed out) when the robot does not have them
-HIDDEN_UNSUPPORTED = {"map_snapshots", "mapping_pass", "map_reset"}
+HIDDEN_UNSUPPORTED = {"map_snapshots", "mapping_run", "map_reset"}
 APP_TOOLBARS = ("ValetudoToolbar", "mMapNavToolBar")   # kept on screen in app mode
 LOG_TAG = PLUGIN_NAME   # tab of the QGIS "Log Messages" panel
 
@@ -298,7 +298,7 @@ class ValetudoPlugin:
                          self.compare_map)
         self._new_action("wall_lines", tr("Draw the walls as lines"), self.draw_wall_lines)
         self._new_action("map_snapshots", tr("Map snapshots…"), self.show_map_snapshots)
-        self._new_action("mapping_pass", tr("New mapping pass…"), self.start_mapping_pass)
+        self._new_action("mapping_run", tr("New mapping pass…"), self.start_mapping_pass)
         self._new_action("map_reset", tr("Reset the map…"), self.reset_map)
         self._new_action("manual", tr("User manual"), lambda *_: open_manual())
         self.act["manual"].setIcon(QgsApplication.getThemeIcon("/mActionHelpContents.svg"))
@@ -1486,7 +1486,7 @@ class ValetudoPlugin:
     def start_mapping_pass(self, *_):
         client = self._get_client()
         if client and map_admin.confirm_mapping_pass(self.iface.mainWindow()):
-            client.put_json(map_admin.API + map_admin.MAPPING_PASS,
+            client.put_json(map_admin.API + map_admin.MAPPING_RUN,
                             {"action": "start_mapping"},
                             lambda *_: self._message(tr("Mapping pass started."),
                                                      Qgis.MessageLevel.Success),
