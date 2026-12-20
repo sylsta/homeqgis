@@ -3,6 +3,19 @@
 *Settings › Options › HomeQGIS*, or **⚙** in the panel. As on every Options page,
 **OK** applies and **Cancel** saves nothing.
 
+## Searching the settings
+
+The box above the tabs finds a setting by a word of its name or its explanation:
+`volume`, `ffmpeg`, `token`, `interval`… (two letters at least, in any order,
+accents ignored). It opens the tab where the first one is, unfolds its section,
+scrolls to it and marks it in orange; the other matches are marked in yellow, and
+each tab says how many it holds, e.g. *Robot (3)*.
+
+**Enter** or **▼** goes to the next match, **Shift+Enter** or **▲** to the previous
+one (*2 / 7* says where you are); **Escape** clears the search. QGIS's own search box,
+at the top left of the Options window, finds them too but does not open the tabs of
+this page.
+
 ## Servers
 
 The servers the plugin works with, in the order of the panel. There is none to

@@ -4515,5 +4515,25 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <source>Favourite: {name}</source>
         <translation>Favori : {name}</translation>
     </message>
+    <message>
+        <source>Search the settings (e.g. volume, ffmpeg, token)…</source>
+        <translation>Chercher dans les paramètres (ex. volume, ffmpeg, jeton)…</translation>
+    </message>
+    <message>
+        <source>Opens the tab where it is and marks it. Enter: the next one; Shift+Enter: the previous one; Escape: clear.</source>
+        <translation>Ouvre l'onglet où il se trouve et le met en évidence. Entrée : le suivant ; Maj+Entrée : le précédent ; Échap : effacer.</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Précédent</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Suivant</translation>
+    </message>
+    <message>
+        <source>Not found</source>
+        <translation>Introuvable</translation>
+    </message>
 </context>
 </TS>

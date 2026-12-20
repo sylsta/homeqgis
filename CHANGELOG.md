@@ -18,6 +18,7 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 - QGIS's search bar (Ctrl+K): commands, rooms to clean and panel tabs
 - Favourite cleanings: rooms, passes and profile run in one click (Clean tab, search bar)
 - Recent messages: the ⚠ lists the problems and the session's last 20 messages
+- Settings: a search box that opens the tab of a setting and marks it
 - User manual on Read the Docs
 - Licence: GPL 3 or later
 

@@ -18,6 +18,7 @@ from qgis.gui import QgsFileWidget, QgsOptionsPageWidget, QgsOptionsWidgetFactor
 from ..toolbelt import config_backup, online
 from ..map import room_groups
 from .dlg_about import AboutWidget
+from .settings_search import SettingsSearch
 from ..toolbelt.i18n import tr
 from ..toolbelt.icons import APP_ICON, icon
 from ..servers.model import KEY_ACTIVE_ROBOT
@@ -61,6 +62,9 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
             "The QGIS project of the robot: its map, history and Wi-Fi maps are kept in "
             "folders next to it. Show on map in a project never saved offers to open it."))
         self._build_panel_tab()
+        # A search box above the tabs (added to the form's layout, which is kept)
+        self.search = SettingsSearch(self.tabs, self)
+        self.layout().insertWidget(0, self.search)   # (root_layout of the form)
         self._fill()
         self._setup_backup()
         self.about_layout.addWidget(AboutWidget(self))

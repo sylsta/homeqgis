@@ -20,7 +20,6 @@ Ideas, not promises; the order is not a priority.
 - Empty tabs that say what to do (no robot yet, no token…).
 - Ready-made map views (QGIS map themes): Live, History, Wi-Fi, Cleaning.
 - The plugin's layers in one HomeQGIS group, with sub-groups.
-- A search box in the settings.
 
 ## Robot
 
