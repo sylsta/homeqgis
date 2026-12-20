@@ -9,6 +9,10 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-20
+
+- Plugin package: the licence file inside it, as plugins.qgis.org requires
+
 ## [0.4.0] - 2026-12-20
 
 - Map views (Live, Cleaning, History, Wi-Fi, Home), also kept as QGIS map themes
