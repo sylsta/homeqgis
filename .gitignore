@@ -21,3 +21,6 @@ homeQGIS/resources/help/
 homeQGIS/doc/
 homeQGIS/i18n/
 INSTRUCTIONS.md
+
+# Python packages downloaded by mistake into the repository
+*.whl
