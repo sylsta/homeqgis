@@ -110,7 +110,16 @@ them. Never remove or replace an existing layout without agreeing on it first.
 
 The Markdown files of `docs/` (MkDocs, Material theme), published by Read the Docs
 (`.readthedocs.yaml`) and copied into the plugin's zip. Every change visible to the
-user updates its page in the same commit. To preview:
+user updates its page in the same commit, in every language of the manual.
+
+The manual is in English (`page.md`) and French (`page.fr.md`, next to it), built by
+mkdocs-static-i18n: the French site is under `fr/`, and the plugin opens it when
+QGIS runs in French (`toolbelt/manual.py`). A page with no `.fr.md` falls back to
+English. Titles of the French pages keep the English anchor, e.g.
+`## Serveurs {#servers}`, so that links such as `settings.md#servers` work in both
+languages; navigation titles are translated in `mkdocs.yml` (`nav_translations`).
+To add a language: a `languages` entry in `mkdocs.yml`, `page.<lang>.md` files, and
+its code in `MANUAL_LANGUAGES` (`manual.py`). To preview:
 
 ```sh
 mkdocs serve        # then open http://127.0.0.1:8000

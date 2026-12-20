@@ -4,7 +4,6 @@ Ideas, not promises; the order is not a priority.
 
 ## Documentation
 
-- The user manual in French too (all the plugin's languages), on Read the Docs.
 - Real screenshots in place of the placeholders (docs/images/SCREENSHOTS.md).
 
 ## Quality

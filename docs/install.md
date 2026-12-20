@@ -44,7 +44,7 @@ Debian or Ubuntu:
 
 ```sh
 sudo apt install zip python3-pyqt5 pipx
-pipx install mkdocs && pipx inject mkdocs mkdocs-material
+pipx install mkdocs && pipx inject mkdocs mkdocs-material mkdocs-static-i18n
 ```
 
 (or mkdocs in a virtual environment, given with `make zip MKDOCS=<venv>/bin/mkdocs`).

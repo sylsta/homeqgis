@@ -47,6 +47,55 @@ markdown_extensions:
 
 plugins:
   - search
+  # The manual in English (page.md, at the root) and French (page.fr.md, under fr/):
+  # mkdocs-static-i18n, which also sets Material's language switcher
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: fr
+          name: Français
+          build: true
+          site_name: HomeQGIS — manuel utilisateur
+          site_description: Un centre de contrôle de la maison dans QGIS — robot Valetudo, Home Assistant, serveurs
+          admonition_translations:
+            tip: Astuce
+            note: Remarque
+            warning: Attention
+            info: Info
+            example: Exemple
+            danger: Danger
+          nav_translations:
+            Introduction: Introduction
+            Getting started: Pour commencer
+            Installation: Installation
+            First steps: Premiers pas
+            The panel: Le panneau
+            The robot: Le robot
+            Clean: Nettoyer
+            Schedule: Programmation
+            History: Historique
+            Camera: Caméra
+            Wi-Fi: Wi-Fi
+            Robot settings: Réglages du robot
+            Maintenance: Maintenance
+            On the map: Sur la carte
+            The home: La maison
+            The servers: Les serveurs
+            HomeQGIS as an app: HomeQGIS en application
+            Settings: Paramètres
+            Files: Fichiers
+            Extras: Compléments
+            Wi-Fi recorder on the robot: Enregistreur Wi-Fi sur le robot
+            Wi-Fi maps on a Raspberry Pi: Cartes Wi-Fi sur un Raspberry Pi
+            Uptime Kuma on the Pi: Uptime Kuma sur le Pi
+            Troubleshooting: Dépannage
 
 nav:
   - Introduction: index.md

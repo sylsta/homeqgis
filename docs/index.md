@@ -48,4 +48,4 @@ database.
 3. [The panel](panel.md): how it is organised.
 
 The plugin is available in English and French: its interface follows the QGIS
-language. This manual is in English.
+language. This manual is in English and French (the language switcher at the top).

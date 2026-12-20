@@ -9,6 +9,7 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 
 ## [Unreleased]
 
+- User manual in French, opened in French when QGIS runs in French
 - Stay offline: one switch (toolbar, menu, panel strip) that stops every connection
 - Settings: the parts still reached while offline (robot, Home Assistant, servers)
 - Online/offline icon first in the panel's strip

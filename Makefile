@@ -63,10 +63,10 @@ MKDOCS ?= $(shell command -v mkdocs 2>/dev/null || { $(PYTHON) -c "import mkdocs
 doc:
 	@test -n "$(MKDOCS)" || { \
 		echo "mkdocs not found: the manual (and so the zip) cannot be built. Install it with"; \
-		echo "  pipx install mkdocs && pipx inject mkdocs mkdocs-material"; \
+		echo "  pipx install mkdocs && pipx inject mkdocs mkdocs-material mkdocs-static-i18n"; \
 		echo "or in a virtual environment:"; \
 		echo "  python3 -m venv ~/.venvs/mkdocs"; \
-		echo "  ~/.venvs/mkdocs/bin/pip install 'mkdocs>=1.6,<2' 'mkdocs-material>=9.5,<10'"; \
+		echo "  ~/.venvs/mkdocs/bin/pip install 'mkdocs>=1.6,<2' 'mkdocs-material>=9.5,<10' 'mkdocs-static-i18n>=1.2,<2'"; \
 		echo "  make release MKDOCS=~/.venvs/mkdocs/bin/mkdocs"; \
 		exit 1; }
 	$(MKDOCS) build --strict -q -d site
