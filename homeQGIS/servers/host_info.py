@@ -6,7 +6,7 @@ comes from the HTTP Date header of Valetudo's answers; the Pi's from `date`.
 
 import time
 
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 CLOCK_SKEW_S = 120   # beyond this, the device's clock is shown as wrong
 

@@ -8,9 +8,9 @@ import time
 from qgis.PyQt.QtCore import QDateTime
 from qgis.PyQt.QtWidgets import QLabel, QProgressBar
 
-from ..core import online
-from ..core.i18n import tr
-from ..core.ui_loader import set_row_visible as _set_row_visible
+from ..toolbelt import online
+from ..toolbelt.i18n import tr
+from ..toolbelt.ui_loader import set_row_visible as _set_row_visible
 from ..servers import host_info
 from .common import (
     ACTIVE_STATES,

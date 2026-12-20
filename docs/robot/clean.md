@@ -26,6 +26,21 @@ Dining room
 The panel reloads it as soon as it is saved. Names the robot does not know are
 greyed out (*not found on the robot*).
 
+## Favourite cleanings
+
+Cleanings you run often, in one click: their buttons are above the rooms.
+
+- **Make one**: tick the rooms, choose the passes and the cleaning profile (fan speed,
+  water, mode), then **Save as favourite…** (the star with a +) and give it a name.
+- **Run it**: click its button. HomeQGIS sets its profile on the robot (only what
+  differs), then cleans its rooms with its passes. Also from
+  [QGIS's search bar](../panel.md#from-qgiss-search-bar): type its name.
+- **Right-click** it: *Clean now*, *Replace with the ticked rooms and current
+  settings*, *Tick its rooms*, *Rename…*, *Delete*. Hover it to see what it does.
+
+Favourites belong to the robot they were made for. A room renumbered by the robot (a
+new map) is found again by its name; a room no longer on the map is left out.
+
 ## Cleaning profile
 
 Mode (vacuum, mop or both), water usage and fan speed, as your robot offers them.

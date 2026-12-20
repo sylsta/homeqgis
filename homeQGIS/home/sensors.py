@@ -12,9 +12,9 @@ The manager owns a HomeAssistantClient, polls on a timer while active, and emits
 from qgis.PyQt.QtCore import QObject, QTimer, pyqtSignal
 
 from .ha_client import HomeAssistantClient
-from ..core import online
-from ..core.i18n import tr
-from ..core.settings import ha_sensors, ha_token, load_settings, set_ha_sensors
+from ..toolbelt import online
+from ..toolbelt.i18n import tr
+from ..toolbelt.settings import ha_sensors, ha_token, load_settings, set_ha_sensors
 
 # States that mean "no reading right now" rather than a real value.
 UNAVAILABLE_STATES = {"unavailable", "unknown", "none", ""}

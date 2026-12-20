@@ -22,8 +22,9 @@ from qgis.core import (
     QgsRasterLayer, QgsVectorLayer,
 )
 
-from ..core.coords import robot_crs, v2q
-from ..core.i18n import tr
+from ..toolbelt import layer_tree
+from ..toolbelt.coords import robot_crs, v2q
+from ..toolbelt.i18n import tr
 from .survey import style_wifi_points, style_wifi_raster
 
 LOCAL_DIR = "valetudo_wifi_maps"
@@ -121,11 +122,16 @@ def points_layer(csv_path, name, cfg):
 
 
 def add_to_project(project, run, tif, csv_path, cfg):
-    """Add the run's map (and points) on top of the "Wi-Fi maps (Pi)" group,
-    replacing layers of the same run loaded before. Returns (raster, points or None)."""
+    """Add the run's map (and points) on top of the "Wi-Fi maps (Pi)" group (in the
+    Wi-Fi group of the HomeQGIS group: toolbelt/layer_tree.py), replacing layers of
+    the same run loaded before. Returns (raster, points or None)."""
     label = run_label(run)
-    root = project.layerTreeRoot()
-    group = root.findGroup(group_name()) or root.insertGroup(0, group_name())
+    wifi = layer_tree.section("wifi", project)
+    group = next((g for g in wifi.findGroups() if g.customProperty(layer_tree.PI_MAPS_KEY)),
+                 None)
+    if group is None:
+        group = wifi.addGroup(group_name())
+        group.setCustomProperty(layer_tree.PI_MAPS_KEY, True)
     for node in list(group.findLayers()):   # same run loaded before: replace it
         if node.layer() is not None and label in node.layer().name():
             project.removeMapLayer(node.layer().id())

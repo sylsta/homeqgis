@@ -3,7 +3,7 @@
 from qgis.core import (QgsCategorizedSymbolRenderer, QgsFillSymbol, QgsMarkerSymbol,
                        QgsRendererCategory)
 
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 # (class, upper bound in days (inclusive), colour): today green … long ago red
 DUST_CLASSES = ((0, 0, "26,152,80"), (1, 1, "145,207,96"), (2, 2, "217,239,139"),

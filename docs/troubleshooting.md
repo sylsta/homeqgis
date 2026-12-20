@@ -46,7 +46,7 @@ robot rooms **by name** (case does not matter). Rename one of them so they match
 ## The map is loaded twice
 
 Reopening a project reuses its layers; duplicates left by older versions are removed
-when the project is opened. If you still see two sets, remove the *Valetudo* group and
+when the project is opened. If you still see two sets, remove the *HomeQGIS* group and
 click *Show on map* again.
 
 ## Reporting a problem

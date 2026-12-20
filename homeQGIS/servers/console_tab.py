@@ -1,6 +1,6 @@
 """One SSH console tab of the status panel (robot, Raspberry Pi…).
 
-Wires the tab's widgets (from ui/status_panel.ui) to an SshConsole session:
+Wires the tab's widgets (from gui/status_panel.ui) to an SshConsole session:
 status line, Connect/Disconnect, output, prompt, command line with history
 (↑ ↓), Run and Stop. The session opens when the tab is first shown, stays open
 while the panel is visible (the working directory is kept) and closes when
@@ -12,7 +12,7 @@ import html
 from qgis.PyQt.QtCore import QEvent, QObject, Qt
 from qgis.PyQt.QtGui import QFontDatabase
 
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 from .ssh_console import SshConsole
 
 HISTORY = 100

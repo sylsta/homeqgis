@@ -13,7 +13,7 @@ import time
 
 from qgis.PyQt.QtCore import QObject, Qt, QTimer, QUrl
 
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 from .kodi_client import (INFO_LABELS, ITEM_PROPERTIES, PLAYER_PROPERTIES, KodiClient,
                           clock, item_title, rpc_url, seconds)
 

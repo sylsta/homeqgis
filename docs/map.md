@@ -1,7 +1,7 @@
 # On the map
 
 The robot's map is shown as real QGIS layers, in the robot's own frame (in
-centimetres), in a *Valetudo* group:
+centimetres), in the *HomeQGIS* group (see [The layer groups](#the-layer-groups)):
 
 | Layer | What |
 |---|---|
@@ -56,12 +56,51 @@ the coast of Africa, where 0,0 is. The robot's map is not georeferenced.
 
 | Tool | What it does |
 |---|---|
+| ![](images/icon-map-views.png){ width=20 } **Map view** | A ready-made view: the layers of one use shown, the others hidden (see below). |
 | ![](images/icon-pick-rooms.png){ width=20 } **Pick rooms on the map** | Click a room to tick or untick it in the Clean tab, which the panel then shows; right-click it for its menu (rename, join, split). |
 | ![](images/icon-place-sensor.png){ width=20 } **Place a sensor on the map** | Click a point, choose a Home Assistant sensor: it shows there with its live value. Right-click a sensor to remove it. |
 | ![](images/icon-edit-restrictions.png){ width=20 } **Edit no-go zones and walls** | Advanced tool, see below. |
 | ![](images/icon-send-restrictions.png){ width=20 } **Send no-go zones and walls to robot…** | Advanced tool, see below. |
 
 Zone and Go to tools (from the Clean tab) switch back to the Pan tool after each use.
+
+## Map views
+
+**Map view** (toolbar, or *Plugins › HomeQGIS*) shows the layers of one use and
+hides the others, among the plugin's layers:
+
+| View | Shown |
+|---|---|
+| **Live** | the robot, its path, obstacles, zones and rooms; the sensors |
+| **Cleaning** | rooms, zones, the editable no-go zones and walls, the robot and its dock, map changes, wall lines, days since cleaned and trouble spots |
+| **History** | the rooms under the robot's outings, the obstacle diary and the camera views |
+| **Wi-Fi** | the rooms under the Wi-Fi survey and maps |
+| **Home** | the rooms under the Home Assistant sensors and the home replay |
+
+Your own layers, outside the *HomeQGIS* group, are left as they are. In a group a
+view shows whole, the choices made by the tabs stay (a day's points layer stays
+hidden). Each view is also kept as a QGIS map theme, *HomeQGIS · Live*…: choose it
+again from the map themes button of the Layers panel, or for a map in a print
+layout. It is recorded again each time you choose the view (with the layers added
+since), so changes made to these themes in QGIS do not last.
+
+## The layer groups
+
+All the plugin's layers are in one *HomeQGIS* group, a group per part:
+
+| Group | Layers |
+|---|---|
+| *Home* | the Home Assistant sensors, the home replay |
+| *Wi-Fi* | the Wi-Fi survey, the networks seen, the Wi-Fi map, the Pi's maps |
+| *History* | the robot's outings (a group per week, then per day), days since cleaned, trouble spots, obstacle diary, camera views |
+| *Robot* | the robot, its path, obstacles, zones and rooms; the editable no-go zones and walls; map changes, wall lines, snapshots |
+
+The *Robot* group is at the bottom, because the rooms are filled: what is drawn
+over the floor comes above. The groups can be renamed or folded; the plugin finds
+them again. A project made by an earlier version is tidied when it is opened: its
+*Valetudo* and *Robot history* groups and its Wi-Fi layers go into these groups,
+the extra copies of a Wi-Fi map are removed, and an old group left empty goes. A
+layer of your own is never moved.
 
 ## Sensors on the map
 

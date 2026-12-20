@@ -14,7 +14,7 @@ import time
 from qgis.PyQt.QtCore import QObject, Qt, QTimer
 
 from . import host_info
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 from ..wifi.robot_survey import RobotSurvey
 
 INTERVAL_MS = 30_000

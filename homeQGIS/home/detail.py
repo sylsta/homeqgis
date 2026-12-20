@@ -26,14 +26,15 @@ from qgis.core import (QgsFeature, QgsField, QgsFillSymbol,
                        QgsProject, QgsProperty, QgsSettings, QgsSymbolLayer, QgsVectorLayer,
                        QgsPalLayerSettings, QgsVectorLayerSimpleLabeling, Qgis)
 
-from ..core.coords import robot_crs
+from ..toolbelt import layer_tree
+from ..toolbelt.coords import robot_crs
 from . import ha_history
 from . import ha_home
 from ..panel.charts import ChartWidget
 from ..history.logic import format_duration
 from ..history.store import day_path, history_folder, read_outings
-from ..core.i18n import tr
-from ..core.project_layers import project_folder, role_of, write_gpkg
+from ..toolbelt.i18n import tr
+from ..toolbelt.project_layers import project_folder, role_of, write_gpkg
 
 KEY_PERIOD = "valetudo/home_period"
 ON_STATES = ("on", "open", "playing", "home", "detected")
@@ -463,10 +464,11 @@ class DetailPane(QWidget):
         properties.setEndField("end")
         properties.setIsActive(True)
         project = QgsProject.instance()
-        root = project.layerTreeRoot()
-        group = next((g for g in root.findGroups() if g.customProperty(REPLAY_GROUP)), None)
+        # In the Home group of the HomeQGIS group (toolbelt/layer_tree.py)
+        home = layer_tree.section("home", project)
+        group = next((g for g in home.findGroups() if g.customProperty(REPLAY_GROUP)), None)
         if group is None:
-            group = root.insertGroup(0, tr("Home replay"))
+            group = home.insertGroup(0, tr("Home replay"))
             group.setCustomProperty(REPLAY_GROUP, True)
         for child in list(group.findLayers()):   # one replay at a time
             project.removeMapLayer(child.layerId())

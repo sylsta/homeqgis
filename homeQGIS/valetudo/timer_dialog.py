@@ -1,4 +1,4 @@
-"""Editor of one Valetudo timer (layout: ``ui/timer_dialog.ui``).
+"""Editor of one Valetudo timer (layout: ``gui/timer_dialog.ui``).
 
 Shows days and time in local time; schedule.build_timer() converts to UTC.
 Pre-actions (fan speed, water usage, mode) are offered only when both the
@@ -9,9 +9,9 @@ from qgis.PyQt.QtCore import QDateTime, QLocale, QTime
 from qgis.PyQt.QtWidgets import QDialog, QMessageBox
 
 from . import schedule
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 from ..map.rooms_tree import RoomsTree
-from ..core.ui_loader import load_ui, set_row_visible
+from ..toolbelt.ui_loader import load_ui, set_row_visible
 
 UI_WIDGETS = (
     "edit_label", "time_edit", "radio_everything", "radio_rooms", "rooms", "chk_custom_order",

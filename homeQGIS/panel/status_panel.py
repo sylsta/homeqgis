@@ -9,6 +9,7 @@ import html
 import time
 
 from qgis.PyQt.QtCore import QEvent, Qt, QTimer, pyqtSignal
+from qgis.PyQt.QtGui import QCursor
 from qgis.PyQt.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -24,12 +25,12 @@ from qgis.PyQt.QtWidgets import (
 from qgis.core import QgsApplication, QgsSettings
 from qgis.gui import QgsDockWidget
 
-from ..core import online
-from ..core.i18n import tr
-from ..core.icons import APP_ICON, LOGO, icon
-from ..core.manual import open_manual
-from ..core.settings import KEY_ADVANCED, PANEL_TABS, hidden_tabs, load_settings, tab_order
-from ..core.ui_loader import load_ui, set_row_visible as _set_row_visible
+from ..toolbelt import messages, online
+from ..toolbelt.i18n import tr
+from ..toolbelt.icons import APP_ICON, LOGO, icon
+from ..toolbelt.manual import open_manual
+from ..toolbelt.settings import KEY_ADVANCED, PANEL_TABS, hidden_tabs, load_settings, tab_order
+from ..toolbelt.ui_loader import load_ui, set_row_visible as _set_row_visible
 from ..history.tab import HistoryTab
 from ..home.tab import HomeTab
 from ..servers.remote_desktop import RemoteDesktop
@@ -52,7 +53,7 @@ from .robot_state import RobotStateMixin
 from .schedule_tab import ScheduleMixin
 from .servers_section import ServersMixin
 from .terminal_tab import TerminalMixin
-from .widgets import badge_icon
+from .widgets import EmptyNote, JobStrip, badge_icon
 from .wifi_tab import WifiMixin
 
 KEY_TAB = "valetudo/panel_tab"
@@ -61,7 +62,7 @@ TOP_TABS = ("robot", "home", "servers")
 SERVER_TABS = ("status", "terminal")     # side tabs of the Servers section
 KEY_COMPACT = "valetudo/panel_compact"       # compact mode: strip and big button only
 
-# Layout: ui/status_panel.ui (Qt Designer). The code fills it at run time and
+# Layout: gui/status_panel.ui (Qt Designer). The code fills it at run time and
 # relies on these object names.
 UI_WIDGETS = (
     # strip, details, action bar
@@ -126,6 +127,8 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
     summaryChanged = pyqtSignal(str)        # one-line status (HTML) for the map overlay
     jobStarted = pyqtSignal()               # the robot leaves its dock for a job
     advancedChanged = pyqtSignal(bool)      # the ⋮ menu's "Advanced tools" was toggled
+    settingsRequested = pyqtSignal(str)     # an empty tab's button: a tab of the settings
+    saveProjectRequested = pyqtSignal()     # the History tab's "Save the project…"
 
     def __init__(self, parent=None):
         super().__init__(parent)   # title and object name come from the .ui
@@ -167,7 +170,13 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self.btn_warning.setVisible(False)
         self.btn_warning.clicked.connect(self._on_warning_clicked)
         self._problems = {}          # key -> (text, tab key): shown by the ⚠ button
+        messages.log().changed.connect(self._update_warning_button)
         self.lbl_job.setVisible(False)
+        # Long jobs in progress (toolbelt/jobs.py): a small bar, before the ⚠
+        self.job_strip = JobStrip()
+        self.job_strip.tabRequested.connect(self.show_tab)
+        self.strip_layout.insertWidget(self.strip_layout.indexOf(self.btn_warning),
+                                       self.job_strip)
         self.lbl_wifi_strip.setVisible(False)   # the Wi-Fi is in the strip's tooltip
         self.strip.setCursor(Qt.CursorShape.PointingHandCursor)
         self.strip.installEventFilter(self)
@@ -233,6 +242,8 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self.tab_history.setObjectName("tab_history")
         QVBoxLayout(self.tab_history).setContentsMargins(4, 0, 4, 4)
         self.history_tab = HistoryTab(self.tab_history)
+        self.history_tab.settingsRequested.connect(self.settingsRequested)
+        self.history_tab.saveProjectRequested.connect(self.saveProjectRequested)
         self.tab_history.layout().addWidget(self.history_tab)
         self.tabs.insertTab(self.tabs.indexOf(self.tab_schedule) + 1, self.tab_history,
                             tr("History"))
@@ -377,6 +388,7 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
     def bind_actions(self, act):
         """Place the plugin's actions; called once by the plugin."""
         self.act = act
+        self._update_empty_notes()   # (its "Setup assistant…" is one of them)
 
         def put(grid, keys, row=0, columns=2, hide=False):
             buttons = []
@@ -435,6 +447,8 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
                 self.menu.addSeparator()
             elif key in act:
                 self.menu.addAction(act[key])
+        self.menu.addAction(QgsApplication.getThemeIcon("/mIconWarning.svg"),
+                            tr("Recent messages…"), lambda: self._show_messages())
         self.menu.addAction(QgsApplication.getThemeIcon("/mActionRefresh.svg"), tr("Refresh now"),
                             self.refresh)
         self.act_compact = self.menu.addAction(tr("Compact mode"))
@@ -495,7 +509,7 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         return super().eventFilter(obj, event)
 
     def show_about(self, *_):
-        from ..core.about import AboutDialog
+        from ..gui.dlg_about import AboutDialog
         AboutDialog(self).exec()
 
     def _on_advanced_toggled(self, on):
@@ -592,14 +606,19 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         index = root.indexOf(self.tabs)
         root.removeWidget(self.tabs)
         pages = {}
-        for key, inner in (("robot", self.tabs), ("servers", self.server_tabs)):
+        # What a section says while it has nothing to show (_update_empty_notes)
+        self.robot_note, self.servers_note = EmptyNote(), EmptyNote()
+        for key, inner, note in (("robot", self.tabs, self.robot_note),
+                                 ("servers", self.server_tabs, self.servers_note)):
             page = QWidget()
             layout = QVBoxLayout(page)
             layout.setContentsMargins(0, 0, 0, 0)
+            layout.addWidget(note)
             layout.addWidget(inner)
             pages[key] = page
         self.home_tab = HomeTab()
         self.home_tab.problemsChanged.connect(self._on_home_problems)
+        self.home_tab.settingsRequested.connect(self.settingsRequested)
         self.home_tab.robotDaysRequested.connect(
             lambda days: [self.history_tab._load_day(day) for day in days])
         pages["home"] = self.home_tab
@@ -698,7 +717,7 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
             key, text, tip = ("start", tr("Start cleaning all rooms"),
                               tr("Start cleaning the whole home."))
         self._primary_key = key
-        self.btn_primary.setIcon(icon(key))   # icons/start.svg, icons/pause.svg
+        self.btn_primary.setIcon(icon(key))   # resources/images/start.svg, resources/images/pause.svg
         self.btn_primary.setText(text)
         self.btn_primary.setToolTip(tip)
         self.btn_primary.setEnabled(self.client is not None and key in act
@@ -715,12 +734,13 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
     def _set_problem(self, key, text, tab="status"):
         """A problem shown by the ⚠ of the strip (text None: solved) and on its tab."""
         if text:
+            if self._problems.get(key, (None,))[0] != text:   # new, or changed: logged once
+                messages.log().add(text, "warning", tab)
             self._problems[key] = (text, tab)
         else:
             self._problems.pop(key, None)
         problems = list(self._problems.values())
-        self.btn_warning.setVisible(bool(problems))
-        self.btn_warning.setToolTip("\n".join(f"⚠ {text}" for text, _ in problems))
+        self._update_warning_button()
         if not hasattr(self, "_tab_pages"):
             return
         for tab_key, page in self._tab_pages.items():
@@ -734,10 +754,55 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
                                      badge_icon(self._top_icons[top_key]) if flagged
                                      else self._top_icons[top_key])
 
+    def _update_warning_button(self):
+        """The ⚠ shows while there is a problem, or a warning or error not yet seen;
+        its tooltip lists the problems."""
+        problems = [text for text, _tab in self._problems.values()]
+        unseen = messages.log().unseen_alerts()
+        self.btn_warning.setVisible(bool(problems) or unseen > 0)
+        lines = [f"⚠ {text}" for text in problems]
+        if unseen:
+            lines.append(tr("{n} new message(s)").format(n=unseen))
+        lines.append(tr("Click: the problems and recent messages"))
+        self.btn_warning.setToolTip("\n".join(lines))
+
     def _on_warning_clicked(self, *_):
-        """Open the tab of the first problem that has one."""
-        tab = next((t for _, t in self._problems.values() if t), "status")
-        self.show_tab(tab)
+        self._show_messages(self.btn_warning)
+
+    def _show_messages(self, anchor=None):
+        """The problems now and the recent messages, newest first: one click opens the
+        tab where each one is seen."""
+        menu = QMenu(self)
+        levels = {"critical": QgsApplication.getThemeIcon("/mIconCritical.svg"),
+                  "warning": QgsApplication.getThemeIcon("/mIconWarning.svg"),
+                  "success": QgsApplication.getThemeIcon("/mIconSuccess.svg"),
+                  "info": QgsApplication.getThemeIcon("/mIconInfo.svg")}
+        if self._problems:
+            menu.addSection(tr("Now"))
+            for text, tab in self._problems.values():
+                action = menu.addAction(levels["warning"], text)
+                action.triggered.connect(lambda _=False, t=tab or "status": self.show_tab(t))
+        entries = messages.log().entries()
+        menu.addSection(tr("Recent messages"))
+        if not entries:
+            menu.addAction(tr("None since QGIS started.")).setEnabled(False)
+        for entry in entries:
+            text = entry["text"] if len(entry["text"]) <= 90 else entry["text"][:89] + "…"
+            count = f" (×{entry['count']})" if entry["count"] > 1 else ""
+            action = menu.addAction(levels.get(entry["level"], levels["info"]),
+                                    f"{entry['time'].toString('HH:mm')}  {text}{count}")
+            action.setToolTip(entry["text"])
+            if entry["tab"]:
+                action.triggered.connect(lambda _=False, t=entry["tab"]: self.show_tab(t))
+        if entries:
+            menu.addSeparator()
+            menu.addAction(tr("Clear the list"), messages.log().clear)
+        menu.setToolTipsVisible(True)
+        messages.log().mark_seen()
+        if anchor is not None and anchor.isVisible():
+            menu.exec(anchor.mapToGlobal(anchor.rect().bottomLeft()))
+        else:
+            menu.exec(QCursor.pos())
 
     def _update_job(self):
         """Time and area of the job in progress, in the strip."""
@@ -826,6 +891,7 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
             self._set_badge(None)
             self.lbl_error.setVisible(False)
             self._timers, self._timer_props = [], None
+            self._timers_read = False
             self._render_timers()
             return
         client.reachable.connect(self._on_reachable)
@@ -874,6 +940,29 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self.home_tab.settings_changed()
         self._build_server_frames()
         self._update_console()
+        self._update_empty_notes()
+        self.history_tab.refresh()   # "outings not recorded" follows the setting
+        self.recordings.refresh()    # "jobs not recorded" too
+
+    def _update_empty_notes(self):
+        """A section with nothing to show says what to do: no robot yet (Setup
+        assistant), no server at all (Settings)."""
+        cfg = load_settings()
+        act = getattr(self, "act", {})
+        if not cfg["url"] and "setup" in act:
+            self.robot_note.show_note(
+                tr("No robot yet: the setup assistant asks for its address, then the "
+                   "other servers of the home."), tr("Setup assistant…"),
+                act["setup"].trigger)
+        else:
+            self.robot_note.clear()
+        if not cfg["servers"]:
+            self.servers_note.show_note(
+                tr("No server yet: add your robot, Home Assistant, a Raspberry Pi, "
+                   "computers or web services in the settings."), tr("Settings…"),
+                lambda: self.settingsRequested.emit("servers"))
+        else:
+            self.servers_note.clear()
 
     def clear_boot_log(self):
         self.txt_boot.clear()

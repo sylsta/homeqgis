@@ -32,9 +32,15 @@ Always visible, at the top:
   its dock, the label says what is going on there: a dock task first (*Docked ·
   Washing mops*, *Drying*, *Emptying*), else the charge (*Docked · Charging*,
   *Charged*). The status card over the map says the same.
+- **A long job in progress**: its name and a small bar, a percentage when the job
+  says how far it is (the boot watch, by stage) or a busy bar otherwise (a Valetudo
+  update, the Pi's Wi-Fi map, the Wi-Fi recorder on the robot, reading the robot's
+  recorder for the history); *+1* when there are more, all of them in the tooltip.
+  Click it for the tab of the job.
 - **⚠** when something needs you: a dock tank empty or full, a worn consumable, a
   robot error, a server with a wrong clock, Home Assistant devices unavailable or
-  with a battery to change. Hover it for the list; click it to open the right tab.
+  with a battery to change; or a warning or error not seen yet. Hover it for the
+  problems; click it for the [problems and recent messages](#recent-messages).
 - **📷** opens the Camera tab; **🗺 Show on map** shows the robot on the map (see
   [On the map](map.md)).
 - **The servers** you ticked *Show in the status strip* for, in the order of the
@@ -43,7 +49,8 @@ Always visible, at the top:
   token) or *Offline* (grey, [Stay offline](#stay-offline)). The settings can show a
   coloured dot instead. Hover one for the details.
 - **⚙** opens the settings; **⋮** holds the occasional commands: *Locate*, *Watch
-  robot boot*, *Reboot robot (SSH)…*, *Stay offline*, *Settings…*, *Refresh now*,
+  robot boot*, *Reboot robot (SSH)…*, *Stay offline*, *Settings…*, *Recent
+  messages…*, *Refresh now*,
   *Compact mode*, *Advanced tools*, *User manual*, *About…*.
 
 The robot's Wi-Fi signal is in the strip's tooltip. **Click the strip** to open
@@ -60,7 +67,11 @@ At the top of the panel, three sections:
 | **🖥 Servers** | [A frame per server](servers.md), and the Terminal when a console or log is open. |
 
 A section, like a side tab, gets an **orange dot** when one of the ⚠ problems
-belongs to it. Each tab's page starts with its title, which stays in place while
+belongs to it. A section or a tab with nothing to show yet says why, with a button
+to change it: *No robot yet* (**Setup assistant…**), *No server yet*, no Home
+Assistant server or access token (**Settings…**), no scheduled cleaning
+(**New…**), a project never saved for the history (**Save the project…**), the
+outings or the jobs' videos not recorded (**Settings…**). Each tab's page starts with its title, which stays in place while
 the page scrolls. The order of the robot's side tabs is set in the settings
 ([UI configuration](settings.md#ui-configuration)).
 
@@ -85,6 +96,19 @@ unfold or fold the rest. The panel never folds by itself.
 logs in QGIS, the Wi-Fi recorder on the robot, the boot watch and the editing of
 no-go zones. Off on a new installation.
 
+## Recent messages
+
+Click the **⚠** (or *Recent messages…* in the ⋮ menu) for one list:
+
+- **Now**: the problems at the moment;
+- **Recent messages**: the last 20 of the session, newest first, with their time:
+  what HomeQGIS showed in QGIS's message bar (commands sent, errors, warnings) and
+  the problems as they came. The same message again shows once, with its count.
+
+Click a line to open the tab where its subject is seen (Maintenance for the dock,
+Status for a server…). *Clear the list* empties it. Opening the list marks the
+warnings and errors as seen: the ⚠ then stays only while a problem remains.
+
 ## From QGIS's search bar
 
 Without opening the panel: click QGIS's search bar (bottom left, or **Ctrl+K**) and
@@ -93,7 +117,8 @@ type a few letters of what you want, then **Enter**:
 - a command: `dock`, `wash mops`, `clean everything`, `offline`, `locate`… (only those
   available now; a switch says whether it is on);
 - a room or a [room group](robot/clean.md) to clean: `kitchen`, `living`… (with the
-  number of passes chosen in the Clean tab);
+  number of passes chosen in the Clean tab), or a
+  [favourite cleaning](robot/clean.md#favourite-cleanings) by its name;
 - a tab of the panel to open: `camera`, `history`, `maintenance`…
 
 Words can be in any order, partial, without accents; the names are those of QGIS's

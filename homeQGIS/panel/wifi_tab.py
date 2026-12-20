@@ -6,8 +6,8 @@ from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QPixmap
 from qgis.core import QgsSettings
 
-from ..core.i18n import tr
-from ..core.settings import load_settings
+from ..toolbelt.i18n import tr
+from ..toolbelt.settings import load_settings
 from .widgets import Sparkline, signal_color
 
 class WifiMixin:

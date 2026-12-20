@@ -5,11 +5,17 @@ __pycache__/
 .vscode/
 *.swp
 .DS_Store
-*.qm
 dist/
 *.autosave
 
 
 # the user manual, built by mkdocs (CI copies it into the plugin)
 site/
+# the manual of one language, as Read the Docs builds it (scripts/rtd_config.py)
+rtd_docs/
+mkdocs.rtd.yml
+homeQGIS/resources/help/
+# old places of the manual, the .qm and the instructions (never to commit)
 homeQGIS/doc/
+homeQGIS/i18n/
+INSTRUCTIONS.md

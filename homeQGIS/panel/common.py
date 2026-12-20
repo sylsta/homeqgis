@@ -7,7 +7,7 @@ import re
 
 from qgis.PyQt.QtCore import QDateTime, Qt
 
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 KEY_ONCE_TIMERS = "valetudo/once_timers"     # "label|due Unix time" of one-off cleanings
 KEY_GOTO_QUIET = "valetudo/goto_quiet"   # "Go to" without cleaning (emulated go-to only)

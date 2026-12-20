@@ -2,5 +2,5 @@
 
 
 def classFactory(iface):
-    from .plugin import ValetudoPlugin
+    from .plugin_main import ValetudoPlugin
     return ValetudoPlugin(iface)

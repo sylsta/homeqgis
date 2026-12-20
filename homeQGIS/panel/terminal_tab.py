@@ -3,9 +3,9 @@
 from qgis.PyQt.QtCore import QDateTime, QUrl
 from qgis.core import QgsSettings
 
-from ..core import online
-from ..core.i18n import tr
-from ..core.settings import NUC_AUTO_LOG_COMMAND, load_settings
+from ..toolbelt import online
+from ..toolbelt.i18n import tr
+from ..toolbelt.settings import NUC_AUTO_LOG_COMMAND, load_settings
 from ..servers import model as servers_model
 from ..servers.console_tab import ConsoleTab
 from ..servers.frames import build_console_page, build_log_page

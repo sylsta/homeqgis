@@ -14,7 +14,7 @@ from qgis.PyQt.QtCore import Qt, QTimer
 from qgis.PyQt.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QLabel, QSlider,
                                  QToolButton, QVBoxLayout)
 
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 
 HIGH_RES = "HighResolutionManualControlCapability"
 STEPS = "ManualControlCapability"

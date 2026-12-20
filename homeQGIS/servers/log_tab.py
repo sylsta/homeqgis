@@ -11,7 +11,7 @@ import re
 from qgis.PyQt.QtCore import QObject
 from qgis.PyQt.QtGui import QFontDatabase
 
-from ..core.i18n import tr
+from ..toolbelt.i18n import tr
 from .log_tail import COMMAND_PREFIX, LogTail
 
 LOG_LEVEL_COLORS = {"error": "#c62828", "warn": "#ef6c00", "debug": "#757575",
