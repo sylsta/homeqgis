@@ -118,8 +118,14 @@ jobs:
           awk -v v="$VERSION" '
             /^## \[/ { show = index($0, "[" v "]") > 0; next }
             show' CHANGELOG.md > notes.md
-          gh release create "$GITHUB_REF_NAME" "dist/homeQGIS-$VERSION.zip" \
-            --title "HomeQGIS $VERSION" --notes-file notes.md
+          # A run started again (e.g. once the upload secrets are set): the release
+          # made by the first run is kept, its zip replaced
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "dist/homeQGIS-$VERSION.zip" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "dist/homeQGIS-$VERSION.zip" \
+              --title "HomeQGIS $VERSION" --notes-file notes.md
+          fi
 
       - name: Upload to plugins.qgis.org
         env:
