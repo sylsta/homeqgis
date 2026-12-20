@@ -50,12 +50,20 @@ plugin. Without them the release is made and the upload skipped (a warning says 
 ## The manual
 
 Read the Docs builds it from `main` (and other branches if enabled in its settings),
-following `.readthedocs.yaml`. The project is imported once on readthedocs.org from
-the GitHub repository; its address is https://homeqgis.readthedocs.io/. `main`, the
-default branch, is its version `latest` (`/en/latest/`, French under
-`/en/latest/fr/`): the plugin's *User manual* opens it when the manual is not built
-inside the plugin. Activate the `dev` version in Read the Docs to read the manual of
-the next version (`/en/dev/`).
+following `.readthedocs.yaml`, as one project per language:
+
+- **homeqgis**, language English: https://homeqgis.readthedocs.io/en/latest/;
+- **homeqgis-fr**, language French, added to homeqgis as a translation
+  (*homeqgis › Settings › Translations*): https://homeqgis.readthedocs.io/fr/latest/.
+
+Both are imported once on readthedocs.org from the GitHub repository. Before
+building, `scripts/rtd_config.py` writes the manual of the project's language
+(`rtd_docs/` and `mkdocs.rtd.yml`, not committed), with Material's language switcher
+pointing to the other project; the CI builds both the same way. `main`, the default
+branch, is the version `latest`: the plugin's *User manual* opens it, in the
+language of QGIS, when the manual is not built inside the plugin. Activate the `dev`
+version in both projects to read the manual of the next version (`/en/dev/`,
+`/fr/dev/`).
 
 The manual used to be on GitHub Pages (https://sylsta.github.io/homeqgis/). From
 0.3.1's `main` (`.github/workflows/build.yml`), Pages only holds one redirection per
