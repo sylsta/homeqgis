@@ -78,9 +78,9 @@ KEY_KODI_ON_NUC = "valetudo/kodi_on_nuc"
 KEY_KODI_USER = "valetudo/kodi_user"
 # Their tokens and passwords, encrypted in the QGIS authentication database: the
 # servers made from them by the migration keep using these keys.
-HA_TOKEN_SETTING = "valetudo/ha_token"
-HA_SSH_PASSWORD_SETTING = "valetudo/ha_ssh_password"
-KODI_PASSWORD_SETTING = "valetudo/kodi_password"
+LEGACY_KEY_HA_ACCESS = "valetudo/ha_token"
+LEGACY_KEY_HA_SSH_LOGIN = "valetudo/ha_ssh_password"
+LEGACY_KEY_KODI_LOGIN = "valetudo/kodi_password"
 
 # Wi-Fi survey: setting key -> (default value, type). Read by load_settings().
 WIFI_DEFAULTS = {
@@ -314,7 +314,7 @@ def set_secret(key, value):
 
 
 def has_ha_token_legacy():
-    return has_secret(HA_TOKEN_SETTING)
+    return has_secret(LEGACY_KEY_HA_ACCESS)
 
 
 def has_ha_token():

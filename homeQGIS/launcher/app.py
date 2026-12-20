@@ -294,7 +294,7 @@ def _mac_app(path, command):
     script = os.path.join(macos, APP_NAME)
     with open(script, "w", encoding="utf-8") as handle:
         handle.write("#!/bin/sh\nexec " + " ".join(shlex.quote(a) for a in command) + "\n")
-    os.chmod(script, 0o755)
+    os.chmod(script, 0o744)   # run by its owner (others may read it)
     with open(os.path.join(path, "Contents", "Info.plist"), "w", encoding="utf-8") as handle:
         handle.write(
             '<?xml version="1.0" encoding="UTF-8"?>\n'

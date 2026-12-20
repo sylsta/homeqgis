@@ -9,6 +9,11 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-20
+
+- Passes the security scan of plugins.qgis.org (0.4.1 was blocked by false alarms)
+- The macOS app launcher is executable by its owner only
+
 ## [0.4.1] - 2026-12-20
 
 - Plugin package: the licence file inside it, as plugins.qgis.org requires

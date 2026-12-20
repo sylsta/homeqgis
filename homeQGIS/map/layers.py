@@ -511,7 +511,8 @@ class ValetudoLayers:
         created = self._ensure() if not self.exists() else False
         self.map_id = map_fingerprint(map_json) or self.map_id
         changed = False
-        sig = hashlib.sha1(repr(_signature(map_json)).encode()).hexdigest()[:16]
+        sig = hashlib.sha1(repr(_signature(map_json)).encode(),
+                           usedforsecurity=False).hexdigest()[:16]   # (not for security)
         if sig != self._signature:
             self._signature = sig
             self._update_rooms(map_json)

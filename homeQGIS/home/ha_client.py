@@ -95,7 +95,7 @@ class HomeAssistantClient(QObject):
         reply.finished.connect(finished)
 
 
-def error_message(status, fallback, token=""):
+def error_message(status, fallback, token=None):
     if status == 401:
         return tr("the access token was refused") if token else UNAUTHORISED
     if status == 404:

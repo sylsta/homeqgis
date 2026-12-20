@@ -21,7 +21,7 @@ from qgis.core import QgsApplication, QgsSettings
 
 from ..map import room_groups
 from ..servers import model as servers_model
-from .settings import (HA_SSH_PASSWORD_SETTING, HA_TOKEN_SETTING, KODI_PASSWORD_SETTING,
+from .settings import (LEGACY_KEY_HA_SSH_LOGIN, LEGACY_KEY_HA_ACCESS, LEGACY_KEY_KODI_LOGIN,
                        secret, server_list, set_secret)
 from .paths import PLUGIN_DIR
 
@@ -31,7 +31,7 @@ GROUP = "valetudo"
 PREFIX = "homeqgis_config_"
 LEGACY_PREFIXES = ("valetudo_qgis_config_",)   # backups made before the plugin's renaming
 KEY_BACKUP_DIR = "valetudo/backup_dir"
-LEGACY_SECRET_KEYS = (HA_TOKEN_SETTING, HA_SSH_PASSWORD_SETTING, KODI_PASSWORD_SETTING)
+LEGACY_SECRET_KEYS = (LEGACY_KEY_HA_ACCESS, LEGACY_KEY_HA_SSH_LOGIN, LEGACY_KEY_KODI_LOGIN)
 
 
 def secret_keys():
@@ -42,7 +42,7 @@ def secret_keys():
 
 
 def _is_secret_key(key):
-    return key in LEGACY_SECRET_KEYS or key.startswith(servers_model.SECRET_PREFIX + "/")
+    return key in LEGACY_SECRET_KEYS or key.startswith(servers_model.VAULT_PREFIX + "/")
 
 
 def default_folder():

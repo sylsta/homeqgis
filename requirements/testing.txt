@@ -1,2 +1,5 @@
 # Unit tests (tests/unit need no QGIS; tests/qgis run where QGIS is installed)
 pytest>=7
+# The security checks plugins.qgis.org runs (scripts/check_security.py)
+bandit>=1.7
+detect-secrets>=1.4
