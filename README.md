@@ -33,11 +33,11 @@ French translation and manual included); `make` lists the other commands
 
 ## User manual
 
-**[sylsta.github.io/homeqgis](https://sylsta.github.io/homeqgis/)**, also
+**[homeqgis.readthedocs.io](https://homeqgis.readthedocs.io/)**, also
 inside the plugin: *Plugins › HomeQGIS › User manual*, or *User manual* in the
 panel's ⋮ menu. Its sources are the Markdown files of [`docs/`](docs/), built with
-[MkDocs](https://www.mkdocs.org/) (Material theme) by the CI, which publishes them and
-puts them in the plugin zip.
+[MkDocs](https://www.mkdocs.org/) (Material theme), published by Read the Docs; the CI
+checks them and puts them in the plugin zip.
 
 To preview it while writing:
 

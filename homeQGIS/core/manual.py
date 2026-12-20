@@ -1,5 +1,5 @@
 """The user manual: built from docs/ by MkDocs (see mkdocs.yml), copied into the
-plugin's doc/ folder by the build, and published on GitHub Pages.
+plugin's doc/ folder by the build, and published on Read the Docs.
 
 open_manual() opens the copy inside the plugin, else (e.g. a development install,
 where it is not built) the online one.
@@ -12,7 +12,9 @@ from qgis.PyQt.QtGui import QDesktopServices
 
 from .paths import PLUGIN_DIR
 
-ONLINE = "https://sylsta.github.io/homeqgis/"
+# Read the Docs serves the default branch (main, the published version) as
+# "latest", under the project's language (en).
+ONLINE = "https://homeqgis.readthedocs.io/en/latest/"
 LOCAL = os.path.join(PLUGIN_DIR, "doc")
 
 

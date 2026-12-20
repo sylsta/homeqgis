@@ -33,15 +33,20 @@ jobs:
 
       - name: Build the user manual
         run: |
-          pip install -q "mkdocs>=1.6,<2" "mkdocs-material>=9.5,<10"
+          pip install -q -r requirements/documentation.txt
           mkdocs build --strict -d site
           # also inside the plugin, opened by its "User manual" entry
           rm -rf homeQGIS/doc && cp -r site homeQGIS/doc
 
+      # The old GitHub Pages address of the manual: redirections to Read the Docs
+      - name: Build the GitHub Pages redirections
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: python3 scripts/pages_redirects.py pages
+
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
-          path: site
+          path: pages
 
       - name: Package plugin
         run: |
@@ -54,7 +59,9 @@ jobs:
           name: homeQGIS
           path: dist/homeQGIS.zip
 
-  # The manual on GitHub Pages: https://sylsta.github.io/homeqgis/
+  # The manual is on Read the Docs (https://homeqgis.readthedocs.io/). Its old
+  # address, https://sylsta.github.io/homeqgis/, now only redirects there: each
+  # page to the same page (links in HomeQGIS 0.3.1 and elsewhere keep working).
   pages:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
