@@ -175,13 +175,13 @@ class SshConsole(QObject):
         self._stderr_tail = (self._stderr_tail + chunk)[-2000:]
         data = self._err + chunk
         *complete, self._err = data.split(b"\n")
-        lines = [l.decode("utf-8", "replace").rstrip("\r") for l in complete]
+        lines = [line.decode("utf-8", "replace").rstrip("\r") for line in complete]
         if lines and not self._quiet and self._state in ("busy", "ready"):
             self.output.emit(lines, "err")
 
     def _detail(self):
-        lines = [l.strip() for l in self._stderr_tail.decode("utf-8", "replace").splitlines()]
-        return next((l for l in reversed(lines) if l), "")
+        lines = [line.strip() for line in self._stderr_tail.decode("utf-8", "replace").splitlines()]
+        return next((line for line in reversed(lines) if line), "")
 
     def _on_error(self, error):
         if error == QProcess.ProcessError.FailedToStart:

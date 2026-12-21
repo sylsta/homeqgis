@@ -86,7 +86,7 @@ def pi_test_command(maps_dir):
 
 def parse_maps_line(text):
     """Last line of pi_test_command's output -> number of maps, or None (no folder)."""
-    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
     last = lines[-1].split() if lines else []
     if len(last) == 2 and last[0] == "maps" and last[1].isdigit():
         return int(last[1])

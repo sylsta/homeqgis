@@ -26,6 +26,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = "homeQGIS"
+# Bandit tests the site does not run (absent from its findings and from its rules
+# that can be skipped): B404, "import subprocess", only a reminder
+NOT_RUN_BY_THE_SITE = {"B404"}
 
 
 def bandit():
@@ -34,7 +37,8 @@ def bandit():
         ["bandit", "-r", PACKAGE, "-q", "--ini", f"{PACKAGE}/.bandit", "-f", "custom",
          "--msg-template", "{relpath}:{line} {test_id} {msg}"],
         cwd=ROOT, capture_output=True, text=True)
-    return [line for line in result.stdout.splitlines() if line.strip()]
+    return [line for line in result.stdout.splitlines()
+            if line.strip() and line.split()[1] not in NOT_RUN_BY_THE_SITE]
 
 
 def detect_secrets():

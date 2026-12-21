@@ -1,42 +1,98 @@
 #!/usr/bin/env python3
-"""Upload a plugin zip to plugins.qgis.org (its XML-RPC method plugin.upload, as in
-QGIS-Django's plugins/utils/plugin_upload.py). Used by the CI on a version tag.
+"""Upload a plugin zip to plugins.qgis.org with its REST API and a plugin token.
+Used by the CI on a version tag.
 
-    OSGEO_USERNAME=... OSGEO_PASSWORD=... python3 scripts/upload_to_plugins_qgis.py ZIP
+    QGIS_PLUGIN_TOKEN=... python3 scripts/upload_to_plugins_qgis.py ZIP
 
-The account is an OSGeo ID allowed to upload the plugin; the version in the zip's
-metadata.txt must not be on the site yet.
+The token is made on the plugin's page on plugins.qgis.org (Tokens tab); it can
+only upload versions of that plugin. The version in the zip's metadata.txt must
+not be on the site yet.
+
+Why the REST API and not XML-RPC (plugin.upload): an XML-RPC upload cannot say
+which security rules to skip, so the site skips every skippable rule for it, and
+lists them all on the version's Security tab as "skipped by developer" (QGIS
+Plugins Website, qgis-app/plugins/api.py). The REST API takes the rules to skip
+as skip_security_rules fields: none are sent here, so every rule is applied; the
+reviewed false alarms are suppressed by homeQGIS/.bandit only, which says why.
+
+The endpoint, its Bearer authentication and its fields follow the site's source
+(qgis-app/plugins/urls.py: api/<package>/version/add/, decorators.py,
+forms.py: PluginVersionForm), its answer is JSON (views.py: _version_create_or_update).
 """
 
+import json
 import os
 import sys
-import xmlrpc.client
-from urllib.parse import quote
+import uuid
+import zipfile
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
-ENDPOINT = "plugins.qgis.org:443/plugins/RPC2/"
+SITE = "https://plugins.qgis.org"
+
+
+def package_name(path):
+    """The plugin's folder name in the zip (its name on the site)."""
+    with zipfile.ZipFile(path) as archive:
+        return archive.namelist()[0].split("/")[0]
+
+
+def multipart(fields, files):
+    """A multipart/form-data body: (content type, bytes)."""
+    boundary = uuid.uuid4().hex
+    parts = []
+    for name, value in fields:
+        parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"'
+                     f"\r\n\r\n{value}\r\n".encode())
+    for name, filename, data in files:
+        parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"; '
+                     f'filename="{filename}"\r\nContent-Type: application/zip\r\n\r\n'
+                     .encode() + data + b"\r\n")
+    parts.append(f"--{boundary}--\r\n".encode())
+    return f"multipart/form-data; boundary={boundary}", b"".join(parts)
 
 
 def main():
     if len(sys.argv) != 2:
         print(__doc__)
         return 2
-    user, password = os.environ.get("OSGEO_USERNAME"), os.environ.get("OSGEO_PASSWORD")
-    if not user or not password:
-        print("OSGEO_USERNAME and OSGEO_PASSWORD are needed.")
+    token = os.environ.get("QGIS_PLUGIN_TOKEN", "").strip()
+    if not token:
+        print("QGIS_PLUGIN_TOKEN is needed (the plugin's Tokens tab on plugins.qgis.org).")
         return 2
-    url = f"https://{quote(user, safe='')}:{quote(password, safe='')}@{ENDPOINT}"
-    server = xmlrpc.client.ServerProxy(url)
-    with open(sys.argv[1], "rb") as package:
-        data = xmlrpc.client.Binary(package.read())
+    path = sys.argv[1]
+    with open(path, "rb") as package:
+        data = package.read()
+    # No skip_security_rules field: every rule of the site is applied
+    content_type, body = multipart([], [("package", os.path.basename(path), data)])
+    request = Request(f"{SITE}/plugins/api/{package_name(path)}/version/add/", data=body,
+                      method="POST", headers={"Authorization": f"Bearer {token}",
+                                              "Content-Type": content_type,
+                                              "Accept": "application/json"})
     try:
-        plugin_id, version_id = server.plugin.upload(data)
-    except xmlrpc.client.ProtocolError as err:   # (the message would show the password)
-        print(f"Upload refused: HTTP {err.errcode} {err.errmsg}")
+        with urlopen(request, timeout=300) as response:
+            answer = json.loads(response.read().decode("utf-8") or "{}")
+    except HTTPError as err:
+        text = err.read().decode("utf-8", "replace").strip()
+        try:
+            detail = json.loads(text)
+            text = detail.get("error", "") + (f" {detail['errors']}" if detail.get("errors")
+                                              else "")
+        except ValueError:
+            text = " ".join(text.split())[:500]   # e.g. "Invalid token" (HTTP 403)
+        print(f"Upload refused by plugins.qgis.org: HTTP {err.code} {text}")
         return 1
-    except xmlrpc.client.Fault as err:
-        print(f"Upload refused by plugins.qgis.org: {err.faultString}")
+    except URLError as err:
+        print(f"plugins.qgis.org could not be reached: {err.reason}")
         return 1
-    print(f"Uploaded: plugin {plugin_id}, version {version_id}")
+    if not answer.get("success"):
+        print(f"Upload refused by plugins.qgis.org: {answer}")
+        return 1
+    print(f"Uploaded: version {answer.get('version')} (plugin {answer.get('plugin_id')}, "
+          f"version {answer.get('version_id')})")
+    print(f"Security scan: {SITE}{answer.get('scan_url', '')}")
+    for warning in answer.get("warnings", []):
+        print(f"Warning from plugins.qgis.org: {warning}")
     return 0
 
 

@@ -3,8 +3,8 @@
 #    translations (the committed .qm files must be what lrelease makes of the .ts)
 #    and the user manual (built strictly; Read the Docs publishes it);
 #  - on a version tag vX.Y.Z only: the zip, a GitHub release with it, and the
-#    upload to plugins.qgis.org (when the OSGEO_USERNAME and OSGEO_PASSWORD secrets
-#    are set). See PUBLISHING.md.
+#    upload to plugins.qgis.org with its REST API (when the QGIS_PLUGIN_TOKEN secret
+#    is set). See PUBLISHING.md.
 name: CI
 
 on:
@@ -132,11 +132,10 @@ jobs:
 
       - name: Upload to plugins.qgis.org
         env:
-          OSGEO_USERNAME: ${{ secrets.OSGEO_USERNAME }}
-          OSGEO_PASSWORD: ${{ secrets.OSGEO_PASSWORD }}
+          QGIS_PLUGIN_TOKEN: ${{ secrets.QGIS_PLUGIN_TOKEN }}
         run: |
-          if [ -z "$OSGEO_USERNAME" ] || [ -z "$OSGEO_PASSWORD" ]; then
-            echo "::warning::OSGEO_USERNAME / OSGEO_PASSWORD secrets not set: not uploaded to plugins.qgis.org"
+          if [ -z "$QGIS_PLUGIN_TOKEN" ]; then
+            echo "::warning::QGIS_PLUGIN_TOKEN secret not set: not uploaded to plugins.qgis.org"
             exit 0
           fi
           python3 scripts/upload_to_plugins_qgis.py "dist/homeQGIS-$VERSION.zip"
