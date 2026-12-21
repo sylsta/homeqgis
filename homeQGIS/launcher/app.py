@@ -157,8 +157,9 @@ def _link_plugin(target):
         return "link"
     except (OSError, NotImplementedError):
         pass
-    if platform.system() == "Windows":   # a junction needs no administrator rights
-        result = subprocess.run(["cmd", "/c", "mklink", "/J", target, source],
+    cmd = shutil.which("cmd") if platform.system() == "Windows" else None
+    if cmd:   # a junction needs no administrator rights
+        result = subprocess.run([cmd, "/c", "mklink", "/J", target, source],
                                 capture_output=True, text=True)
         if result.returncode == 0 and os.path.isdir(target):
             return "link"
@@ -263,9 +264,9 @@ def _launchers(folder, command, png, ico):
         handle.write(desktop_entry(command, png))
     os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     # GNOME: a launcher on the desktop runs only once trusted
-    if shutil.which("gio"):
-        subprocess.run(["gio", "set", path, "metadata::trusted", "true"],
-                       capture_output=True)
+    gio = shutil.which("gio")
+    if gio:
+        subprocess.run([gio, "set", path, "metadata::trusted", "true"], capture_output=True)
     return [path]
 
 
@@ -279,7 +280,10 @@ def _windows_shortcut(path, command, ico):
         path=ps(path), target=ps(command[0]), args=ps(arguments),
         work=ps(os.path.dirname(command[0])),
         icon=f"$s.IconLocation = {ps(ico)}; " if ico else "")
-    result = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+    powershell = shutil.which("powershell")
+    if not powershell:
+        raise OSError("PowerShell not found")
+    result = subprocess.run([powershell, "-NoProfile", "-NonInteractive", "-Command", script],
                             capture_output=True, text=True,
                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if result.returncode != 0 or not os.path.exists(path):
