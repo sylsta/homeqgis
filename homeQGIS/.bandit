@@ -1,0 +1,12 @@
+# Bandit's configuration for this plugin: plugins.qgis.org reads it from the top of
+# the plugin zip (next to metadata.txt), see its "Config Files" guide. Each check
+# skipped below was reviewed; scripts/check_security.py runs Bandit with it.
+#
+# B404, B603  The plugin runs programs (ssh, scp, ffmpeg, the desktop's launcher
+#             tools…) with subprocess or QProcess: always an argument list, never
+#             a shell, the program found by its full path (shutil.which), the
+#             arguments made by the plugin from its settings.
+# B108        "/tmp/..." paths in the plugin are paths on the robot (Valetudo's log,
+#             the Wi-Fi recorder's files), used over SSH, not on this computer.
+[bandit]
+skips = B404,B603,B108

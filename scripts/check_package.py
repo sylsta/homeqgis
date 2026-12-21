@@ -24,7 +24,10 @@ import configparser
 import re
 import sys
 import zipfile
+from pathlib import Path
 from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parent.parent
 
 REQUIRED = ("name", "description", "version", "qgisMinimumVersion", "author", "email",
             "about", "tracker", "repository")
@@ -60,6 +63,10 @@ def problems(path):
         for required in ("__init__.py", "metadata.txt", "LICENSE"):
             if f"{package}/{required}" not in names:
                 found.append(f"{package}/{required} missing")
+        # Bandit's configuration, read by the site's security scan from the top of the
+        # package (scripts/check_security.py): in the zip if the package has one
+        if (ROOT / package / ".bandit").exists() and f"{package}/.bandit" not in names:
+            found.append(f"{package}/.bandit missing (the security scan reads it)")
         if f"{package}/metadata.txt" in names:
             parser = configparser.ConfigParser()
             parser.optionxform = str

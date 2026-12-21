@@ -2,14 +2,15 @@
 """The security checks plugins.qgis.org runs on an uploaded version, run here first.
 
 The site scans each version with Bandit and detect-secrets, and blocks the version
-(no approval, no download) on their critical findings. The findings that blocked
-0.4.1 were Bandit's "hardcoded password" tests (B105, B106, B107: a name such as
-TOKEN or PASSWORD given a string, even a settings key) and B103 (a file made
-executable by everyone). This script fails on those, and on anything
+(no approval, no download) as soon as Bandit reports anything but its "info"
+findings: 0.4.1 was blocked by its "hardcoded password" tests (B105, B107: a name
+such as TOKEN or PASSWORD given a string, even a settings key) and B103 (a file
+made executable by everyone), 0.4.3 by its subprocess and /tmp warnings (B603,
+B607, B108). This script fails on any Bandit finding and on anything
 detect-secrets reports, so that a release is not blocked after its upload.
 
-Bandit's other findings (subprocess calls, /tmp paths on the robot…) are shown by
-the site but did not block; run `bandit -r homeQGIS` to see them.
+Bandit reads homeQGIS/.bandit, the checks skipped after review (with why); the
+site reads the same file at the top of the plugin zip.
 
 Needs bandit and detect-secrets (requirements/testing.txt); skipped, with a
 message, when they are not installed.
@@ -25,13 +26,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = "homeQGIS"
-BLOCKING_TESTS = "B103,B105,B106,B107"
 
 
 def bandit():
-    """Bandit's blocking findings, as lines."""
+    """Bandit's findings (with the checks skipped by homeQGIS/.bandit), as lines."""
     result = subprocess.run(
-        ["bandit", "-r", PACKAGE, "-q", "-t", BLOCKING_TESTS, "-f", "custom",
+        ["bandit", "-r", PACKAGE, "-q", "--ini", f"{PACKAGE}/.bandit", "-f", "custom",
          "--msg-template", "{relpath}:{line} {test_id} {msg}"],
         cwd=ROOT, capture_output=True, text=True)
     return [line for line in result.stdout.splitlines() if line.strip()]
@@ -56,8 +56,10 @@ def main():
     for line in found:
         print(f"security: {line}", file=sys.stderr)
     if found:
-        print("plugins.qgis.org would block this version: rename the names involved "
-              "(e.g. *_TOKEN, *_PASSWORD) or fix the permissions.", file=sys.stderr)
+        print("plugins.qgis.org would block this version: fix the code (e.g. rename "
+              "*_TOKEN or *_PASSWORD names, run programs by their full path) or, for a "
+              "reviewed false alarm, skip the check in homeQGIS/.bandit, saying why.",
+              file=sys.stderr)
         return 1
     print("Security checks of plugins.qgis.org: nothing blocking")
     return 0

@@ -49,11 +49,15 @@ replaced, and the upload made).
 - The licence (LICENSE, `license=`) is GPL 3 or later, and `homeQGIS/LICENSE` is in
   the zip (`make zip` copies it there, and `scripts/check_package.py` checks the zip as
   the site's validator does).
-- The site scans each version with Bandit and detect-secrets and blocks it on their
-  critical findings: a name such as `*_TOKEN`, `*_PASSWORD`, `*_SECRET` or `*_PASS`
-  given a string (even a settings key or a capability name), or a file made
-  executable by everyone. `scripts/check_security.py` (in `make check` and the CI)
-  fails on those first.
+- The site scans each version with Bandit and detect-secrets and blocks it as soon
+  as Bandit reports anything above "info": a name such as `*_TOKEN`, `*_PASSWORD`,
+  `*_SECRET` or `*_PASS` given a string (even a settings key or a capability name),
+  a file made executable by everyone, but also a program run without its full path
+  or a `/tmp` path. Checks reviewed as false alarms are skipped in
+  `homeQGIS/.bandit`, with the reason; the site reads it from the top of the zip.
+  `scripts/check_security.py` (in `make check` and the CI) runs Bandit with it and
+  detect-secrets, and fails on any finding. Flake8 and the "suspicious files" check
+  (the robot's `.sh` script) are informational only.
 - A version already on plugins.qgis.org cannot be uploaded again: raise it.
 
 ## The manual
