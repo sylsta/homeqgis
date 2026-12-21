@@ -15,18 +15,21 @@ Plugins Website, qgis-app/plugins/api.py). The REST API takes the rules to skip
 as skip_security_rules fields: none are sent here, so every rule is applied; the
 reviewed false alarms are suppressed by homeQGIS/.bandit only, which says why.
 
-The endpoint, its Bearer authentication and its fields follow the site's source
-(qgis-app/plugins/urls.py: api/<package>/version/add/, decorators.py,
-forms.py: PluginVersionForm), its answer is JSON (views.py: _version_create_or_update).
+The request is made by curl, exactly as the command that uploaded 0.4.5 by hand:
+the same request made with Python's urllib from the CI was refused (HTTP 403, no
+message), for a reason the site did not say. The token goes to curl on its
+standard input (-H @-), not on its command line. The endpoint, its Bearer
+authentication and its fields follow the site's source (qgis-app/plugins/urls.py:
+api/<package>/version/add/, decorators.py, forms.py: PluginVersionForm); its
+answer is JSON (views.py: _version_create_or_update).
 """
 
 import json
 import os
+import shutil
+import subprocess
 import sys
-import uuid
 import zipfile
-from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
 
 SITE = "https://plugins.qgis.org"
 
@@ -37,21 +40,6 @@ def package_name(path):
         return archive.namelist()[0].split("/")[0]
 
 
-def multipart(fields, files):
-    """A multipart/form-data body: (content type, bytes)."""
-    boundary = uuid.uuid4().hex
-    parts = []
-    for name, value in fields:
-        parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"'
-                     f"\r\n\r\n{value}\r\n".encode())
-    for name, filename, data in files:
-        parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"; '
-                     f'filename="{filename}"\r\nContent-Type: application/zip\r\n\r\n'
-                     .encode() + data + b"\r\n")
-    parts.append(f"--{boundary}--\r\n".encode())
-    return f"multipart/form-data; boundary={boundary}", b"".join(parts)
-
-
 def main():
     if len(sys.argv) != 2:
         print(__doc__)
@@ -60,35 +48,28 @@ def main():
     if not token:
         print("QGIS_PLUGIN_TOKEN is needed (the plugin's Tokens tab on plugins.qgis.org).")
         return 2
+    curl = shutil.which("curl")
+    if not curl:
+        print("curl not found.")
+        return 2
     path = sys.argv[1]
-    with open(path, "rb") as package:
-        data = package.read()
+    url = f"{SITE}/plugins/api/{package_name(path)}/version/add/"
     # No skip_security_rules field: every rule of the site is applied
-    content_type, body = multipart([], [("package", os.path.basename(path), data)])
-    request = Request(f"{SITE}/plugins/api/{package_name(path)}/version/add/", data=body,
-                      method="POST", headers={"Authorization": f"Bearer {token}",
-                                              "Content-Type": content_type,
-                                              "Accept": "application/json",
-                                              "User-Agent": "homeqgis-release"})
+    result = subprocess.run(
+        [curl, "-sS", "-X", "POST", "-H", "@-", "-F", f"package=@{path}",
+         "-w", "\n%{http_code}", url],
+        input=f"Authorization: Bearer {token}\n", capture_output=True, text=True)
+    if result.returncode != 0:
+        print(f"plugins.qgis.org could not be reached: {result.stderr.strip()}")
+        return 1
+    body, _, status = result.stdout.rpartition("\n")
     try:
-        with urlopen(request, timeout=300) as response:
-            answer = json.loads(response.read().decode("utf-8") or "{}")
-    except HTTPError as err:
-        # The whole answer, whatever its form: the site's JSON ({"error": …,
-        # "errors": …}), its plain "Invalid token" (HTTP 403), or a page from a
-        # server in front of it
-        text = " ".join(err.read().decode("utf-8", "replace").split())[:1000]
-        print(f"Upload refused by plugins.qgis.org: HTTP {err.code} {err.reason}: "
-              f"{text or '(empty answer)'}")
-        server = err.headers.get("Server", "") if err.headers else ""
-        if server:
-            print(f"Answered by: {server}")
-        return 1
-    except URLError as err:
-        print(f"plugins.qgis.org could not be reached: {err.reason}")
-        return 1
-    if not answer.get("success"):
-        print(f"Upload refused by plugins.qgis.org: {answer}")
+        answer = json.loads(body)
+    except ValueError:
+        answer = {}
+    if status != "201" or not answer.get("success"):
+        text = " ".join(body.split())[:1000]
+        print(f"Upload refused by plugins.qgis.org: HTTP {status}: {text or '(empty answer)'}")
         return 1
     print(f"Uploaded: version {answer.get('version')} (plugin {answer.get('plugin_id')}, "
           f"version {answer.get('version_id')})")
