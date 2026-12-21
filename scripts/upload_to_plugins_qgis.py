@@ -68,19 +68,21 @@ def main():
     request = Request(f"{SITE}/plugins/api/{package_name(path)}/version/add/", data=body,
                       method="POST", headers={"Authorization": f"Bearer {token}",
                                               "Content-Type": content_type,
-                                              "Accept": "application/json"})
+                                              "Accept": "application/json",
+                                              "User-Agent": "homeqgis-release"})
     try:
         with urlopen(request, timeout=300) as response:
             answer = json.loads(response.read().decode("utf-8") or "{}")
     except HTTPError as err:
-        text = err.read().decode("utf-8", "replace").strip()
-        try:
-            detail = json.loads(text)
-            text = detail.get("error", "") + (f" {detail['errors']}" if detail.get("errors")
-                                              else "")
-        except ValueError:
-            text = " ".join(text.split())[:500]   # e.g. "Invalid token" (HTTP 403)
-        print(f"Upload refused by plugins.qgis.org: HTTP {err.code} {text}")
+        # The whole answer, whatever its form: the site's JSON ({"error": …,
+        # "errors": …}), its plain "Invalid token" (HTTP 403), or a page from a
+        # server in front of it
+        text = " ".join(err.read().decode("utf-8", "replace").split())[:1000]
+        print(f"Upload refused by plugins.qgis.org: HTTP {err.code} {err.reason}: "
+              f"{text or '(empty answer)'}")
+        server = err.headers.get("Server", "") if err.headers else ""
+        if server:
+            print(f"Answered by: {server}")
         return 1
     except URLError as err:
         print(f"plugins.qgis.org could not be reached: {err.reason}")
