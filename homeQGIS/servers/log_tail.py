@@ -132,8 +132,8 @@ class LogTail(QObject):
             self._stderr = (self._stderr + bytes(self._process.readAllStandardError()))[-2000:]
 
     def _detail(self):
-        lines = [l.strip() for l in self._stderr.decode("utf-8", "replace").splitlines()]
-        return next((l for l in reversed(lines) if l), "")
+        lines = [line.strip() for line in self._stderr.decode("utf-8", "replace").splitlines()]
+        return next((line for line in reversed(lines) if line), "")
 
     def _on_error(self, error):
         if error == QProcess.ProcessError.FailedToStart:

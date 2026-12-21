@@ -45,9 +45,9 @@ def adopt(project, role, names=(), geometry_type=None):
     if not found:
         return None
     # Keep the one with data (an old memory layer comes back empty), else the first
-    keep = next((l for l in found if l.providerType() != "memory"), None) \
-        or next((l for l in found if l.featureCount()), found[0])
-    extra = [l.id() for l in found if l is not keep]
+    keep = next((lyr for lyr in found if lyr.providerType() != "memory"), None) \
+        or next((lyr for lyr in found if lyr.featureCount()), found[0])
+    extra = [lyr.id() for lyr in found if lyr is not keep]
     if extra:
         project.removeMapLayers(extra)
     tag(keep, role)
@@ -60,7 +60,7 @@ def _layers_in_tree_order(project):
     ordered = [node.layer() for node in project.layerTreeRoot().findLayers()
                if node.layer() is not None]
     seen = {layer.id() for layer in ordered}
-    return ordered + [l for l in project.mapLayers().values() if l.id() not in seen]
+    return ordered + [lyr for lyr in project.mapLayers().values() if lyr.id() not in seen]
 
 
 def project_folder(name, project=None):

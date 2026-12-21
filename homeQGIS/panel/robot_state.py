@@ -181,7 +181,10 @@ class RobotStateMixin:
         self.box_total.setVisible("TotalStatisticsCapability" in caps)
 
         labels = capability_labels()
-        name = lambda c: labels.get(c) or humanize_capability(c)
+
+        def name(capability):
+            return labels.get(capability) or humanize_capability(capability)
+
         lines = [f"✓ {n}" for n in sorted(name(c) for c in caps)]
         lines += [f"✗ {name(c)}" for c in CORE_CAPABILITIES if c not in caps]
         if self.camera_light.isVisibleTo(self) != ("CameraLightControlCapability" in caps):

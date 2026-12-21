@@ -20,7 +20,7 @@ import os
 from qgis.PyQt.QtCore import QDateTime, QProcess, QSize, Qt, QTimer, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices, QIcon, QPixmap
 from qgis.PyQt.QtWidgets import (QComboBox, QHBoxLayout, QListWidget, QListWidgetItem,
-                                 QMenu, QMessageBox, QPushButton, QVBoxLayout, QWidget)
+                                 QMenu, QMessageBox, QPushButton, QVBoxLayout)
 from qgis.core import QgsApplication, QgsSettings
 from qgis.gui import QgsCollapsibleGroupBox
 

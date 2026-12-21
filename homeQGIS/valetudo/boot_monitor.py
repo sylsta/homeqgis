@@ -168,7 +168,7 @@ class BootMonitor(QObject):
         self._emit("done", str(round(self._elapsed())))
 
         def log_ok(text):
-            lines = [l for l in (text or "").splitlines() if l.strip()]
+            lines = [line for line in (text or "").splitlines() if line.strip()]
             self.logTail.emit(lines[-LOG_TAIL_LINES:])
             self.stop()
 

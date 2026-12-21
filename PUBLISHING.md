@@ -17,11 +17,19 @@
 - On a tag `vX.Y.Z` only: the zip (`make zip`), a GitHub release with it (notes from
   CHANGELOG.md), and the upload to plugins.qgis.org.
 
-The upload needs two repository secrets (*Settings › Secrets and variables ›
-Actions*): `OSGEO_USERNAME` and `OSGEO_PASSWORD`, an OSGeo ID allowed to upload the
-plugin. Without them the release is made and the upload skipped (a warning says so):
-set them, then *Re-run all jobs* of the tag's run (the release is kept, its zip
-replaced, and the upload made).
+The upload uses the site's REST API with a plugin token: create one on the plugin's
+page on plugins.qgis.org (*Tokens* tab; it is shown once) and store it as the
+repository secret `QGIS_PLUGIN_TOKEN` (*Settings › Secrets and variables ›
+Actions*). Without it the release is made and the upload skipped (a warning says
+so): set it, then *Re-run all jobs* of the tag's run (the release is kept, its zip
+replaced, and the upload made). A token rejected by the site (HTTP 403, e.g. after
+a secret rotation on its side) has to be created again.
+
+Not XML-RPC (`plugin.upload`, with an OSGeo ID and password): the site skips every
+skippable security rule for such an upload, and lists them all on the version's
+Security tab as "skipped by developer". With the REST API no rule is skipped
+(`scripts/upload_to_plugins_qgis.py` sends no `skip_security_rules`); only the
+checks in `homeQGIS/.bandit` are suppressed, each with its reason.
 
 ## Releasing a new version (from `dev`)
 

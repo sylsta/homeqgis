@@ -168,5 +168,6 @@ class RobotSurvey(QObject):
     def _on_finished(self, exit_code, *_):
         if self._process is None:
             return
-        lines = [l.strip() for l in self._err.decode("utf-8", "replace").splitlines() if l.strip()]
+        lines = [line.strip() for line in self._err.decode("utf-8", "replace").splitlines()
+                 if line.strip()]
         self._done(exit_code == 0, lines[-1] if lines else f"exit code {exit_code}")

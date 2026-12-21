@@ -445,7 +445,11 @@ class ValetudoClient(QObject):
 
         Only the documented fields are sent: Valetudo refuses any other one."""
         timer = {k: v for k, v in timer.items() if k in self.TIMER_FIELDS}
-        done = lambda _data: (self.commandDone.emit("timer_save"), self.fetch_timers())
+
+        def done(_data):
+            self.commandDone.emit("timer_save")
+            self.fetch_timers()
+
         if timer.get("id"):
             self._put(f"/timers/{timer['id']}", timer, done)
         else:
