@@ -36,6 +36,7 @@ from qgis.core import QgsApplication, QgsSettings
 
 from ..toolbelt.icons import APP_ICON, icon
 from ..toolbelt.paths import PLUGIN_DIR, PLUGIN_PACKAGE
+from ..toolbelt.settings import KEY_LIVE_AT_START
 
 APP_NAME = "HomeQGIS"
 DEFAULT_PROFILE = "HomeQGIS"
@@ -198,7 +199,7 @@ def create(profile, project, copy_settings=True, copy_secrets=True, desktop=True
     target.setValue("PythonPlugins/processing", True)   # the Wi-Fi map's interpolation
     target.setValue(KEY_APP_MODE, True)
     target.setValue(KEY_HOME_PROFILE, os.path.basename(current_profile_folder()))
-    target.setValue("valetudo/live_at_start", True)
+    target.setValue(KEY_LIVE_AT_START, True)   # the app: the robot on the map at start
     target.setValue("valetudo/robot_project", project)
     target.sync()
 
