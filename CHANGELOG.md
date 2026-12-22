@@ -9,6 +9,9 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 
 ## [Unreleased]
 
+- QGIS starts offline by default (setting *Start offline*)
+- The robot project is no longer opened when QGIS starts, unless you ask for it in the settings
+
 ## [0.4.5] - 2026-12-21
 
 - Uploaded to plugins.qgis.org with every security rule applied (none skipped)

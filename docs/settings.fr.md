@@ -103,7 +103,8 @@ par défaut).
 - **Général** : rafraîchissement du suivi ; le **projet du robot** (le projet QGIS à
   côté duquel sont gardés la carte, l'historique et les cartes Wi-Fi du robot) ; au
   démarrage de QGIS sans projet, ouvrir le projet du robot et afficher le robot sur
-  la carte ; **outils avancés** ; *Modifier les groupes de pièces…*.
+  la carte (désactivé par défaut) ; **outils avancés** ; *Modifier les groupes de
+  pièces…*.
 - **Caméra** : URL du flux (vide : `tcp://<robot>:8555`), chemin de ffmpeg, largeur
   de la vidéo ; *Enregistrer la caméra dès que le robot roule* (actif par défaut,
   voir [Caméra](robot/camera.md)).
@@ -141,9 +142,10 @@ Deux listes côte à côte, appliquées avec **OK** :
 - **Carte** : *Garder le robot en vue quand Afficher sur la carte est actif* recentre
   la carte quand le robot approche du bord. Désactivé par défaut : la carte reste là
   où vous l'avez mise.
-- **Rester hors ligne** : ce qui est encore joint quand
-  [Rester hors ligne](panel.md#stay-offline) est actif : *Le robot*, *Home
-  Assistant*, *Les autres serveurs* (aucun par défaut).
+- **Rester hors ligne** : *Démarrer hors ligne* (activé par défaut : QGIS démarre
+  avec [Rester hors ligne](panel.md#stay-offline) actif) ; ce qui est encore joint
+  quand il est actif : *Le robot*, *Home Assistant*, *Les autres serveurs* (aucun
+  par défaut).
 
 ## Sauvegarde {#backup}
 

@@ -30,8 +30,8 @@ project: the map is kept next to it.
 
 When QGIS starts without a project, it can open the robot project and turn Show on
 map on once the robot answers (within a minute): tick *When QGIS starts without a
-project, open the robot project…* in the settings, *Robot* tab, *General*. A project
-you open yourself is left untouched.
+project, open the robot project…* in the settings, *Robot* tab, *General* (off by
+default). A project you open yourself is left untouched.
 
 While it is on:
 

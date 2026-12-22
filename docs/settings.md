@@ -96,8 +96,8 @@ and set a username and password (port 8080 by default).
 
 - **General**: live tracking refresh; the **robot project** (the QGIS project the
   robot's map, history and Wi-Fi maps are kept next to); when QGIS starts without a
-  project, open the robot project and show the robot on the map; **advanced
-  tools**; *Edit room groups…*.
+  project, open the robot project and show the robot on the map (off by default);
+  **advanced tools**; *Edit room groups…*.
 - **Camera**: stream URL (empty: `tcp://<robot>:8555`), ffmpeg path, video width;
   *Record the camera whenever the robot runs* (on by default, see [Camera](robot/camera.md)).
 - **Notifications**: warn when a dock tank is empty, full or missing.
@@ -130,8 +130,9 @@ Two lists side by side, applied with **OK**:
   air* label.
 - **Map**: *Keep the robot in view while Show on map is on* recentres the map when
   the robot nears the edge. Off by default: the map stays where you put it.
-- **Stay offline**: what is still reached while [Stay offline](panel.md#stay-offline)
-  is on: *The robot*, *Home Assistant*, *The other servers* (none by default).
+- **Stay offline**: *Start offline* (on by default: QGIS starts with
+  [Stay offline](panel.md#stay-offline) on); what is still reached while it is on:
+  *The robot*, *Home Assistant*, *The other servers* (none by default).
 
 ## Backup
 

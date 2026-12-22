@@ -4615,5 +4615,13 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <source>Valetudo {v}: installing</source>
         <translation>Valetudo {v} : installation</translation>
     </message>
+    <message>
+        <source>Start offline: connect with “Stay offline” when you need it</source>
+        <translation>Démarrer hors ligne : connectez-vous avec « Rester hors ligne » quand vous en avez besoin</translation>
+    </message>
+    <message>
+        <source>Off: QGIS starts online, or offline if the last session ended offline.</source>
+        <translation>Désactivé : QGIS démarre en ligne, ou hors ligne si la dernière session s'est terminée hors ligne.</translation>
+    </message>
 </context>
 </TS>

@@ -16,6 +16,7 @@ from qgis.core import QgsSettings
 
 KEY_OFFLINE = "valetudo/offline"             # the switch
 KEY_OFFLINE_KEEP = "valetudo/offline_keep"   # parts still reached while offline (comma-separated)
+KEY_OFFLINE_AT_START = "valetudo/offline_at_start"   # QGIS starts with the switch on
 PARTS = ("robot", "home", "servers")
 
 
@@ -44,6 +45,16 @@ def set_offline(offline):
         return
     QgsSettings().setValue(KEY_OFFLINE, bool(offline))
     switch().changed.emit(bool(offline))
+
+
+def starts_offline():
+    """True (the default): each QGIS session starts offline; the user connects with
+    the switch. False: the switch is as the last session left it."""
+    return QgsSettings().value(KEY_OFFLINE_AT_START, True, type=bool)
+
+
+def set_starts_offline(offline):
+    QgsSettings().setValue(KEY_OFFLINE_AT_START, bool(offline))
 
 
 def kept_parts():

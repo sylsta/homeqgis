@@ -163,6 +163,13 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
                          "offline:"))
         hint.setWordWrap(True)
         layout.addWidget(hint)
+        # Each QGIS session starts offline (on by default)
+        self.chk_offline_at_start = QCheckBox(tr("Start offline: connect with "
+                                                 "“Stay offline” when you need it"))
+        self.chk_offline_at_start.setToolTip(tr("Off: QGIS starts online, or offline if "
+                                                "the last session ended offline."))
+        self.chk_offline_at_start.setChecked(online.starts_offline())
+        layout.addWidget(self.chk_offline_at_start)
         self.offline_keep = {}
         for part, text, tip in (
                 ("robot", tr("The robot"), tr("Valetudo, the live map, the camera, its SSH")),
@@ -421,6 +428,7 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
         s.setValue(KEY_TOOLBAR, ",".join(self._toolbar_on_screen(checked_only=True)))
         s.setValue(KEY_STRIP_DOTS, self.chk_strip_dots.isChecked())
         s.setValue(KEY_FOLLOW_ROBOT, self.chk_follow_robot.isChecked())
+        online.set_starts_offline(self.chk_offline_at_start.isChecked())
         online.set_kept_parts([part for part, box in self.offline_keep.items()
                                if box.isChecked()])
         secrets_changed, failed = False, False

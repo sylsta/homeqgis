@@ -156,8 +156,10 @@ l'onglet Historique, les jours depuis le dernier nettoyage et les zones à probl
 le journal des obstacles, les enregistrements, les instantanés de carte, les
 paramètres et ce manuel.
 
-C'est mémorisé : QGIS démarré hors de chez vous reste au calme. Décochez-le pour vous
-reconnecter, comme au démarrage. Les parties encore jointes hors ligne (par exemple
+QGIS démarre hors ligne : décochez-le pour vous connecter. Pour démarrer en ligne,
+décochez *Démarrer hors ligne* dans les [paramètres](settings.md#ui-configuration) ;
+QGIS démarre alors comme la dernière session s'est terminée. L'assistant de
+configuration se connecte quand il se termine. Les parties encore jointes hors ligne (par exemple
 Home Assistant, si vous le joignez de l'extérieur) se choisissent dans les
 [paramètres](settings.md#ui-configuration).
 

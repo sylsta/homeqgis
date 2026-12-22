@@ -33,7 +33,8 @@ projet du robot : la carte est gardée à côté.
 Quand QGIS démarre sans projet, il peut ouvrir le projet du robot et activer
 Afficher sur la carte dès que le robot répond (dans la minute) : cochez *Au démarrage
 de QGIS sans projet, ouvrir le projet du robot…* dans les paramètres, onglet *Robot*,
-*Général*. Un projet que vous ouvrez vous-même n'est pas touché.
+*Général* (désactivé par défaut). Un projet que vous ouvrez vous-même n'est pas
+touché.
 
 Tant que c'est actif :
 

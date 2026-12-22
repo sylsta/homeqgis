@@ -274,6 +274,10 @@ class ValetudoPlugin:
             stored.setValue(KEY_ADVANCED, bool(load_settings()["url"]))
         self._new_action("settings", tr("Settings…"), self.configure)
         self._new_action("setup", tr("Setup assistant…"), self.run_setup)
+        # Start offline (the default): set before anything connects, and before the
+        # switch's signal is connected, so nothing has to be stopped.
+        if online.starts_offline():
+            online.set_offline(True)
         self._new_action("offline", tr("Stay offline"), self._on_offline_toggled,
                          checkable=True)
         self._show_online_state()
@@ -1647,6 +1651,7 @@ class ValetudoPlugin:
         if not wizard.exec():
             return
         wizard.save()
+        online.set_offline(False)   # the robot was just set up: connect to it
         self._on_settings_applied()
         if self.panel is not None:
             self.panel.show()

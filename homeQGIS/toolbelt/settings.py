@@ -19,7 +19,9 @@ KEY_CAMERA_WIDTH = "valetudo/camera_width"
 KEY_RECORD_JOBS = "valetudo/record_jobs"   # record the camera during each job
 KEY_CAMERA_VIEWS = "valetudo/camera_views"   # camera frames placed on the map
 KEY_NOTIFY_DOCK = "valetudo/notify_dock"
-KEY_LIVE_AT_START = "valetudo/live_at_start"   # "Show on map" when QGIS starts
+# Open the robot project and "Show on map" when QGIS starts without a project. Off by
+# default; a new key (0.5): the old one, "valetudo/live_at_start", was on by default.
+KEY_LIVE_AT_START = "valetudo/open_project_at_start"
 KEY_ROBOT_PROJECT = "valetudo/robot_project"   # the QGIS project of the robot (.qgz)
 KEY_ADVANCED = "valetudo/advanced_tools"   # Terminal, robot Wi-Fi recorder, boot watch, restrictions
 KEY_HISTORY = "valetudo/history"   # record the robot's outings in <project folder>/history
@@ -201,7 +203,7 @@ def _stored_settings():
         "camera_views": s.value(KEY_CAMERA_VIEWS, True, type=bool),
         "camera_width": s.value(KEY_CAMERA_WIDTH, 640, type=int),
         "notify_dock": s.value(KEY_NOTIFY_DOCK, True, type=bool),
-        "live_at_start": s.value(KEY_LIVE_AT_START, True, type=bool),
+        "live_at_start": s.value(KEY_LIVE_AT_START, False, type=bool),
         "history": s.value(KEY_HISTORY, True, type=bool),
         "advanced_tools": s.value(KEY_ADVANCED, False, type=bool),
         "strip_dots": s.value(KEY_STRIP_DOTS, False, type=bool),

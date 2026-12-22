@@ -142,8 +142,9 @@ What is kept in the project still works: the map layers, the History tab, the da
 since cleaned and trouble spots, the obstacle diary, the recordings, the map
 snapshots, the settings and this manual.
 
-It is remembered: QGIS started away from home stays quiet. Untick it to connect
-again, as at start-up. The parts still reached while offline (for instance Home
+QGIS starts offline: untick it to connect. To start online instead, untick
+*Start offline* in the [settings](settings.md#ui-configuration); QGIS then starts
+as the last session ended. The setup assistant connects when it finishes. The parts still reached while offline (for instance Home
 Assistant, if you reach it from outside) are chosen in the
 [settings](settings.md#ui-configuration).
 
