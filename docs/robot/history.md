@@ -55,7 +55,12 @@ with the date in front of each outing.
   *Normal (1 min)* or *Point by point* (each position, 10 per second). The robot and
   its path are temporary layers (*HomeQGIS › Replay in progress*); the robot's present position
   and the days on the map are hidden meanwhile.
-- **Stop the replay** (shown during a replay) puts the map back as it was: the layers
+- **With its video**: when the camera filmed the outing, the replay switches to the
+  [Camera](camera.md) tab and shows the image of the moment (one every 2 seconds or so
+  of the video), in step with the map: pause and the slider work for both. Videos are
+  recognised by the date and time in their name, among those of the
+  [Recordings](camera.md#recordings) group; ffmpeg is needed.
+- **Stop the replay** (shown during a replay, also under its video) puts the map back as it was: the layers
   shown before, no time filter, the replay's layers removed.
 - **Open folder** opens the history folder.
 

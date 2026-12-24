@@ -81,6 +81,7 @@ class HistoryTab(QWidget):
     importRequested = pyqtSignal()   # "From the robot": the plugin reads its recorder
     saveProjectRequested = pyqtSignal()    # the note's "Save the project…"
     settingsRequested = pyqtSignal(str)    # the note's "Settings…" (a tab of the settings)
+    replayStarted = pyqtSignal(float, float)   # from, to (Unix times): is there a video?
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -522,6 +523,11 @@ class HistoryTab(QWidget):
         self.lbl_info.setText(tr("Replay in the Temporal Controller: pause, go back or move the "
                                  "slider there. The robot's present position and the days "
                                  "already on the map are hidden meanwhile."))
+        self.replayStarted.emit(frames[0].begin, frames[-1].end)
+
+    def add_info(self, text):
+        """Said after what the replay says, e.g. that no video goes with it."""
+        self.lbl_info.setText(f"{self.lbl_info.text()} {text}".strip())
 
     def _on_speed(self, *_):
         QgsSettings().setValue(KEY_REPLAY_SPEED, self.speed.currentData())

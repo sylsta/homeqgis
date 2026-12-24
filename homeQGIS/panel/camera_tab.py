@@ -13,9 +13,11 @@ except ImportError:
     from qgis.PyQt.QtWidgets import QShortcut   # Qt 5
 
 from ..toolbelt import online
-from ..camera.recordings import RecordingsBox
+from ..camera.recordings import RecordingsBox, files
+from ..camera.replay_video import ReplayVideo
 from ..camera.widget import CameraWidget, job_videos_folder
 from ..toolbelt.i18n import tr
+from ..toolbelt.replay import replay
 from ..toolbelt.settings import load_settings
 from .widgets import VideoWindow
 
@@ -50,6 +52,10 @@ class CameraMixin:
         self._idle_stop.setInterval(STOP_IDLE_MS)
         self._idle_stop.timeout.connect(self._stop_idle_recording)
         self.camera_layout.insertWidget(0, self.camera)
+        # In its place during the replay of an outing that was filmed
+        self.replay_video = ReplayVideo()
+        self.replay_video.setVisible(False)
+        self.camera_layout.insertWidget(1, self.replay_video)
         # The recordings (videos, snapshots, camera views, obstacle photos), above the spacer
         self.recordings = RecordingsBox()
         self.recordings.settingsRequested.connect(self.settingsRequested)
@@ -75,10 +81,51 @@ class CameraMixin:
     def _show_video_window(self, *_):
         if self.video_window is None:
             self.video_window = VideoWindow(self)
-            self.camera.stream.frameReady.connect(self.video_window.show_image)
-        if not self.camera.stream.is_running():
+            self.camera.stream.frameReady.connect(self._on_live_image)
+            self.replay_video.imageShown.connect(self.video_window.show_image)
+        if not self.replay_video.is_active() and not self.camera.stream.is_running():
             self.camera.play()
         self.video_window.showFullScreen()
+
+    def _on_live_image(self, image):
+        if not self.replay_video.is_active():   # (recording the robot meanwhile)
+            self.video_window.show_image(image)
+
+    # -- the video of a replay -----------------------------------------------------------
+
+    def _connect_replay_video(self):
+        """Once the History tab is built too."""
+        self.replay_video.found.connect(self._show_replay_video)
+        self.replay_video.notFound.connect(self.history_tab.add_info)
+        self.history_tab.replayStarted.connect(self._find_replay_video)
+        replay().changed.connect(self._on_replay_changed)
+
+    def _find_replay_video(self, start, end):
+        """An outing is replayed: its video, if there is one (not the one being recorded)."""
+        recorder = self.camera.recorder
+        self.replay_video.start([path for path in files("videos", most=None)
+                                 if not recorder.is_recording() or path != recorder.path()],
+                                start, end)
+
+    def _show_replay_video(self):
+        self.camera.setVisible(False)
+        self.replay_video.setVisible(True)
+        self.show_tab("camera")
+        self._update_camera()
+
+    def _on_replay_changed(self):
+        """The replay ends: the live view again, and back to the History tab."""
+        if replay().is_active():
+            return
+        shown = self.replay_video.is_active()
+        self.replay_video.stop()
+        if not shown:
+            return
+        self.replay_video.setVisible(False)
+        self.camera.setVisible(True)
+        if self._page_shown(self.camera_page):
+            self.show_tab("history")
+        self._update_camera()
 
     def _update_camera(self):
         """Play while the panel is visible and the Camera tab is shown; keep playing
@@ -93,7 +140,11 @@ class CameraMixin:
             if self._page_shown(self.camera_page):
                 self.recordings.refresh(force=False)   # the recordings are still there
             return
-        if self.isVisible() and self._page_shown(self.camera_page):
+        if self.replay_video.is_active() and not self.camera.is_recording():
+            # The replay's video is shown, not the live one: no need of the robot's
+            if self.camera.stream.is_running() and not self._camera_grace.isActive():
+                self._camera_grace.start()
+        elif self.isVisible() and self._page_shown(self.camera_page):
             self._camera_grace.stop()
             self.recordings.refresh(force=False)
             if not self.camera.stream.is_running():

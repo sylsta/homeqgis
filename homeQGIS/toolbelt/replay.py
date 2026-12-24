@@ -44,12 +44,18 @@ def clock(t):
     return local.toUTC().addSecs(local.offsetFromUtc())
 
 
+def unclock(moment):
+    """The Unix time of a QDateTime made by clock()."""
+    return QDateTime(moment.date(), moment.time()).toMSecsSinceEpoch() / 1000
+
+
 def _range(start, end):
     return QgsDateTimeRange(clock(start), clock(end), True, False)
 
 
 class Replay(QObject):
     changed = pyqtSignal()   # a replay starts or ends: the Stop buttons show or hide
+    moved = pyqtSignal(float)   # the time (Unix) the map now shows
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -139,8 +145,14 @@ class Replay(QObject):
         else:
             navigation.setFrameDuration(QgsInterval(step))
         navigation.setFramesPerSecond(REPLAY_FPS)
+        navigation.updateTemporalRange.connect(self._on_range)
         navigation.setCurrentFrameNumber(0)
         navigation.playForward()
+
+    def _on_range(self, shown):
+        """Another frame is shown, played or chosen with the slider: its last second."""
+        if shown.end().isValid():   # (not when the controller is turned off)
+            self.moved.emit(unclock(shown.end()) - 1)
 
     def _apply_ranges(self, *_):
         """A layer is added to the project: QGIS's panel has just replaced the frames by
@@ -166,6 +178,12 @@ class Replay(QObject):
     # -- the end -----------------------------------------------------------------------------
 
     def _end(self):
+        navigation, _action = self._navigation()
+        if navigation is not None:
+            try:
+                navigation.updateTemporalRange.disconnect(self._on_range)
+            except (TypeError, RuntimeError):   # not played
+                pass
         project = QgsProject.instance()
         for signal, slot in ((project.cleared, self._on_project_cleared),
                              (project.layersAdded, self._apply_ranges)):

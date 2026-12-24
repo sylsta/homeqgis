@@ -10,6 +10,7 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 ## [Unreleased]
 
 - Replay: the robot moves from position to position and draws its path; choice of speed
+- Replay: the video of the outing, if it was filmed, in step with the map
 - *Stop the replay*: puts the map back as it was before the replay
 - Home replay: the robot moves through the rooms
 - Fixed: the home replay was off by the time zone

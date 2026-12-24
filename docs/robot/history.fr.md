@@ -60,7 +60,12 @@ par jour ; une année par mois, replié, avec la date devant chaque sortie.
   position, 10 par seconde). Le robot et son parcours sont des couches temporaires
   (*HomeQGIS › Replay en cours*) ; la position actuelle du robot et les jours sur la carte sont
   masqués pendant ce temps.
-- **Arrêter le replay** (affiché pendant un replay) remet la carte comme avant : les
+- **Avec sa vidéo** : quand la caméra a filmé la sortie, le replay bascule sur l'onglet
+  [Caméra](camera.md) et montre l'image du moment (une toutes les 2 secondes de vidéo
+  environ), en phase avec la carte : la pause et le curseur agissent sur les deux. Les
+  vidéos sont reconnues à la date et l'heure de leur nom, parmi celles du groupe
+  [Enregistrements](camera.md#recordings) ; il faut ffmpeg.
+- **Arrêter le replay** (affiché pendant un replay, aussi sous sa vidéo) remet la carte comme avant : les
   couches affichées auparavant, plus de filtre temporel, les couches du replay
   retirées.
 - **Ouvrir le dossier** ouvre le dossier de l'historique.

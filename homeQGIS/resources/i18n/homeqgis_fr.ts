@@ -4659,5 +4659,25 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <source>Replay in progress</source>
         <translation>Replay en cours</translation>
     </message>
+    <message>
+        <source>No video of it.</source>
+        <translation>Pas de vidéo de ce moment.</translation>
+    </message>
+    <message>
+        <source>It was filmed, but ffmpeg was not found: install it or set its path in the settings to see the video.</source>
+        <translation>Une vidéo existe, mais ffmpeg est introuvable : installez-le ou indiquez son chemin dans les paramètres pour la voir.</translation>
+    </message>
+    <message>
+        <source>Reading the video…</source>
+        <translation>Lecture de la vidéo…</translation>
+    </message>
+    <message>
+        <source>Not filmed at this moment</source>
+        <translation>Pas filmé à ce moment</translation>
+    </message>
+    <message>
+        <source>Replay · {time}</source>
+        <translation>Replay · {time}</translation>
+    </message>
 </context>
 </TS>

@@ -29,6 +29,7 @@ from ..toolbelt import messages, online
 from ..toolbelt.i18n import tr
 from ..toolbelt.icons import APP_ICON, LOGO, icon
 from ..toolbelt.manual import open_manual
+from ..toolbelt.replay import replay
 from ..toolbelt.settings import KEY_ADVANCED, PANEL_TABS, hidden_tabs, load_settings, tab_order
 from ..toolbelt.ui_loader import load_ui, set_row_visible as _set_row_visible
 from ..history.tab import HistoryTab
@@ -245,6 +246,7 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self.history_tab.settingsRequested.connect(self.settingsRequested)
         self.history_tab.saveProjectRequested.connect(self.saveProjectRequested)
         self.tab_history.layout().addWidget(self.history_tab)
+        self._connect_replay_video()
         self.tabs.insertTab(self.tabs.indexOf(self.tab_schedule) + 1, self.tab_history,
                             tr("History"))
 
@@ -973,6 +975,11 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self.history_tab.shutdown()
         self.home_tab.shutdown()
         self._camera_grace.stop()
+        try:
+            replay().changed.disconnect(self._on_replay_changed)
+        except (TypeError, RuntimeError):
+            pass
+        self.replay_video.shutdown()
         self.camera.shutdown()
         for entry in self._server_entries:
             entry["block"].stop()

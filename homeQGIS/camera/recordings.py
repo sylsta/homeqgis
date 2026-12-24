@@ -46,7 +46,7 @@ def kind_labels():
             "views": tr("Camera views"), "obstacles": tr("Obstacle photos")}
 
 
-def _files(folders, extensions, recursive=False):
+def _files(folders, extensions, recursive=False, most=MAX_ITEMS):
     seen, found = set(), []
     for folder in folders:
         if not folder or not os.path.isdir(folder):
@@ -58,15 +58,15 @@ def _files(folders, extensions, recursive=False):
                 continue
             seen.add(real)
             found.append(path)
-    return sorted(found, key=lambda p: os.path.getmtime(p), reverse=True)[:MAX_ITEMS]
+    return sorted(found, key=lambda p: os.path.getmtime(p), reverse=True)[:most]
 
 
-def files(kind):
-    """The files of a kind, newest first."""
+def files(kind, most=MAX_ITEMS):
+    """The files of a kind, newest first (most: None for all of them)."""
     settings = QgsSettings()
     if kind == "videos":
         return _files([project_folder(JOB_VIDEOS), settings.value(KEY_RECORD_DIR, "", type=str)],
-                      VIDEO_EXT)
+                      VIDEO_EXT, most=most)
     if kind == "snapshots":
         return _files([project_folder(SNAPSHOTS),
                        settings.value(KEY_SNAPSHOT_DIR, "", type=str)], IMAGE_EXT)
