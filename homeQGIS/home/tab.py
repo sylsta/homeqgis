@@ -56,7 +56,6 @@ def _state_words():
 
 class HomeTab(QWidget):
     problemsChanged = pyqtSignal(int, int, int)   # unavailable, low batteries, soon empty
-    robotDaysRequested = pyqtSignal(list)         # see DetailPane
     settingsRequested = pyqtSignal(str)           # the note's "Settings…" (a settings tab)
 
     def __init__(self, parent=None):
@@ -137,7 +136,6 @@ class HomeTab(QWidget):
         self.splitter = QSplitter(Qt.Orientation.Vertical)
         self.splitter.addWidget(self.tree)
         self.detail = DetailPane(self._ha, lambda: self._model, self)
-        self.detail.robotDaysRequested.connect(self.robotDaysRequested)
         self.splitter.addWidget(self.detail)
         self.splitter.setStretchFactor(0, 3)
         self.splitter.setStretchFactor(1, 2)
@@ -196,6 +194,7 @@ class HomeTab(QWidget):
 
     def shutdown(self):
         self._timer.stop()
+        self.detail.shutdown()
         if self._client is not None:
             self._client.close()
 

@@ -19,7 +19,7 @@ import os
 import time
 from datetime import date, datetime, timedelta
 
-from qgis.PyQt.QtCore import QDateTime, QMetaType, Qt, pyqtSignal
+from qgis.PyQt.QtCore import QDateTime, QMetaType, Qt
 from qgis.PyQt.QtWidgets import (QFileDialog, QHBoxLayout, QLabel, QMenu, QSizePolicy,
                                  QToolButton, QVBoxLayout, QWidget)
 from qgis.core import (QgsFeature, QgsField, QgsFillSymbol,
@@ -28,6 +28,7 @@ from qgis.core import (QgsFeature, QgsField, QgsFillSymbol,
 
 from ..toolbelt import layer_tree
 from ..toolbelt.coords import robot_crs
+from ..toolbelt.replay import TRAIL_FRAMES, frame_step, replay
 from . import ha_history
 from . import ha_home
 from ..panel.charts import ChartWidget
@@ -48,8 +49,6 @@ def kind_labels():
 
 
 class DetailPane(QWidget):
-    robotDaysRequested = pyqtSignal(list)   # dates: load the robot's history for them
-
     def __init__(self, client_getter, model_getter, parent=None):
         """client_getter(): the HomeAssistantClient or None; model_getter(): the last
         ha_home.build() model."""
@@ -110,7 +109,13 @@ class DetailPane(QWidget):
         self.btn_replay.setToolTip(tr("The rooms coloured by this value over the period, "
                                       "with the robot's outings, in the Temporal Controller"))
         self.btn_replay.clicked.connect(self.replay_on_map)
-        for button in (self.btn_compare, self.btn_export, self.btn_replay):
+        self.btn_stop = QToolButton()
+        self.btn_stop.setText(tr("■ Stop"))
+        self.btn_stop.setToolTip(tr("Stop the replay and put the map back as it was"))
+        self.btn_stop.clicked.connect(replay().stop)
+        self.btn_stop.setVisible(replay().is_active())
+        replay().changed.connect(self._on_replay_changed)
+        for button in (self.btn_compare, self.btn_export, self.btn_replay, self.btn_stop):
             button.setAutoRaise(True)
             head.addWidget(button)
         layout.addLayout(head)
@@ -122,6 +127,15 @@ class DetailPane(QWidget):
         self.lbl_stats.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         layout.addWidget(self.lbl_stats)
         self._update_buttons()
+
+    def shutdown(self):
+        try:
+            replay().changed.disconnect(self._on_replay_changed)
+        except (TypeError, RuntimeError):
+            pass
+
+    def _on_replay_changed(self):
+        self.btn_stop.setVisible(replay().is_active())
 
     def _update_buttons(self):
         compare = self._subject is not None and self._subject[0] == "compare"
@@ -463,6 +477,8 @@ class DetailPane(QWidget):
         properties.setStartField("start")
         properties.setEndField("end")
         properties.setIsActive(True)
+        session = replay()
+        session.begin()
         project = QgsProject.instance()
         # In the Home group of the HomeQGIS group (toolbelt/layer_tree.py)
         home = layer_tree.section("home", project)
@@ -472,17 +488,39 @@ class DetailPane(QWidget):
             group.setCustomProperty(REPLAY_GROUP, True)
         for child in list(group.findLayers()):   # one replay at a time
             project.removeMapLayer(child.layerId())
-        project.addMapLayer(layer, False)
-        group.addLayer(layer)
-        days, day = [], date.fromtimestamp(start)
-        while day <= date.fromtimestamp(end):
-            days.append(day)
-            day += timedelta(days=1)
-        self.robotDaysRequested.emit(days)
-        from ..history.tab import animate
-        animate(start, end)
+        # The robot above the rooms, a short trail behind it
+        robot = self._robot_layers(start, end)
+        for added in robot + [layer]:
+            project.addMapLayer(added, False)
+            group.addLayer(added)
+            session.show(added, True)
+        for points in robot:
+            session.follow(points, "time", trail_s=TRAIL_FRAMES * frame_step(start, end))
+        session.added(robot + [layer])
+        session.play(start, end)
         self.lbl_stats.setText(tr("{n} room(s) on the map, from {low} to {high}.").format(
             n=matched, low=f"{low:.1f}", high=f"{high:.1f}"))
+
+    @staticmethod
+    def _robot_layers(start, end):
+        """The robot's recorded positions over the period: a layer per day with a
+        history file. Layers of their own, so that a day already on the map stays
+        as it is."""
+        from ..history.tab import _style
+        folder = history_folder()
+        layers, day = [], date.fromtimestamp(start)
+        while folder and day <= date.fromtimestamp(end):
+            path = day_path(folder, datetime(day.year, day.month, day.day, 12).timestamp())
+            if os.path.exists(path):
+                layer = QgsVectorLayer(f"{path}|layername=points",
+                                       tr("Robot {day}").format(day=f"{day:%d/%m}"), "ogr")
+                if layer.isValid():
+                    if not layer.crs().isValid():
+                        layer.setCrs(robot_crs())
+                    _style(layer, "points")
+                    layers.append(layer)
+            day += timedelta(days=1)
+        return layers
 
     @staticmethod
     def _rooms_layer():

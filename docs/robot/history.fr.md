@@ -55,6 +55,9 @@ par jour ; une année par mois, replié, avec la date devant chaque sortie.
 - **Rejouer** joue la sortie sélectionnée (ou le jour) dans le **contrôleur
   temporel** de QGIS en une trentaine de secondes : les points apparaissent au fil du
   trajet du robot.
+- **Arrêter le replay** (affiché pendant un replay) remet la carte comme avant : les
+  couches affichées auparavant, plus de filtre temporel, et le jour retiré si le
+  replay l'avait chargé.
 - **Ouvrir le dossier** ouvre le dossier de l'historique.
 
 Les couches déjà sur la carte sont rafraîchies à mesure que de nouveaux relevés sont

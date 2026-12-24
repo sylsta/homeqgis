@@ -11,17 +11,17 @@ from datetime import date, datetime
 from qgis.PyQt.QtCore import QDate, QDateTime, QLocale, Qt, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QColor, QDesktopServices
 from qgis.PyQt.QtWidgets import (
-    QAction, QComboBox, QDateEdit, QHBoxLayout, QLabel, QSizePolicy, QToolButton,
+    QComboBox, QDateEdit, QHBoxLayout, QLabel, QSizePolicy, QToolButton,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 from qgis.core import (
-    Qgis, QgsApplication, QgsCategorizedSymbolRenderer, QgsDateTimeRange, QgsFeatureRequest,
-    QgsInterval, QgsLineSymbol, QgsMarkerSymbol, QgsProject, QgsRendererCategory,
-    QgsVectorLayer,
+    QgsApplication, QgsCategorizedSymbolRenderer, QgsFeatureRequest, QgsLineSymbol,
+    QgsMarkerSymbol, QgsProject, QgsRendererCategory, QgsVectorLayer,
 )
 
 from ..toolbelt import layer_tree
 from ..toolbelt.coords import robot_crs
+from ..toolbelt.replay import replay
 from .logic import format_duration, period_days, summarize, week_key
 from .store import day_path, history_folder, read_outings
 from ..toolbelt.i18n import tr
@@ -32,8 +32,6 @@ ROOT_GROUP_KEY = "domotiqgis/history"      # custom property of our layer groups
 LAYER_KEY = "domotiqgis/history_layer"     # custom property of our layers: "<day> <name>"
 ACTIVITY_COLORS = {"cleaning": "#2e7d32", "go_to": "#1565c0", "returning": "#ef6c00",
                    "manual": "#6a1b9a", "mapping": "#00838f", "other": "#757575"}
-REPLAY_SECONDS = 30      # a replay lasts about this long…
-REPLAY_FPS = 10
 COLUMNS = 6              # start, duration, activities, job, rooms, result
 ROLE_OUTING = Qt.ItemDataRole.UserRole
 
@@ -138,12 +136,18 @@ class HistoryTab(QWidget):
                                      tr("Replay the selected outing (or the whole day) with "
                                         "QGIS's Temporal Controller"),
                                      self.replay, "/mIndicatorTemporal.svg")
+        self.btn_stop = self._tool(tr("Stop the replay"),
+                                   tr("Stop the replay and put the map back as it was"),
+                                   replay().stop, "/mActionStop.svg")
+        self.btn_stop.setVisible(replay().is_active())
+        replay().changed.connect(self._on_replay_changed)
         self.btn_folder = self._tool(tr("Open folder"), tr("Open the history folder"),
                                      self._open_folder, "/mActionFileOpen.svg")
         self.btn_robot = self._tool(tr("From the robot"), "", self.importRequested.emit,
                                     "/mActionRefresh.svg")
         self.set_robot_import(False, False)
-        for button in (self.btn_load, self.btn_replay, self.btn_robot, self.btn_folder):
+        for button in (self.btn_load, self.btn_replay, self.btn_stop, self.btn_robot,
+                       self.btn_folder):
             buttons.addWidget(button)
         buttons.addStretch(1)
         layout.addLayout(buttons)
@@ -171,6 +175,10 @@ class HistoryTab(QWidget):
         self.refresh()
 
     def shutdown(self):
+        try:
+            replay().changed.disconnect(self._on_replay_changed)
+        except (TypeError, RuntimeError):
+            pass
         if self._connected:
             try:
                 QgsProject.instance().homePathChanged.disconnect(self.refresh)
@@ -409,6 +417,7 @@ class HistoryTab(QWidget):
             layers = self._load_day(day)
             if layers:
                 loaded[day] = layers
+                replay().keep(layers.values())   # asked for: they outlive the replay
         if not loaded:
             return {}
         if zoom:
@@ -468,31 +477,34 @@ class HistoryTab(QWidget):
             end = max(r.get("end") or 0 for r in records)
         if not start or not end or end <= start:
             return
+        session = replay()
+        session.stop()   # the one before: the map as it was, then this one
+        known = {layer.id() for layer in self._our_layers()}
         layers = self._load_day(day)
         points = layers.get("points")
         if points is None:
             return
-        properties = points.temporalProperties()
-        properties.setMode(Qgis.VectorTemporalMode.FeatureDateTimeInstantFromField)
-        properties.setStartField("time")
-        properties.setAccumulateFeatures(True)   # the trail so far
-        properties.setIsActive(True)
-        root = QgsProject.instance().layerTreeRoot()
+        session.begin()
+        session.added([layer for layer in layers.values() if layer.id() not in known])
+        # The trail so far, of the selected outing alone
+        session.follow(points, "time", only="" if selected is None else
+                       "\"outing\" = '{}'".format(str(outing["outing"]).replace("'", "''")))
         for name, layer in layers.items():
-            node = root.findLayer(layer.id())
-            if node is not None:
-                node.setItemVisibilityChecked(name == "points")
+            session.show(layer, name == "points")
         if selected is not None:
             self._select_and_zoom(layers["outings"], selected[0]["outing"])
         else:
             self._zoom_to([layers["outings"]])
-        self._start_animation(start, end)
+        session.play(start, end)
         self.lbl_info.setText(tr("Replay in the Temporal Controller: the points appear as the "
                                  "robot went; the segments and outings layers of the day are "
                                  "hidden meanwhile."))
 
-    def _start_animation(self, start, end):
-        animate(start, end)
+    def _on_replay_changed(self):
+        active = replay().is_active()
+        self.btn_stop.setVisible(active)
+        if not active:
+            self.lbl_info.setText("")
 
     def _open_folder(self):
         folder = self._folder()
@@ -520,26 +532,3 @@ def _style(layer, name):
                                                    "outline_style": "no", "size": "1.4"})
         categories.append(QgsRendererCategory(activity, symbol, labels[activity]))
     layer.setRenderer(QgsCategorizedSymbolRenderer("activity", categories))
-
-
-def animate(start, end, seconds=REPLAY_SECONDS):
-    """Play [start, end] (Unix times) in QGIS's Temporal Controller, in about
-    seconds (its panel is opened if needed)."""
-    from qgis.utils import iface
-    if iface is None:
-        return
-    action = iface.mainWindow().findChild(QAction, "mActionTemporalController")
-    if action is not None and not action.isChecked():
-        action.trigger()   # shows the Temporal Controller panel
-    navigation = iface.mapCanvas().temporalController()
-    if not hasattr(navigation, "setTemporalExtents"):
-        return
-    step_s = max(2, round((end - start) / (seconds * REPLAY_FPS)))
-    navigation.setNavigationMode(Qgis.TemporalNavigationMode.Animated)
-    navigation.setTemporalExtents(QgsDateTimeRange(
-        QDateTime.fromMSecsSinceEpoch(int(start * 1000)),
-        QDateTime.fromMSecsSinceEpoch(int((end + step_s) * 1000))))
-    navigation.setFrameDuration(QgsInterval(step_s))
-    navigation.setFramesPerSecond(REPLAY_FPS)
-    navigation.setCurrentFrameNumber(0)
-    navigation.playForward()

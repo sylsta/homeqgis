@@ -4623,5 +4623,21 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <source>Off: QGIS starts online, or offline if the last session ended offline.</source>
         <translation>Désactivé : QGIS démarre en ligne, ou hors ligne si la dernière session s'est terminée hors ligne.</translation>
     </message>
+    <message>
+        <source>Stop the replay</source>
+        <translation>Arrêter le replay</translation>
+    </message>
+    <message>
+        <source>Stop the replay and put the map back as it was</source>
+        <translation>Arrête le replay et remet la carte comme avant</translation>
+    </message>
+    <message>
+        <source>■ Stop</source>
+        <translation>■ Arrêter</translation>
+    </message>
+    <message>
+        <source>Robot {day}</source>
+        <translation>Robot {day}</translation>
+    </message>
 </context>
 </TS>

@@ -50,6 +50,8 @@ with the date in front of each outing.
   halo of each outing, and the points, hidden at first.
 - **Replay** plays the selected outing (or the day) in QGIS's **Temporal
   Controller** in about 30 seconds: the points appear as the robot went.
+- **Stop the replay** (shown during a replay) puts the map back as it was: the layers
+  shown before, no time filter, and the day removed if the replay had loaded it.
 - **Open folder** opens the history folder.
 
 Layers already on the map are refreshed as new readings are written.

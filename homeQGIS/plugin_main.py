@@ -24,6 +24,7 @@ from .valetudo.boot_monitor import BootMonitor
 from .valetudo.client import ValetudoClient
 from .toolbelt import layer_tree, messages, online
 from .toolbelt.jobs import jobs
+from .toolbelt.replay import replay
 from .gui.locator_filter import HomeLocatorFilter, groups as locator_groups
 from .toolbelt.coords import q2v, robot_crs, v2q
 from .history.recorder import HistoryRecorder
@@ -550,6 +551,7 @@ class ValetudoPlugin:
 
     def unload(self):
         self._unloaded = True   # before anything else: removing the panel emits signals
+        replay().stop()   # the map as it was before it
         if QgsSettings().contains(KEY_APP_MODE):
             try:
                 QgsApplication.instance().aboutToQuit.disconnect(

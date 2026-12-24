@@ -9,6 +9,11 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 
 ## [Unreleased]
 
+- *Stop the replay*: puts the map back as it was before the replay
+- Home replay: the robot moves through the rooms
+- Fixed: replays were off by the time zone (in France, all the points at once)
+- Replaying one outing no longer shows the day's earlier ones
+
 ## [0.5.0] - 2026-12-22
 
 - QGIS starts offline by default (setting *Start offline*)

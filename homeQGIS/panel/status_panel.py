@@ -619,8 +619,6 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self.home_tab = HomeTab()
         self.home_tab.problemsChanged.connect(self._on_home_problems)
         self.home_tab.settingsRequested.connect(self.settingsRequested)
-        self.home_tab.robotDaysRequested.connect(
-            lambda days: [self.history_tab._load_day(day) for day in days])
         pages["home"] = self.home_tab
         self._top_pages = pages
         self._top_icons = {"robot": icon(LOGO), "home": icon("tab_home"),
