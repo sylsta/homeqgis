@@ -16,12 +16,13 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.core import (
     QgsApplication, QgsCategorizedSymbolRenderer, QgsFeatureRequest, QgsLineSymbol,
-    QgsMarkerSymbol, QgsProject, QgsRendererCategory, QgsVectorLayer,
+    QgsMarkerSymbol, QgsProject, QgsRendererCategory, QgsSettings, QgsVectorLayer,
 )
 
 from ..toolbelt import layer_tree
 from ..toolbelt.coords import robot_crs
 from ..toolbelt.replay import replay
+from . import track
 from .logic import format_duration, period_days, summarize, week_key
 from .store import day_path, history_folder, read_outings
 from ..toolbelt.i18n import tr
@@ -32,6 +33,10 @@ ROOT_GROUP_KEY = "domotiqgis/history"      # custom property of our layer groups
 LAYER_KEY = "domotiqgis/history_layer"     # custom property of our layers: "<day> <name>"
 ACTIVITY_COLORS = {"cleaning": "#2e7d32", "go_to": "#1565c0", "returning": "#ef6c00",
                    "manual": "#6a1b9a", "mapping": "#00838f", "other": "#757575"}
+REPLAY_KEY = "homeqgis/replay"             # custom property of the replay's group
+KEY_REPLAY_SPEED = "valetudo/replay_speed"
+# The most frames of a replay (10 per second): 30 s, 1 min, or a frame per reading
+REPLAY_SPEEDS = {"fast": 300, "normal": 600, "points": None}
 COLUMNS = 6              # start, duration, activities, job, rooms, result
 ROLE_OUTING = Qt.ItemDataRole.UserRole
 
@@ -81,6 +86,7 @@ class HistoryTab(QWidget):
         super().__init__(parent)
         self._outings = {}      # outing id -> (record, day)
         self._connected = False
+        self._replaying = None  # (day, outing or None) while this tab's replay is on
         self._build()
         self.date.setDate(QDate.currentDate())
         self.mode.currentIndexChanged.connect(lambda *_: self.refresh())
@@ -136,6 +142,15 @@ class HistoryTab(QWidget):
                                      tr("Replay the selected outing (or the whole day) with "
                                         "QGIS's Temporal Controller"),
                                      self.replay, "/mIndicatorTemporal.svg")
+        self.speed = QComboBox()
+        self.speed.addItem(tr("Fast (30 s)"), "fast")
+        self.speed.addItem(tr("Normal (1 min)"), "normal")
+        self.speed.addItem(tr("Point by point"), "points")
+        self.speed.setToolTip(tr("Speed of the replay: 30 s or 1 min at most, or each "
+                                 "recorded position in turn, 10 per second"))
+        self.speed.setCurrentIndex(max(0, self.speed.findData(
+            QgsSettings().value(KEY_REPLAY_SPEED, "normal", type=str))))
+        self.speed.currentIndexChanged.connect(self._on_speed)
         self.btn_stop = self._tool(tr("Stop the replay"),
                                    tr("Stop the replay and put the map back as it was"),
                                    replay().stop, "/mActionStop.svg")
@@ -146,7 +161,7 @@ class HistoryTab(QWidget):
         self.btn_robot = self._tool(tr("From the robot"), "", self.importRequested.emit,
                                     "/mActionRefresh.svg")
         self.set_robot_import(False, False)
-        for button in (self.btn_load, self.btn_replay, self.btn_stop, self.btn_robot,
+        for button in (self.btn_load, self.btn_replay, self.speed, self.btn_stop, self.btn_robot,
                        self.btn_folder):
             buttons.addWidget(button)
         buttons.addStretch(1)
@@ -417,7 +432,6 @@ class HistoryTab(QWidget):
             layers = self._load_day(day)
             if layers:
                 loaded[day] = layers
-                replay().keep(layers.values())   # asked for: they outlive the replay
         if not loaded:
             return {}
         if zoom:
@@ -463,47 +477,62 @@ class HistoryTab(QWidget):
     # -- replay ------------------------------------------------------------------------
 
     def replay(self):
+        """Replay the selected outing, or the whole day."""
         selected = self._selected_outing()
         if selected is not None:
-            outing, day = selected
-            start, end = outing.get("start"), outing.get("end")
-        else:   # the whole day (in a week: the first day with outings)
-            days = sorted({d for _r, d in self._outings.values()})
-            if not days:
-                return
-            day = days[0]
-            records = [r for r, d in self._outings.values() if d == day]
-            start = min(r.get("start") or 0 for r in records)
-            end = max(r.get("end") or 0 for r in records)
-        if not start or not end or end <= start:
+            self._play(selected[1], selected[0]["outing"])
+            return
+        days = sorted({d for _r, d in self._outings.values()})
+        if days:   # (in a week: the first day with outings)
+            self._play(days[0], None)
+
+    def _play(self, day, outing):
+        """The robot moves from reading to reading, its path drawn behind it, in two
+        layers made for the replay (history/track.py)."""
+        folder = self._folder()
+        readings = track.read(day_path(folder, self._t(day)), outing) if folder else []
+        if len(readings) < 2:
+            self.lbl_info.setText(tr("No recorded position to replay."))
             return
         session = replay()
-        session.stop()   # the one before: the map as it was, then this one
-        known = {layer.id() for layer in self._our_layers()}
-        layers = self._load_day(day)
-        points = layers.get("points")
-        if points is None:
-            return
-        session.begin()
-        session.added([layer for layer in layers.values() if layer.id() not in known])
-        # The trail so far, of the selected outing alone
-        session.follow(points, "time", only="" if selected is None else
-                       "\"outing\" = '{}'".format(str(outing["outing"]).replace("'", "''")))
-        for name, layer in layers.items():
-            session.show(layer, name == "points")
-        if selected is not None:
-            self._select_and_zoom(layers["outings"], selected[0]["outing"])
-        else:
-            self._zoom_to([layers["outings"]])
-        session.play(start, end)
-        self.lbl_info.setText(tr("Replay in the Temporal Controller: the points appear as the "
-                                 "robot went; the segments and outings layers of the day are "
-                                 "hidden meanwhile."))
+        session.begin()   # stops the one before
+        self._replaying = (day, outing)
+        frames = track.frames_by_reading(readings, REPLAY_SPEEDS[self.speed.currentData()])
+        layers = [track.robot_layer(readings, frames), track.path_layer(readings)]
+        project = QgsProject.instance()
+        top = layer_tree.root_group(project)
+        for old in top.findGroups():   # from a project saved during a replay
+            if old.customProperty(REPLAY_KEY):
+                for node in old.findLayers():
+                    project.removeMapLayer(node.layerId())
+                top.removeChildNode(old)
+        group = top.insertGroup(0, tr("Replay in progress"))
+        group.setCustomProperty(REPLAY_KEY, True)
+        session.added(layers)
+        for layer in layers:
+            project.addMapLayer(layer, False)
+            group.addLayer(layer)
+            session.show(layer, True)
+        # Not to be taken for it: the robot as it is now, and the days on the map
+        for layer in self._our_layers():
+            session.show(layer, False)
+        session.hide_present_robot()
+        self._zoom_to(layers[1:])
+        session.play(frames[0].begin, frames[-1].end, [frame[:2] for frame in frames])
+        self.lbl_info.setText(tr("Replay in the Temporal Controller: pause, go back or move the "
+                                 "slider there. The robot's present position and the days "
+                                 "already on the map are hidden meanwhile."))
+
+    def _on_speed(self, *_):
+        QgsSettings().setValue(KEY_REPLAY_SPEED, self.speed.currentData())
+        if replay().is_active() and self._replaying is not None:
+            self._play(*self._replaying)   # again, at this speed
 
     def _on_replay_changed(self):
         active = replay().is_active()
         self.btn_stop.setVisible(active)
         if not active:
+            self._replaying = None
             self.lbl_info.setText("")
 
     def _open_folder(self):

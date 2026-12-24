@@ -49,9 +49,14 @@ with the date in front of each outing.
   *HomeQGIS › History › Week NN · YYYY › day*: segments coloured by activity over a light
   halo of each outing, and the points, hidden at first.
 - **Replay** plays the selected outing (or the day) in QGIS's **Temporal
-  Controller** in about 30 seconds: the points appear as the robot went.
+  Controller**: the robot goes from one recorded position to the next, and its path is
+  drawn behind it, coloured by activity. Times when nothing was recorded are skipped,
+  and no line crosses a hole in the recording. Next to it, the speed: *Fast (30 s)*,
+  *Normal (1 min)* or *Point by point* (each position, 10 per second). The robot and
+  its path are temporary layers (*HomeQGIS › Replay in progress*); the robot's present position
+  and the days on the map are hidden meanwhile.
 - **Stop the replay** (shown during a replay) puts the map back as it was: the layers
-  shown before, no time filter, and the day removed if the replay had loaded it.
+  shown before, no time filter, the replay's layers removed.
 - **Open folder** opens the history folder.
 
 Layers already on the map are refreshed as new readings are written.

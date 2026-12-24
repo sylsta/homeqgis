@@ -82,17 +82,22 @@ def layer_names():
     }
 
 
+def robot_symbol(size=6):
+    """The robot, turned by the layer's "angle" (also in a replay: history/track.py)."""
+    robot = QgsMarkerSymbol.createSimple({"name": "arrow", "color": "#e31a1c",
+                                          "outline_color": "black", "size": str(size)})
+    robot.setDataDefinedAngle(QgsProperty.fromExpression(
+        f'coalesce("angle", 0) + {ROBOT_ANGLE_OFFSET}'))
+    return robot
+
+
 def _points_renderer():
     """One symbol per point type, so the robot is not confused with its dock."""
     def marker(**props):
         return QgsMarkerSymbol.createSimple({k: str(v) for k, v in props.items()})
 
-    robot = marker(name="arrow", color="#e31a1c", outline_color="black", size=6)
-    robot.setDataDefinedAngle(QgsProperty.fromExpression(
-        f'coalesce("angle", 0) + {ROBOT_ANGLE_OFFSET}'))
-
     categories = [
-        QgsRendererCategory("robot_position", robot, tr("Robot")),
+        QgsRendererCategory("robot_position", robot_symbol(), tr("Robot")),
         QgsRendererCategory("charger_location", marker(
             name="square", color="#33a02c", outline_color="black", size=4), tr("Dock")),
         QgsRendererCategory("go_to_target", marker(

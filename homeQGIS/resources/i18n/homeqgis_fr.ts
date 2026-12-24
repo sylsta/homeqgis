@@ -2620,10 +2620,6 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <translation>Ouvrir le dossier de l'historique</translation>
     </message>
     <message>
-        <source>Replay in the Temporal Controller: the points appear as the robot went; the segments and outings layers of the day are hidden meanwhile.</source>
-        <translation>Lecture dans le contrôleur temporel : les points apparaissent au fil du trajet du robot ; les couches des segments et des sorties du jour sont masquées pendant ce temps.</translation>
-    </message>
-    <message>
         <source>{n} outing(s)</source>
         <translation>{n} sortie(s)</translation>
     </message>
@@ -4636,8 +4632,32 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <translation>■ Arrêter</translation>
     </message>
     <message>
-        <source>Robot {day}</source>
-        <translation>Robot {day}</translation>
+        <source>Fast (30 s)</source>
+        <translation>Rapide (30 s)</translation>
+    </message>
+    <message>
+        <source>Normal (1 min)</source>
+        <translation>Normal (1 min)</translation>
+    </message>
+    <message>
+        <source>Point by point</source>
+        <translation>Point par point</translation>
+    </message>
+    <message>
+        <source>Speed of the replay: 30 s or 1 min at most, or each recorded position in turn, 10 per second</source>
+        <translation>Vitesse du replay : 30 s ou 1 min au plus, ou chaque position enregistrée l'une après l'autre, 10 par seconde</translation>
+    </message>
+    <message>
+        <source>No recorded position to replay.</source>
+        <translation>Aucune position enregistrée à rejouer.</translation>
+    </message>
+    <message>
+        <source>Replay in the Temporal Controller: pause, go back or move the slider there. The robot's present position and the days already on the map are hidden meanwhile.</source>
+        <translation>Lecture dans le contrôleur temporel : c'est là que vous pouvez mettre en pause, revenir en arrière ou déplacer le curseur. La position actuelle du robot et les jours déjà sur la carte sont masqués pendant ce temps.</translation>
+    </message>
+    <message>
+        <source>Replay in progress</source>
+        <translation>Replay en cours</translation>
     </message>
 </context>
 </TS>

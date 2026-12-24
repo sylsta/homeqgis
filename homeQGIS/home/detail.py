@@ -28,10 +28,11 @@ from qgis.core import (QgsFeature, QgsField, QgsFillSymbol,
 
 from ..toolbelt import layer_tree
 from ..toolbelt.coords import robot_crs
-from ..toolbelt.replay import TRAIL_FRAMES, frame_step, replay
+from ..toolbelt.replay import TRAIL_FRAMES, clock, frame_step, replay
 from . import ha_history
 from . import ha_home
 from ..panel.charts import ChartWidget
+from ..history import track
 from ..history.logic import format_duration
 from ..history.store import day_path, history_folder, read_outings
 from ..toolbelt.i18n import tr
@@ -448,8 +449,7 @@ class DetailPane(QWidget):
                 feature = QgsFeature(layer.fields())
                 feature.setGeometry(shape)
                 feature.setAttributes([area, round(mean, 2),
-                                       QDateTime.fromMSecsSinceEpoch(int(t * 1000)),
-                                       QDateTime.fromMSecsSinceEpoch(int((t + step) * 1000))])
+                                       clock(t), clock(t + step)])
                 features.append(feature)
                 values.append(mean)
         if not features:
@@ -488,39 +488,33 @@ class DetailPane(QWidget):
             group.setCustomProperty(REPLAY_GROUP, True)
         for child in list(group.findLayers()):   # one replay at a time
             project.removeMapLayer(child.layerId())
-        # The robot above the rooms, a short trail behind it
+        # The robot above the rooms, a short path behind it
         robot = self._robot_layers(start, end)
+        session.added(robot + [layer])
         for added in robot + [layer]:
             project.addMapLayer(added, False)
             group.addLayer(added)
             session.show(added, True)
-        for points in robot:
-            session.follow(points, "time", trail_s=TRAIL_FRAMES * frame_step(start, end))
-        session.added(robot + [layer])
+        if robot:
+            session.hide_present_robot()
         session.play(start, end)
         self.lbl_stats.setText(tr("{n} room(s) on the map, from {low} to {high}.").format(
             n=matched, low=f"{low:.1f}", high=f"{high:.1f}"))
 
     @staticmethod
     def _robot_layers(start, end):
-        """The robot's recorded positions over the period: a layer per day with a
-        history file. Layers of their own, so that a day already on the map stays
-        as it is."""
-        from ..history.tab import _style
-        folder = history_folder()
-        layers, day = [], date.fromtimestamp(start)
+        """The robot and its path over the period (history/track.py), if recorded."""
+        folder, readings, day = history_folder(), [], date.fromtimestamp(start)
         while folder and day <= date.fromtimestamp(end):
             path = day_path(folder, datetime(day.year, day.month, day.day, 12).timestamp())
-            if os.path.exists(path):
-                layer = QgsVectorLayer(f"{path}|layername=points",
-                                       tr("Robot {day}").format(day=f"{day:%d/%m}"), "ogr")
-                if layer.isValid():
-                    if not layer.crs().isValid():
-                        layer.setCrs(robot_crs())
-                    _style(layer, "points")
-                    layers.append(layer)
+            readings += track.read(path)
             day += timedelta(days=1)
-        return layers
+        readings = track.clean([r for r in readings if start <= r.t <= end])
+        if not readings:
+            return []
+        step = frame_step(start, end)
+        return [track.robot_layer(readings, track.frames_by_time(readings, start, step)),
+                track.path_layer(readings, trail_s=TRAIL_FRAMES * step)]
 
     @staticmethod
     def _rooms_layer():

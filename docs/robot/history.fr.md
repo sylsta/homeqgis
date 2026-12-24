@@ -53,11 +53,16 @@ par jour ; une année par mois, replié, avec la date devant chaque sortie.
   colorés par activité sur un halo clair de chaque sortie, et les points, masqués au
   départ.
 - **Rejouer** joue la sortie sélectionnée (ou le jour) dans le **contrôleur
-  temporel** de QGIS en une trentaine de secondes : les points apparaissent au fil du
-  trajet du robot.
+  temporel** de QGIS : le robot va d'une position enregistrée à la suivante, et son
+  parcours se dessine derrière lui, coloré par activité. Les moments sans
+  enregistrement sont sautés, et aucune ligne ne traverse un trou de l'enregistrement.
+  À côté, la vitesse : *Rapide (30 s)*, *Normal (1 min)* ou *Point par point* (chaque
+  position, 10 par seconde). Le robot et son parcours sont des couches temporaires
+  (*HomeQGIS › Replay en cours*) ; la position actuelle du robot et les jours sur la carte sont
+  masqués pendant ce temps.
 - **Arrêter le replay** (affiché pendant un replay) remet la carte comme avant : les
-  couches affichées auparavant, plus de filtre temporel, et le jour retiré si le
-  replay l'avait chargé.
+  couches affichées auparavant, plus de filtre temporel, les couches du replay
+  retirées.
 - **Ouvrir le dossier** ouvre le dossier de l'historique.
 
 Les couches déjà sur la carte sont rafraîchies à mesure que de nouveaux relevés sont

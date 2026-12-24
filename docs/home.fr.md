@@ -60,7 +60,7 @@ chaque pièce).
 Après un Comparer, **▶ Carte** colore les pièces du robot nommées comme les pièces
 Home Assistant selon cette valeur, heure par heure, et rejoue le tout dans le
 **Contrôleur temporel** de QGIS : les pièces se réchauffent et se refroidissent, et le
-robot passe, avec une courte traînée, là où son [historique](robot/history.md) a été
+robot passe, avec un court tracé derrière lui, là où son [historique](robot/history.md) a été
 enregistré. La carte du robot doit être affichée. Les couches sont dans le groupe
 *Relecture maison* (*HomeQGIS › Maison*) ; **■ Arrêter** les retire et remet la carte
 comme avant.
