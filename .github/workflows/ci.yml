@@ -19,20 +19,26 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix:   # the oldest version supported (Qt 5), the last one
-        qgis: ["release-3_38", "latest"]
-    container: qgis/qgis:${{ matrix.qgis }}
+      matrix:   # the oldest version supported (Qt 5), the last one (Qt 6)
+        qgis: ["qgis=3.38", "qgis>=4"]
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install QGIS (conda-forge)
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: qgis
+          create-args: >-
+            -c conda-forge "${{ matrix.qgis }}" pytest
+
       - name: Tests with QGIS
+        shell: bash -el {0}
         run: |
-          python3 -c "from qgis.core import Qgis; print('QGIS', Qgis.QGIS_VERSION)"
-          python3 -m pytest --version || apt-get install -y -qq python3-pytest \
-            || (apt-get update -qq && apt-get install -y -qq python3-pytest)
-          python3 -m pytest tests/qgis
+          export PYTHONPATH="$CONDA_PREFIX/share/qgis/python"
+          python -c "from qgis.core import Qgis; print('QGIS', Qgis.QGIS_VERSION)"
+          python -m pytest tests/qgis
 
   checks:
     runs-on: ubuntu-latest
