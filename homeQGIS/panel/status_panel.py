@@ -54,7 +54,7 @@ from .robot_state import RobotStateMixin
 from .schedule_tab import ScheduleMixin
 from .servers_section import ServersMixin
 from .terminal_tab import TerminalMixin
-from .widgets import EmptyNote, JobStrip, badge_icon
+from .widgets import EmptyNote, JobStrip, badge_icon, flowing, flowing_strip
 from .wifi_tab import WifiMixin
 
 KEY_TAB = "valetudo/panel_tab"
@@ -85,7 +85,7 @@ UI_WIDGETS = (
     "spin_wifi_bad", "wifi_qgis_grid", "lbl_robot_recorder", "wifi_robot_grid",
     "btn_pi_latest", "btn_pi_full", "lbl_pi_thumb",
     # Camera
-    "tab_camera", "camera_layout", "camera_light", "btn_camera_full",
+    "tab_camera", "camera_layout", "camera_controls", "camera_light", "btn_camera_full",
     # Maintenance (robot, consumables, dock station, statistics, boot, events)
     "tab_maintenance", "box_consumables", "consumables_form", "box_dock", "dock_form", "dock_grid",
     "box_current", "lbl_cur_time", "lbl_cur_area", "box_total", "lbl_tot_count",
@@ -163,6 +163,9 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         theme = QgsApplication.getThemeIcon
 
         # -- status strip: click it for the Status tab ---------------------------------
+        # (goes on to the next line: a job, a warning and the servers would widen the panel)
+        self.strip_layout = flowing_strip(self.strip)
+        self.strip_layout.push_right(self.btn_menu)
         self.lbl_logo.setPixmap(icon(LOGO).pixmap(18, 18))
         self.btn_menu.setIcon(icon("menu"))
         self.menu = QMenu(self)
@@ -223,6 +226,12 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
         self._battery_flag = None   # charging, charged, discharging
         self.btn_primary.clicked.connect(self._on_primary)
         self._update_primary()
+
+        # -- Rows of buttons that go on to the next line in a narrow panel ---------------
+        flowing(self.tab_schedule.layout(), self.schedule_buttons, right=self.btn_tonight)
+        flowing(self.camera_layout, self.camera_controls, right=self.btn_camera_full)
+        flowing(self.wifi_pi_layout, self.wifi_pi_buttons).grow(self.btn_pi_latest,
+                                                                self.btn_pi_full)
 
         self._build_clean()
 
@@ -443,6 +452,7 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
             settings.setDefaultAction(act["settings"])
             settings.setAutoRaise(True)
             self.strip_layout.insertWidget(self.strip_layout.indexOf(self.btn_menu), settings)
+            self.strip_layout.push_right(settings)
         # ⋮ menu: occasional commands
         for key in ("locate", None, "watch_boot", "reboot", None, "offline", "settings"):
             if key is None:

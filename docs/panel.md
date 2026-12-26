@@ -21,6 +21,9 @@ The panel holds everything; the QGIS menu and toolbar stay minimal.
 
 ![The panel](images/panel.png)
 
+The panel can be made narrow (about 300 pixels): the status strip and the rows of buttons
+then go on to the next line.
+
 ## The status strip
 
 Always visible, at the top:

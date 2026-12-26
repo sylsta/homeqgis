@@ -93,5 +93,5 @@ orange); it reconnects by itself 10 s after the link drops.
 | Linux computer | the system log: `journalctl` where systemd runs, else `/var/log/syslog` (may need `root` or the `adm` group); or your own *Log command* |
 | Home Assistant | `ha core logs -n 200 -f` by default (Home Assistant OS); e.g. `docker logs -f -n 200 homeassistant` for another installation |
 
-*Scroll to new lines* keeps the newest line in view; untick it to read older lines
+*Follow* keeps the newest line in view; untick it to read older lines
 in peace. *Clear* empties the view (not the file).

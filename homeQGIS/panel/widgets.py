@@ -1,5 +1,5 @@
 """Small widgets of the status panel: signal graph, full-screen video, tab badges, a
-layout that wraps its widgets like words (favourite cleanings), the long jobs in the
+layout that wraps its widgets like words (rows of buttons), the long jobs in the
 strip, and the note a tab shows when it has nothing to show yet."""
 
 import time
@@ -131,16 +131,34 @@ class VideoWindow(QWidget):
 
 class FlowLayout(QLayout):
     """Widgets side by side, going on to the next line when the row is full (the Qt
-    "flow layout" example). Used for the favourite cleanings' buttons."""
+    "flow layout" example). For any row of buttons of the panel: a QHBoxLayout would keep
+    the whole panel at least as wide as the row, even when its tab is not shown (see
+    tests/qgis/test_panel_width.py).
+
+    grow(widget…): these take the room left in their row (several share it).
+    push_right(widget): when all fit in one row, this one and the next go to its end."""
 
     def __init__(self, parent=None, spacing=4):
         super().__init__(parent)
         self._items = []
+        self._growing = []
+        self._pushed = None
         self.setContentsMargins(0, 0, 0, 0)
         self.setSpacing(spacing)
 
+    def grow(self, *widgets):
+        self._growing.extend(widgets)
+
+    def push_right(self, widget):
+        self._pushed = widget
+
     def addItem(self, item):   # noqa: N802 (Qt's name)
         self._items.append(item)
+
+    def insertWidget(self, index, widget):   # noqa: N802 (as QBoxLayout's)
+        self.addWidget(widget)
+        if index >= 0:
+            self._items.insert(index, self._items.pop())
 
     def count(self):
         return len(self._items)
@@ -174,22 +192,90 @@ class FlowLayout(QLayout):
         margins = self.contentsMargins()
         return size + QSize(margins.left() + margins.right(), margins.top() + margins.bottom())
 
-    def _arrange(self, rect, move):
-        """Place the items row by row in rect; returns the height they take."""
-        margins = self.contentsMargins()
-        area = rect.adjusted(margins.left(), margins.top(), -margins.right(), -margins.bottom())
-        x, y, row_height = area.x(), area.y(), 0
+    def _rows(self, width):
+        """The items shown, row by row: [[(item, size)…]…]."""
+        rows, used = [], 0
         for item in self._items:
             if item.widget() is not None and item.widget().isHidden():
                 continue
             hint = item.sizeHint()
-            if x + hint.width() > area.right() + 1 and row_height > 0:   # next row
-                x, y, row_height = area.x(), y + row_height + self.spacing(), 0
+            hint.setWidth(max(min(hint.width(), width), item.minimumSize().width()))
+            if not rows or used + self.spacing() + hint.width() > width:   # next row
+                rows.append([])
+                used = -self.spacing()
+            rows[-1].append((item, hint))
+            used += self.spacing() + hint.width()
+        return rows
+
+    def _arrange(self, rect, move):
+        """Place the items row by row in rect; returns the height they take."""
+        margins = self.contentsMargins()
+        area = rect.adjusted(margins.left(), margins.top(), -margins.right(), -margins.bottom())
+        rows = self._rows(area.width())
+        y = area.y()
+        for number, row in enumerate(rows):
+            if number:
+                y += self.spacing()
+            height = max(size.height() for _item, size in row)
             if move:
-                item.setGeometry(QRect(QPoint(x, y), hint))
-            x += hint.width() + self.spacing()
-            row_height = max(row_height, hint.height())
-        return y + row_height - rect.y() + margins.bottom()
+                self._place(row, area.x(), y, height, area.width(), alone=len(rows) == 1)
+            y += height
+        return y - rect.y() + margins.bottom()
+
+    def _place(self, row, x, y, height, width, alone):
+        """Place a row, its items centred in its height."""
+        left = max(0, width - sum(size.width() for _item, size in row)
+                   - self.spacing() * (len(row) - 1))   # room left in the row
+        growing = sum(item.widget() in self._growing for item, _size in row)
+        for item, size in row:
+            if item.widget() in self._growing:
+                share = left // growing
+                size = QSize(size.width() + share, size.height())
+                left, growing = left - share, growing - 1
+            elif alone and item.widget() is self._pushed:
+                x += left
+            if isinstance(item.widget(), QFrame) \
+                    and item.widget().frameShape() == QFrame.Shape.VLine:
+                size = QSize(size.width(), height)   # a separator: as high as the row
+            item.setGeometry(QRect(QPoint(x, y + (height - size.height()) // 2), size))
+            x += size.width() + self.spacing()
+
+
+def flowing_strip(strip):
+    """The same for a widget's own QHBoxLayout: its FlowLayout, with the same margins."""
+    row = strip.layout()
+    margins, widgets = row.contentsMargins(), []
+    while row.count():
+        widget = row.takeAt(0).widget()
+        if widget is not None:
+            widgets.append(widget)
+    QWidget().setLayout(row)   # the only way to take a layout from a widget: it goes with it
+    flow = FlowLayout(strip)
+    flow.setContentsMargins(margins)
+    for widget in widgets:
+        flow.addWidget(widget)
+    return flow
+
+
+def flowing(parent, row, right=None):
+    """Replace a row of the .ui file (a QHBoxLayout in the layout parent) by a FlowLayout
+    of the same widgets; right: see push_right()."""
+    flow = FlowLayout()
+    while row.count():
+        widget = row.takeAt(0).widget()
+        if widget is not None:   # (not the spacers)
+            flow.addWidget(widget)
+    index = parent.indexOf(row)
+    parent.removeItem(row)
+    row.deleteLater()
+    parent.insertLayout(index, flow)
+    if right is not None:
+        flow.push_right(right)
+    widget = parent.parentWidget()
+    while widget is not None:   # their layouts may remember the width of the old row
+        widget.updateGeometry()
+        widget = widget.parentWidget()
+    return flow
 
 
 class JobStrip(QWidget):
@@ -263,15 +349,15 @@ class EmptyNote(QFrame):
         super().__init__(parent)
         self.setObjectName("homeqgisEmptyNote")
         self.setFrameShape(QFrame.Shape.StyledPanel)
-        layout = QHBoxLayout(self)
+        layout = QVBoxLayout(self)   # (side by side, the text is cut in a narrow panel)
         layout.setContentsMargins(8, 6, 8, 6)
         self.label = QLabel()
         self.label.setWordWrap(True)
         self.button = QPushButton()
         self.button.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         self.button.clicked.connect(self._clicked)
-        layout.addWidget(self.label, 1)
-        layout.addWidget(self.button, 0, Qt.AlignmentFlag.AlignVCenter)
+        layout.addWidget(self.label)
+        layout.addWidget(self.button, 0, Qt.AlignmentFlag.AlignLeft)
         self._callback = None
         self.setVisible(False)
 

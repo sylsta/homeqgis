@@ -13,6 +13,7 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 - Replay: the video of the outing, if it was filmed, in step with the map
 - *Stop the replay*: puts the map back as it was before the replay
 - Home replay: the robot moves through the rooms
+- The panel can be made much narrower: its rows of buttons go on to the next line
 - Fixed: the home replay was off by the time zone
 - Replaying one outing no longer shows the day's earlier ones
 

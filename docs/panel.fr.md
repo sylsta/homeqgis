@@ -21,6 +21,9 @@ Le panneau contient tout ; le menu et la barre d'outils de QGIS restent minimaux
 
 ![Le panneau](images/panel.png)
 
+Le panneau peut être rendu étroit (300 pixels environ) : la barre d'état et les rangées
+de boutons passent alors à la ligne.
+
 ## La barre d'état {#the-status-strip}
 
 Toujours visible, en haut :

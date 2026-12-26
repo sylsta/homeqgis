@@ -27,7 +27,7 @@ from .logic import format_duration, period_days, summarize, week_key
 from .store import day_path, history_folder, read_outings
 from ..toolbelt.i18n import tr
 from ..toolbelt.settings import load_settings
-from ..panel.widgets import EmptyNote
+from ..panel.widgets import EmptyNote, FlowLayout
 
 ROOT_GROUP_KEY = "domotiqgis/history"      # custom property of our layer groups
 LAYER_KEY = "domotiqgis/history_layer"     # custom property of our layers: "<day> <name>"
@@ -98,7 +98,7 @@ class HistoryTab(QWidget):
     def _build(self):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        nav = QHBoxLayout()
+        nav = FlowLayout()
         self.mode = QComboBox()
         self.mode.addItem(tr("Day"), "day")
         self.mode.addItem(tr("Week"), "week")
@@ -112,9 +112,13 @@ class HistoryTab(QWidget):
                                    lambda: self._step(1))
         self.btn_today = self._tool(tr("Today"), tr("Back to today"),
                                     lambda: self.date.setDate(QDate.currentDate()))
-        for widget in (self.mode, self.btn_prev, self.date, self.btn_next, self.btn_today):
+        dates = QWidget()   # ◀ date ▶ stay together
+        row = QHBoxLayout(dates)
+        row.setContentsMargins(0, 0, 0, 0)
+        for widget in (self.btn_prev, self.date, self.btn_next):
+            row.addWidget(widget)
+        for widget in (self.mode, dates, self.btn_today):
             nav.addWidget(widget)
-        nav.addStretch(1)
         layout.addLayout(nav)
 
         # Nothing can be recorded yet: said, with the way to change it (refresh())
@@ -132,7 +136,7 @@ class HistoryTab(QWidget):
         self.tree.itemDoubleClicked.connect(lambda *_: self.load(zoom=True))
         layout.addWidget(self.tree, 1)
 
-        buttons = QHBoxLayout()
+        buttons = FlowLayout()
         self.btn_load = self._tool(tr("Load on map"),
                                    tr("Add the day (or the week, month or year) to the map, "
                                       "in a group per week; the points layer starts hidden. "
@@ -165,7 +169,6 @@ class HistoryTab(QWidget):
         for button in (self.btn_load, self.btn_replay, self.speed, self.btn_stop, self.btn_robot,
                        self.btn_folder):
             buttons.addWidget(button)
-        buttons.addStretch(1)
         layout.addLayout(buttons)
         self.lbl_info = QLabel()
         self.lbl_info.setWordWrap(True)

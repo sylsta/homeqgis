@@ -12,7 +12,6 @@ from qgis.PyQt.QtCore import QDateTime, QStandardPaths, Qt, QTimer, pyqtSignal
 from qgis.PyQt.QtGui import QPixmap
 from qgis.PyQt.QtWidgets import (
     QFileDialog,
-    QHBoxLayout,
     QLabel,
     QPushButton,
     QSizePolicy,
@@ -24,6 +23,7 @@ from qgis.core import QgsSettings
 
 from .stream import CameraStream
 from .recorder import CameraRecorder
+from ..panel.widgets import FlowLayout
 from ..toolbelt import online
 from ..toolbelt.i18n import tr
 from ..toolbelt.project_layers import project_folder
@@ -79,7 +79,7 @@ class CameraWidget(QWidget):
         self.video.setStyleSheet("background-color: black; color: #bdbdbd;")
         layout.addWidget(self.video)
 
-        bar = QHBoxLayout()
+        bar = FlowLayout()
         self.btn_play = QPushButton()
         self.btn_play.clicked.connect(self.toggle)
         bar.addWidget(self.btn_play)
@@ -92,6 +92,7 @@ class CameraWidget(QWidget):
         self.btn_record.clicked.connect(self.toggle_recording)
         self.btn_record.setEnabled(False)
         bar.addWidget(self.btn_record)
+        bar.grow(self.btn_play, self.btn_snapshot, self.btn_record)
         layout.addLayout(bar)
 
         self.lbl_status = QLabel()

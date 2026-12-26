@@ -14,6 +14,22 @@ on:
   pull_request:
 
 jobs:
+  # The tests that need QGIS (tests/qgis): the replay, the width of the panel…
+  qgis:
+    runs-on: ubuntu-latest
+    container: qgis/qgis:latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tests with QGIS
+        run: |
+          python3 -c "from qgis.core import Qgis; print('QGIS', Qgis.QGIS_VERSION)"
+          python3 -m pytest --version || apt-get install -y -qq python3-pytest \
+            || (apt-get update -qq && apt-get install -y -qq python3-pytest)
+          python3 -m pytest tests/qgis
+
   checks:
     runs-on: ubuntu-latest
     steps:

@@ -1238,10 +1238,6 @@ Le robot n'accepte qu'une ligne qui traverse la pièce d'un mur à l'autre.</tra
         <translation>Journal</translation>
     </message>
     <message>
-        <source>Scroll to new lines</source>
-        <translation>Défiler jusqu’aux nouvelles lignes</translation>
-    </message>
-    <message>
         <source>Clear</source>
         <translation>Effacer</translation>
     </message>
@@ -4678,6 +4674,14 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
     <message>
         <source>Replay · {time}</source>
         <translation>Replay · {time}</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>Suivre</translation>
+    </message>
+    <message>
+        <source>Keep the newest line in view</source>
+        <translation>Garde la ligne la plus récente visible</translation>
     </message>
 </context>
 </TS>

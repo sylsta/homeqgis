@@ -19,7 +19,7 @@ import os
 
 from qgis.PyQt.QtCore import QDateTime, QProcess, QSize, Qt, QTimer, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices, QIcon, QPixmap
-from qgis.PyQt.QtWidgets import (QComboBox, QHBoxLayout, QListWidget, QListWidgetItem,
+from qgis.PyQt.QtWidgets import (QComboBox, QListWidget, QListWidgetItem,
                                  QMenu, QMessageBox, QPushButton, QVBoxLayout)
 from qgis.core import QgsApplication, QgsSettings
 from qgis.gui import QgsCollapsibleGroupBox
@@ -31,7 +31,7 @@ from .views import VIEWS_FOLDER
 from ..map.obstacle_diary import FOLDER as OBSTACLE_FOLDER, PHOTOS as OBSTACLE_PHOTOS
 from ..toolbelt.project_layers import project_folder
 from ..toolbelt.settings import load_settings
-from ..panel.widgets import EmptyNote
+from ..panel.widgets import EmptyNote, FlowLayout
 
 MAX_ITEMS = 300            # newest first; older ones are in their folders
 THUMB = QSize(160, 90)
@@ -104,12 +104,13 @@ class RecordingsBox(QgsCollapsibleGroupBox):
     def __init__(self, parent=None):
         super().__init__(tr("Recordings"), parent)
         layout = QVBoxLayout(self)
-        row = QHBoxLayout()
+        row = FlowLayout()
         self.kind = QComboBox()
         for key, label in kind_labels().items():
             self.kind.addItem(label, key)
         self.kind.currentIndexChanged.connect(lambda *_: self.refresh())
-        row.addWidget(self.kind, 1)
+        row.addWidget(self.kind)
+        row.grow(self.kind)
         self.btn_folder = QPushButton(tr("Folder"))
         self.btn_folder.setToolTip(tr("Open the folder of the newest one"))
         self.btn_folder.clicked.connect(self._open_folder)

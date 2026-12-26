@@ -20,7 +20,7 @@ import time
 from datetime import date, datetime, timedelta
 
 from qgis.PyQt.QtCore import QDateTime, QMetaType, Qt
-from qgis.PyQt.QtWidgets import (QFileDialog, QHBoxLayout, QLabel, QMenu, QSizePolicy,
+from qgis.PyQt.QtWidgets import (QFileDialog, QLabel, QMenu, QSizePolicy,
                                  QToolButton, QVBoxLayout, QWidget)
 from qgis.core import (QgsFeature, QgsField, QgsFillSymbol,
                        QgsProject, QgsProperty, QgsSettings, QgsSymbolLayer, QgsVectorLayer,
@@ -32,6 +32,7 @@ from ..toolbelt.replay import TRAIL_FRAMES, clock, frame_step, replay
 from . import ha_history
 from . import ha_home
 from ..panel.charts import ChartWidget
+from ..panel.widgets import FlowLayout
 from ..history import track
 from ..history.logic import format_duration
 from ..history.store import day_path, history_folder, read_outings
@@ -68,13 +69,15 @@ class DetailPane(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(2)
-        head = QHBoxLayout()
+        head = FlowLayout()
         self.lbl_title = QLabel()
         font = self.lbl_title.font()
         font.setBold(True)
         self.lbl_title.setFont(font)
         self.lbl_title.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        head.addWidget(self.lbl_title, 1)
+        self.lbl_title.setMinimumWidth(110)   # else nothing is left for it in a full row
+        head.addWidget(self.lbl_title)
+        head.grow(self.lbl_title)
         self.period_buttons = {}
         saved = QgsSettings().value(KEY_PERIOD, "24h", type=str)
         for key, text in (("6h", tr("6 h")), ("24h", tr("24 h")), ("7d", tr("7 d")),

@@ -696,6 +696,9 @@
                <string>Colours</string>
               </property>
               <layout class="QFormLayout" name="wifi_legend_form">
+               <property name="rowWrapPolicy">
+                <enum>QFormLayout::WrapLongRows</enum>
+               </property>
                <property name="fieldGrowthPolicy">
                 <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
                </property>
@@ -1545,7 +1548,10 @@
               <item>
                <widget class="QCheckBox" name="chk_log_follow">
                 <property name="text">
-                 <string>Scroll to new lines</string>
+                 <string>Follow</string>
+                </property>
+                <property name="toolTip">
+                 <string>Keep the newest line in view</string>
                 </property>
                 <property name="checked">
                  <bool>true</bool>

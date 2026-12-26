@@ -97,6 +97,6 @@ avertissements en orange) ; il se reconnecte tout seul 10 s après une coupure.
 | Ordinateur Linux | le journal système : `journalctl` là où tourne systemd, sinon `/var/log/syslog` (peut demander `root` ou le groupe `adm`) ; ou votre propre *Commande du journal* |
 | Home Assistant | `ha core logs -n 200 -f` par défaut (Home Assistant OS) ; par ex. `docker logs -f -n 200 homeassistant` pour une autre installation |
 
-*Défiler jusqu'aux nouvelles lignes* garde la ligne la plus récente visible ;
+*Suivre* garde la ligne la plus récente visible ;
 décochez-le pour lire les anciennes lignes tranquillement. *Effacer* vide l'affichage
 (pas le fichier).

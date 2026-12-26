@@ -25,7 +25,7 @@ from . import ha_history
 from . import ha_home
 from ..toolbelt import online
 from ..panel.charts import color, sparkline_pixmap
-from ..panel.widgets import EmptyNote
+from ..panel.widgets import EmptyNote, FlowLayout
 from .ha_client import UNAUTHORISED, HomeAssistantClient
 from .detail import ON_STATES, DetailPane
 from ..toolbelt.i18n import tr
@@ -106,7 +106,7 @@ class HomeTab(QWidget):
         row.addWidget(self.cmb_group)
         row.addWidget(self.btn_refresh)
         layout.addLayout(row)
-        options = QHBoxLayout()
+        options = FlowLayout()
         self.chk_problems = QCheckBox(tr("Problems only"))
         self.chk_problems.setToolTip(tr("Unavailable devices, low batteries and batteries to "
                                         "change within two weeks"))
@@ -118,7 +118,6 @@ class HomeTab(QWidget):
         for box in (self.chk_problems, self.chk_virtual):
             box.toggled.connect(self._on_option)
             options.addWidget(box)
-        options.addStretch(1)
         layout.addLayout(options)
         self.tree = QTreeWidget()
         self.tree.setColumnCount(6)
