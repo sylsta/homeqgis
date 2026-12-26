@@ -17,7 +17,11 @@ jobs:
   # The tests that need QGIS (tests/qgis): the replay, the width of the panel…
   qgis:
     runs-on: ubuntu-latest
-    container: qgis/qgis:latest
+    strategy:
+      fail-fast: false
+      matrix:   # the oldest version supported (Qt 5), the last one
+        qgis: ["release-3_38", "latest"]
+    container: qgis/qgis:${{ matrix.qgis }}
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
