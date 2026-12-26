@@ -9,6 +9,8 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-26
+
 - Replay: the robot moves from position to position and draws its path; choice of speed
 - Replay: the video of the outing, if it was filmed, in step with the map
 - *Stop the replay*: puts the map back as it was before the replay
