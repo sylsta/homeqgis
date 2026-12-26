@@ -31,7 +31,7 @@ jobs:
         with:
           environment-name: qgis
           create-args: >-
-            -c conda-forge "${{ matrix.qgis }}" pytest
+            -c conda-forge ${{ matrix.qgis }} pytest
 
       - name: Tests with QGIS
         shell: bash -el {0}
