@@ -27,6 +27,7 @@ from qgis.PyQt.QtWidgets import (QFrame, QHBoxLayout, QLabel, QProgressBar, QSiz
                                  QToolButton, QVBoxLayout, QWidget)
 from qgis.core import QgsNetworkAccessManager
 
+from ..panel.widgets import FlowLayout
 from ..toolbelt.i18n import tr
 
 POLL_MS = 60_000
@@ -45,7 +46,7 @@ class ServerFrame(QFrame):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(6, 4, 6, 4)
         layout.setSpacing(2)
-        row = QHBoxLayout()
+        row = FlowLayout()   # (on two lines in a narrow panel)
         self.logo = QLabel()
         self.logo.setPixmap(logo_pixmap)
         self.title = QLabel(title)
@@ -58,7 +59,8 @@ class ServerFrame(QFrame):
         self.btn_web, self.btn_rd, self.btn_ssh = QToolButton(), QToolButton(), QToolButton()
         row.addWidget(self.logo)
         row.addWidget(self.title)
-        row.addWidget(self.connection, 1)
+        row.addWidget(self.connection)
+        row.grow(self.connection)
         for button in (self.btn_wake, self.btn_web, self.btn_rd, self.btn_ssh):
             button.setAutoRaise(True)
             button.setVisible(False)
@@ -295,10 +297,11 @@ def build_log_page():
     layout = QVBoxLayout(page)
     layout.setContentsMargins(0, 0, 0, 0)
     header = QHBoxLayout()
-    w = {"status": QLabel(), "follow": QCheckBox(tr("Scroll to new lines")),
+    w = {"status": QLabel(), "follow": QCheckBox(tr("Follow")),
          "clear": QToolButton(), "output": _mono_text()}
     w["status"].setWordWrap(True)
     w["follow"].setChecked(True)
+    w["follow"].setToolTip(tr("Keep the newest line in view"))
     w["clear"].setText(tr("Clear"))
     header.addWidget(w["status"], 1)
     header.addWidget(w["follow"])

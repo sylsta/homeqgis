@@ -34,7 +34,7 @@ Checks (`make check`, also run by the CI on every push):
 - `scripts/changelog_to_metadata.py --check`: metadata.txt's changelog is CHANGELOG.md's;
 - `scripts/check_ui.py`: every form loads and has the objects the code uses;
 - `tests/unit` (pytest): tests that need no QGIS; `tests/qgis` run where QGIS is
-  installed (`python3 -m pytest tests`).
+  installed (`python3 -m pytest tests`), and in the CI (job `qgis`).
 
 ## Code layout
 
