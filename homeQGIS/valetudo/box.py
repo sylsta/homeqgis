@@ -58,6 +58,8 @@ class ValetudoBox(QgsCollapsibleGroupBox):
         super().__init__(tr("Valetudo"), parent)
         self.client = None
         form = QFormLayout(self)
+        # In a narrow panel, the updates and their button go under their label
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         self.lbl_version, self.lbl_uptime, self.lbl_ntp = QLabel("…"), QLabel("…"), QLabel("…")
         for label in (self.lbl_version, self.lbl_uptime, self.lbl_ntp):
             label.setWordWrap(True)

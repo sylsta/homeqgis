@@ -409,6 +409,14 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
                 buttons.append(b)
             return buttons
 
+        def put_in_a_row(box, grid, keys, hide=False):
+            """Long texts: side by side if they fit, else on several lines."""
+            row = flowing(box.layout(), grid)
+            for key in (k for k in keys if k in act):
+                button = self._button(act[key], hide)
+                row.addWidget(button)
+                row.grow(button)
+
         # Clean: [Clean everything] [Clean room(s)], then [Clean a zone…] [Go to…]
         put(self.clean_grid, ["start"], row=0)
         put(self.clean_grid, ["zone", "goto"], row=1)
@@ -478,7 +486,8 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
                             tr("User manual"), lambda: open_manual())
         self.menu.addAction(icon(APP_ICON), tr("About…"), self.show_about)
         # Care: dock station commands (hidden when the robot has none)
-        put(self.dock_grid, ["empty_dock", "mop_wash", "mop_dry"], columns=3, hide=True)
+        put_in_a_row(self.box_dock, self.dock_grid, ["empty_dock", "mop_wash", "mop_dry"],
+                     hide=True)
         self._dock_actions = [act[k] for k in ("empty_dock", "mop_wash", "mop_dry") if k in act]
         for action in self._dock_actions:
             action.changed.connect(self._update_dock_group)
@@ -497,7 +506,7 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
             pi_action.changed.connect(follow_pi_action)
             follow_pi_action()
         # System: boot tools of the robot card
-        put(self.system_grid, ["watch_boot", "reboot"])
+        put_in_a_row(self.box_status, self.system_grid, ["watch_boot", "reboot"])
         self._update_dock_group()
         self._update_rooms_button()
         self._update_primary()

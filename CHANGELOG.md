@@ -9,6 +9,10 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 
 ## [Unreleased]
 
+- Fixed: the battery's text was cut in the panel's strip
+- Fixed: *Home* list without the names of the devices in a narrow panel
+- Fixed: *Maintenance* scrolled sideways in a narrow panel (buttons of the dock station)
+
 ## [0.6.0] - 2026-12-26
 
 - Replay: the robot moves from position to position and draws its path; choice of speed

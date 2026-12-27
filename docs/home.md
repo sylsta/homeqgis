@@ -19,7 +19,8 @@ every minute.
 - **Each device**: its main values, a **24 h graph**, its battery 🔋 (with about how
   long it will last) and its Zigbee link quality 📶 (0–255). Faded when unavailable;
   battery in orange below 20 % or when it will be empty within two weeks. Unfold a
-  device for all its entities.
+  device for all its entities. In a narrow panel the link quality, the graph and the
+  battery give way to the names, in this order: widen it to see them.
 - **⏻** switches lights, plugs and switches on or off.
 - **Filter** by name, model, area or entity; **Problems only** keeps unavailable
   devices and batteries to change; **Other entities** adds Home Assistant's own
