@@ -10,6 +10,7 @@ from qgis.gui import QgsFileWidget
 from . import app as app_launcher
 from ..toolbelt.i18n import tr
 from ..toolbelt.settings import load_settings
+from ..toolbelt.theme import show_boxes
 
 
 class AppLauncherDialog(QDialog):
@@ -49,7 +50,7 @@ class AppLauncherDialog(QDialog):
                          "again. In the app, Plugins › HomeQGIS › App mode shows QGIS's "
                          "toolbars and panels again."))
         note.setWordWrap(True)
-        note.setStyleSheet("color: palette(mid);")
+        note.setStyleSheet("color: palette(placeholder-text);")
         layout.addWidget(note)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                                         | QDialogButtonBox.StandardButton.Cancel)
@@ -57,6 +58,7 @@ class AppLauncherDialog(QDialog):
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)
+        show_boxes(self)
         self._check()
 
     def _check(self, *_):

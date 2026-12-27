@@ -32,6 +32,7 @@ from ..toolbelt.settings import (
     save_servers, set_secret, hidden_tabs, tab_order, toolbar_keys, toolbar_order,
 )
 from ..toolbelt.ui_loader import load_ui
+from ..toolbelt.theme import show_boxes
 
 PAGE_NAME = "ValetudoOptionsPage"   # object name of the page (root of dlg_settings.ui)
 
@@ -62,6 +63,7 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
             "The QGIS project of the robot: its map, history and Wi-Fi maps are kept in "
             "folders next to it. Show on map in a project never saved offers to open it."))
         self._build_panel_tab()
+        show_boxes(self, self.list_tabs, self.list_toolbar)
         # A search box above the tabs (added to the form's layout, which is kept)
         self.search = SettingsSearch(self.tabs, self)
         self.layout().insertWidget(0, self.search)   # (root_layout of the form)

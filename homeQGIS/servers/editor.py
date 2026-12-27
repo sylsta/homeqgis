@@ -29,6 +29,7 @@ from ..toolbelt.icons import HA_LOGO, KODI_ICON, LOGO, NUC_ICON, RPI_LOGO, icon
 from .kodi_client import KodiClient
 from ..wifi.robot_survey import RobotSurvey
 from ..toolbelt.settings import secret
+from ..toolbelt.theme import show_boxes
 
 TYPE_ICONS = {"valetudo": LOGO, "rpi": RPI_LOGO, "ha": HA_LOGO, "kodi": KODI_ICON,
               "linux": NUC_ICON, "windows": "computer", "web": "web"}
@@ -390,8 +391,9 @@ class ServersEditor(QWidget):
                                                    examples.get(field, "")))
         hint = QLabel(hints(kind))
         hint.setWordWrap(True)
-        hint.setStyleSheet("color: palette(mid);")
+        hint.setStyleSheet("color: palette(placeholder-text);")
         form.addRow(hint)
+        show_boxes(page)
         self.scroll.setWidget(page)
 
     def _field(self, server, field, kind, default, example):

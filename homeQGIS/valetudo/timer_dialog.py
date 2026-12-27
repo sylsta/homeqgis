@@ -12,6 +12,7 @@ from . import schedule
 from ..toolbelt.i18n import tr
 from ..map.rooms_tree import RoomsTree
 from ..toolbelt.ui_loader import load_ui, set_row_visible
+from ..toolbelt.theme import show_boxes
 
 UI_WIDGETS = (
     "edit_label", "time_edit", "radio_everything", "radio_rooms", "rooms", "chk_custom_order",
@@ -51,6 +52,8 @@ class TimerDialog(QDialog):
         properties = properties or {}
         actions = properties.get("supportedActions") or ["full_cleanup", "segment_cleanup"]
         pre_actions = properties.get("supportedPreActions") or []
+
+        show_boxes(self, self.rooms)
 
         # Days, Monday first, with the locale's names.
         self._day_boxes = {}

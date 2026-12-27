@@ -19,6 +19,7 @@ from ..toolbelt.icons import APP_ICON, HA_LOGO, KODI_ICON, NUC_ICON, RPI_LOGO, i
 from ..servers import model as servers_model
 from ..toolbelt.settings import (PLUGIN_NAME, active_robot_id, load_settings, save_servers,
                        server_list)
+from ..toolbelt.theme import show_boxes
 
 
 def _normalised(url):
@@ -113,6 +114,7 @@ class ServersPage(QWizardPage):
         layout = QVBoxLayout(self)
         layout.addLayout(grid)
         layout.addStretch(1)
+        show_boxes(self)
 
     @staticmethod
     def _ha_set():

@@ -32,6 +32,7 @@ from ..toolbelt.manual import open_manual
 from ..toolbelt.replay import replay
 from ..toolbelt.settings import KEY_ADVANCED, PANEL_TABS, hidden_tabs, load_settings, tab_order
 from ..toolbelt.ui_loader import load_ui, set_row_visible as _set_row_visible
+from ..toolbelt.theme import show_boxes
 from ..history.tab import HistoryTab
 from ..home.tab import HomeTab
 from ..servers.remote_desktop import RemoteDesktop
@@ -399,6 +400,7 @@ class ValetudoPanel(CleanMixin, WifiMixin, CameraMixin, TerminalMixin,
     def bind_actions(self, act):
         """Place the plugin's actions; called once by the plugin."""
         self.act = act
+        show_boxes(self, self.rooms, self.timers)
         self._update_empty_notes()   # (its "Setup assistant…" is one of them)
 
         def put(grid, keys, row=0, columns=2, hide=False):

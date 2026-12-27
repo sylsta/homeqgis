@@ -30,6 +30,7 @@ from qgis.core import QgsNetworkAccessManager
 from ..panel.widgets import FlowLayout
 from ..toolbelt.i18n import tr
 from ..toolbelt.icons import icon
+from ..toolbelt.theme import show_boxes
 
 POLL_MS = 60_000
 
@@ -309,4 +310,5 @@ def build_log_page():
     header.addWidget(w["clear"])
     layout.addLayout(header)
     layout.addWidget(w["output"], 1)
+    show_boxes(page)
     return page, w
