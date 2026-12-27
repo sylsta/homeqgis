@@ -1,6 +1,7 @@
 site_name: HomeQGIS — user manual
 site_description: A home control centre in QGIS — Valetudo robot, Home Assistant, servers
-site_url: https://homeqgis.readthedocs.io/en/latest/
+# (Read the Docs gives the address of the version it builds)
+site_url: !ENV [READTHEDOCS_CANONICAL_URL, 'https://homeqgis.readthedocs.io/latest/']
 repo_url: https://github.com/sylsta/homeqgis
 repo_name: sylsta/homeqgis
 edit_uri: edit/main/docs/

@@ -104,16 +104,9 @@ jobs:
           done
           exit $status
 
+      # In every language, as Read the Docs does (.readthedocs.yaml)
       - name: Build the user manual
         run: mkdocs build --strict -d site
-
-      # As Read the Docs builds it: one project per language (.readthedocs.yaml)
-      - name: Build the manual of each language, as Read the Docs does
-        run: |
-          for language in en fr; do
-            python3 scripts/rtd_config.py "$language" latest
-            mkdocs build --strict -f mkdocs.rtd.yml -d "$RUNNER_TEMP/rtd-$language"
-          done
 
   release:
     needs: [checks, qgis]

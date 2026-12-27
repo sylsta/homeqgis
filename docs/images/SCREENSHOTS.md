@@ -1,8 +1,7 @@
-# Screenshots to take
+# The manual's screenshots
 
-Each screenshot of the manual is a placeholder for now. Take the screenshot,
-save it as PNG under the same name in this folder (replace the placeholder),
-and the manual uses it at the next build: nothing else to change.
+They are taken by a script of the `dev` branch (`make screenshots-docs`), in every
+language: `clean.png` in English, `clean.fr.png` in French.
 
 | File | What to show |
 |---|---|
