@@ -244,10 +244,10 @@ class DetailPane(QWidget):
                 total = sum(b - a for a, b in periods)
                 lines.append(tr("{name}: on {count} time(s), {duration} in all").format(
                     name=name, count=len(periods), duration=format_duration(total)))
-        marks = [(a, b, tr("🤖 the robot cleaned here")) for a, b in
+        marks = [(a, b, tr("the robot cleaned here")) for a, b in
                  ha_history.robot_cleanings(self._outings(start, end), area_name)]
         if marks:
-            lines.append(tr("🤖 The robot cleaned here {n} time(s).").format(n=len(marks)))
+            lines.append(tr("The robot cleaned here {n} time(s).").format(n=len(marks)))
         lines += self._health(devices, histories, start, end)
         if not series and not timelines:
             self.chart.set_message(tr("No history for this period."))
@@ -264,7 +264,7 @@ class DetailPane(QWidget):
                 values = ha_history.numeric(points)
                 if ha_home.is_battery(entity) and values:
                     left = ha_history.battery_days_left(values)
-                    text = f"🔋 {values[-1][1]:.0f} %"
+                    text = f"{tr('Battery')} {values[-1][1]:.0f} %"
                     if left is not None:
                         text += " · " + (tr("about {n} week(s) left").format(n=round(left / 7))
                                          if left >= 14 else
@@ -273,7 +273,7 @@ class DetailPane(QWidget):
                 elif ha_home.is_link_quality(entity) and values:
                     s = ha_history.stats(values, start, end)
                     if s:
-                        parts.append(tr("📶 mean {mean} (min {min})").format(
+                        parts.append(tr("Zigbee link {mean} on average (min {min})").format(
                             mean=f"{s['mean']:.0f}", min=f"{s['min']:.0f}"))
             drops = max((ha_history.dropouts([p for p in histories.get(e["id"], [])
                                               if p[0] >= start])

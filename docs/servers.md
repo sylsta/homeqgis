@@ -1,6 +1,6 @@
 # Servers
 
-The **🖥 Servers** section shows a frame per server of the settings, in their order,
+The **Servers** section shows a frame per server of the settings, in their order,
 the robot's where the robot in use is. **Refresh all**, at the right of the title,
 reads every server again; each one also refreshes by itself while the panel is
 visible. Clicking the status strip opens this section.
@@ -14,7 +14,7 @@ visible. Clicking the status strip opens this section.
 | **Valetudo robot** | connection, model, Valetudo version, Wi-Fi, address, its clock, uptime, state and battery | every 5 s / 30 s |
 | **Raspberry Pi**, **Linux computer** | name and system, address, clock, uptime; load, memory, disk and temperature | over SSH, every 30 s |
 | **Home Assistant** | version, home name and time zone, address, its clock, uptime (from the *Uptime* integration, if installed) | every minute |
-| **Kodi** | version and system, address, uptime, CPU temperature; what is playing, with **⏸ / ▶** and **⏹** | every 5 s |
+| **Kodi** | version and system, address, uptime, CPU temperature; what is playing, with buttons to pause and stop it | every 5 s |
 | **Windows computer** | whether its SSH (when its OpenSSH server is ticked), else RDP or VNC port answers | every 30 s |
 | **Web service** | whether its address answers (any HTTP status) | every minute |
 
@@ -25,18 +25,18 @@ the ⚠.
 
 Each frame has up to four buttons, shown only where there is something to open
 (hover them for the address or command). A server that does not answer only shows
-**⏻ Wake-on-LAN**; one that answers shows the others, without it (before the
+**Wake-on-LAN**; one that answers shows the others, without it (before the
 first check, all of them):
 
-- **⏻ Wake-on-LAN** wakes the machine from sleep or power-off, when its MAC address
+- **Wake-on-LAN** wakes the machine from sleep or power-off, when its MAC address
   is set (see [Settings › Wake-on-LAN](settings.md#wake-on-lan)). The packet is
   broadcast on the local network; the frame checks the server again 30 s and 1 min
   later.
-- **🌐 Web interface**, in your browser: Valetudo for the robot, Home Assistant (its
+- **Web interface**, in your browser: Valetudo for the robot, Home Assistant (its
   arrow also opens the **Supervisor**, port 4327), Kodi's web interface, a web
   service, or the *Web address* you set for a computer (Cockpit, Uptime Kuma,
   Glances…).
-- **🖥 Remote desktop** (VNC or RDP; its arrow chooses when both are set), see below.
+- **Remote desktop** (VNC or RDP; its arrow chooses when both are set), see below.
 - **>_ SSH** in your system's terminal. Its arrow also offers **Console in QGIS** and
   **Log in QGIS** (advanced tools).
 

@@ -1,7 +1,7 @@
 # Caméra
 
 Pour les robots qui fournissent un flux H.264 brut en TCP (par défaut
-`tcp://<robot>:8555`). **📷** dans la barre d'état ouvre cet onglet de partout.
+`tcp://<robot>:8555`). **La caméra** dans la barre d'état ouvre cet onglet de partout.
 
 ![L'onglet Caméra](../images/camera.png)
 

@@ -31,7 +31,7 @@ Cliquez sur le bouton HomeQGIS de la barre d'outils (ou *Extensions › HomeQGIS
 Panneau HomeQGIS*). Le panneau s'ancre sur le côté de QGIS comme tout panneau :
 faites glisser son titre pour le déplacer, ou le détacher dans sa propre fenêtre.
 
-Cliquez ensuite sur **🗺 Afficher sur la carte** dans la barre d'état du panneau :
+Cliquez ensuite sur **Afficher sur la carte** dans la barre d'état du panneau :
 la carte du robot apparaît dans le projet en cours, avec le robot dessus.
 
 ![La barre d'état, avec Afficher sur la carte](images/strip.png)
@@ -50,7 +50,7 @@ La [carte](map.md#saved-with-the-project), l'[historique](robot/history.md) et l
 [dossiers à côté du projet](files.md) : le plugin ne les charge donc jamais dans un
 projet qui n'a jamais été enregistré.
 
-La première fois que vous cliquez sur **🗺 Afficher sur la carte** dans un tel projet,
+La première fois que vous cliquez sur **Afficher sur la carte** dans un tel projet,
 il propose de l'enregistrer comme **projet du robot** (dans un dossier à lui,
 `~/HomeQGIS/robot.qgz` par défaut). Une fois un projet du robot défini, il propose de
 l'ouvrir à la place. Le projet du robot est affiché, et se change, dans l'onglet

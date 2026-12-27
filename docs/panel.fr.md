@@ -3,20 +3,20 @@
 Le panneau contient tout ; le menu et la barre d'outils de QGIS restent minimaux.
 
 ```
-┌──────────────────────────────────────────────────────────────────┐
-│ 📶 (logo) [Nettoyage] ▮▮▮▮▯ 82 % 12 min ⚠ [📷][🗺] │ (Pi)● (HA)● … [⚙][⋮] │  barre d'état
-├───────────────┬───────────────┬──────────────────────────────────┤
-│ 🤖 Robot      │ 🏠 Maison     │ 🖥 Serveurs                       │  sections
-├──┬────────────┴───────────────┴──────────────────────────────────┤
-│🧹│ Nettoyer      pièces, groupes, profil de nettoyage             │  onglets latéraux
-│📅│ Programmation vue semaine et liste                             │  du robot
-│🕘│ Historique    sorties par jour, semaine, mois ou année         │
-│📷│ Caméra                                                        │
-│📶│ Wi-Fi         signal, relevés, cartes                          │
-│🔧│ Maintenance   robot, consommables, base, statistiques, événements │
-├──┴───────────────────────────────────────────────────────────────┤
-│ [ Nettoyer toutes les pièces ]  [Retour à la base]               │  grand bouton
-└──────────────────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────────────────┐
+│ (Wi-Fi)(logo) [Nettoyage] 82 % 12 min ⚠ [cam][map] │ (Pi)● (HA)● … [⚙][⋮] │  barre d'état
+├───────────────┬───────────────┬───────────────────────────────────────────┤
+│ Robot         │ Maison        │ Serveurs                                  │  sections
+├──┬────────────┴───────────────┴───────────────────────────────────────────┤
+│  │ Nettoyer      pièces, groupes, profil de nettoyage                     │  onglets latéraux
+│  │ Programmation vue semaine et liste                                     │  du robot
+│  │ Historique    sorties par jour, semaine, mois ou année                 │
+│  │ Caméra                                                                 │
+│  │ Wi-Fi         signal, relevés, cartes                                  │
+│  │ Maintenance   robot, consommables, base, statistiques, événements      │
+├──┴────────────────────────────────────────────────────────────────────────┤
+│ [ Nettoyer toutes les pièces ]  [Retour à la base]                        │  grand bouton
+└───────────────────────────────────────────────────────────────────────────┘
 ```
 
 ![Le panneau](images/panel.png)
@@ -48,7 +48,7 @@ Toujours visible, en haut :
   Home Assistant indisponibles ou dont la pile est à changer ; ou un avertissement
   ou une erreur pas encore vus. Survolez-le pour les problèmes ; cliquez dessus pour
   les [problèmes et messages récents](#recent-messages).
-- **📷** ouvre l'onglet Caméra ; **🗺 Afficher sur la carte** montre le robot sur la
+- **La caméra** ouvre l'onglet Caméra ; **Afficher sur la carte** montre le robot sur la
   carte (voir [Sur la carte](map.md)).
 - **Les serveurs** pour lesquels vous avez coché *Afficher dans la barre d'état*,
   dans l'ordre des paramètres : leur logo et *À l'antenne* (vert), *Hors antenne*
@@ -70,9 +70,9 @@ En haut du panneau, trois sections :
 
 | Section | Ce qu'elle contient |
 |---|---|
-| **🤖 Robot** | Les onglets latéraux du robot : [Nettoyer](robot/clean.md), [Programmation](robot/schedule.md), [Historique](robot/history.md), [Caméra](robot/camera.md), [Wi-Fi](robot/wifi.md), [Réglages du robot](robot/robot-settings.md), [Maintenance](robot/maintenance.md). |
-| **🏠 Maison** | [Les appareils de Home Assistant](home.md), leurs graphiques. |
-| **🖥 Serveurs** | [Un cadre par serveur](servers.md), et le Terminal quand une console ou un journal est ouvert. |
+| **Robot** | Les onglets latéraux du robot : [Nettoyer](robot/clean.md), [Programmation](robot/schedule.md), [Historique](robot/history.md), [Caméra](robot/camera.md), [Wi-Fi](robot/wifi.md), [Réglages du robot](robot/robot-settings.md), [Maintenance](robot/maintenance.md). |
+| **Maison** | [Les appareils de Home Assistant](home.md), leurs graphiques. |
+| **Serveurs** | [Un cadre par serveur](servers.md), et le Terminal quand une console ou un journal est ouvert. |
 
 Une section, comme un onglet latéral, reçoit une **pastille orange** quand l'un des
 problèmes du ⚠ la concerne. Une section ou un onglet qui n'a encore rien à afficher

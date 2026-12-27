@@ -3,20 +3,20 @@
 The panel holds everything; the QGIS menu and toolbar stay minimal.
 
 ```
-┌──────────────────────────────────────────────────────────────────┐
-│ 📶 (logo) [Cleaning] ▮▮▮▮▯ 82 % 12 min ⚠ [📷][🗺] │ (Pi)● (HA)● … [⚙][⋮] │  status strip
-├───────────────┬───────────────┬──────────────────────────────────┤
-│ 🤖 Robot      │ 🏠 Home       │ 🖥 Servers                        │  sections
-├──┬────────────┴───────────────┴──────────────────────────────────┤
-│🧹│ Clean        rooms, groups, cleaning profile                   │  the robot's
-│📅│ Schedule     week view and list                                │  side tabs
-│🕘│ History      outings by day, week, month or year               │
-│📷│ Camera                                                        │
-│📶│ Wi-Fi        signal, surveys, maps                             │
-│🔧│ Maintenance  robot, consumables, dock, statistics, events      │
-├──┴───────────────────────────────────────────────────────────────┤
-│ [ Start cleaning all rooms ]  [Return to dock]                   │  big button
-└──────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────┐
+│ (Wi-Fi)(logo) [Cleaning] 82 % 12 min ⚠ [cam][map] │ (Pi)● (HA)● … [⚙][⋮] │  status strip
+├───────────────┬───────────────┬──────────────────────────────────────────┤
+│ Robot         │ Home          │ Servers                                  │  sections
+├──┬────────────┴───────────────┴──────────────────────────────────────────┤
+│  │ Clean        rooms, groups, cleaning profile                          │  the robot's
+│  │ Schedule     week view and list                                       │  side tabs
+│  │ History      outings by day, week, month or year                      │
+│  │ Camera                                                                │
+│  │ Wi-Fi        signal, surveys, maps                                    │
+│  │ Maintenance  robot, consumables, dock, statistics, events             │
+├──┴───────────────────────────────────────────────────────────────────────┤
+│ [ Start cleaning all rooms ]  [Return to dock]                           │  big button
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
 ![The panel](images/panel.png)
@@ -45,7 +45,7 @@ Always visible, at the top:
   robot error, a server with a wrong clock, Home Assistant devices unavailable or
   with a battery to change; or a warning or error not seen yet. Hover it for the
   problems; click it for the [problems and recent messages](#recent-messages).
-- **📷** opens the Camera tab; **🗺 Show on map** shows the robot on the map (see
+- **The camera** opens the Camera tab; **Show on map** shows the robot on the map (see
   [On the map](map.md)).
 - **The servers** you ticked *Show in the status strip* for, in the order of the
   settings: their logo and *On the air* (green), *Off the air* (red),
@@ -66,9 +66,9 @@ At the top of the panel, three sections:
 
 | Section | What is in it |
 |---|---|
-| **🤖 Robot** | The robot's side tabs: [Clean](robot/clean.md), [Schedule](robot/schedule.md), [History](robot/history.md), [Camera](robot/camera.md), [Wi-Fi](robot/wifi.md), [Robot settings](robot/robot-settings.md), [Maintenance](robot/maintenance.md). |
-| **🏠 Home** | [Home Assistant's devices](home.md), their graphs. |
-| **🖥 Servers** | [A frame per server](servers.md), and the Terminal when a console or log is open. |
+| **Robot** | The robot's side tabs: [Clean](robot/clean.md), [Schedule](robot/schedule.md), [History](robot/history.md), [Camera](robot/camera.md), [Wi-Fi](robot/wifi.md), [Robot settings](robot/robot-settings.md), [Maintenance](robot/maintenance.md). |
+| **Home** | [Home Assistant's devices](home.md), their graphs. |
+| **Servers** | [A frame per server](servers.md), and the Terminal when a console or log is open. |
 
 A section, like a side tab, gets an **orange dot** when one of the ⚠ problems
 belongs to it. A section or a tab with nothing to show yet says why, with a button

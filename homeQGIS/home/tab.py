@@ -30,6 +30,7 @@ from .ha_client import UNAUTHORISED, HomeAssistantClient
 from .detail import ON_STATES, DetailPane
 from .device_tree import DeviceTree
 from ..toolbelt.i18n import tr
+from ..toolbelt.icons import icon
 from ..toolbelt.settings import load_settings, secret
 
 REFRESH_MS = 15_000
@@ -124,7 +125,12 @@ class HomeTab(QWidget):
         # (the detail pane has them, and the strip's ⚠ the batteries to change)
         self.tree = DeviceTree([COL_LQI, COL_SPARK, COL_BATTERY])
         self.tree.setColumnCount(6)
-        self.tree.setHeaderLabels([tr("Device"), tr("State"), tr("24 h"), "🔋", "📶", ""])
+        self.tree.setHeaderLabels([tr("Device"), tr("State"), tr("24 h"), "", "", ""])
+        self._icons = {}   # see _icon()
+        for column, name, tip in ((COL_BATTERY, "device_battery", tr("Battery")),
+                                  (COL_LQI, "tab_wifi", tr("Zigbee link quality (0–255)"))):
+            self.tree.headerItem().setIcon(column, icon(name))
+            self.tree.headerItem().setToolTip(column, tip)
         self.tree.setUniformRowHeights(True)
         self.tree.setAlternatingRowColors(True)
         self.tree.setIconSize(QSize(80, 16))   # the 24 h graphs
@@ -445,15 +451,15 @@ class HomeTab(QWidget):
 
     def _add_device(self, parent, device, words, expanded):
         main = device["main"]
-        symbol = ha_home.icon_for(main[0]) if main else "•"
         values = " · ".join(ha_home.value_text(e, words) for e in main)
         battery = f"{device['battery']:.0f} %" if device["battery"] is not None else ""
         left = device.get("days_left")
         if battery and left is not None:
             battery += f" (~{round(left / 7)} w)" if left >= 14 else f" (~{round(left)} d)"
         item = QTreeWidgetItem(parent, [
-            f"{symbol} {device['name']}", values, "", battery,
+            device["name"], values, "", battery,
             f"{device['lqi']:.0f}" if device["lqi"] is not None else ""])
+        item.setIcon(COL_NAME, self._icon(ha_home.icon_for(main[0] if main else {})))
         if main:
             spark = self._spark_for(main[0])
             if spark is not None:
@@ -481,8 +487,8 @@ class HomeTab(QWidget):
 
     def _add_entity(self, parent, entity, words):
         child = QTreeWidgetItem(parent, [
-            f"{ha_home.icon_for(entity)} {entity.get('name') or entity.get('id')}",
-            ha_home.value_text(entity, words)])
+            entity.get("name") or entity.get("id"), ha_home.value_text(entity, words)])
+        child.setIcon(COL_NAME, self._icon(ha_home.icon_for(entity)))
         child.setData(COL_NAME, ROLE_KEY, f"entity:{entity.get('id')}")
         child.setToolTip(COL_NAME, entity.get("id", ""))
         if not ha_home.available(entity):
@@ -490,9 +496,16 @@ class HomeTab(QWidget):
         if entity.get("domain") in ha_home.TOGGLE_DOMAINS and ha_home.available(entity):
             self._toggle_button(child, entity["id"])
 
+    def _icon(self, name):
+        """icon(name), drawn once: the list is made again every 15 s."""
+        key = (name, self.palette().windowText().color().name())   # (the theme may change)
+        if key not in self._icons:
+            self._icons[key] = icon(name)
+        return self._icons[key]
+
     def _toggle_button(self, item, entity_id):
         button = QToolButton()
-        button.setText("⏻")
+        button.setIcon(self._icon("power"))
         button.setAutoRaise(True)
         button.setToolTip(tr("Switch {entity} on or off").format(entity=entity_id))
         button.clicked.connect(lambda _=False, e=entity_id: self.toggle(e))

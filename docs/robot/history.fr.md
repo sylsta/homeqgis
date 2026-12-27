@@ -42,7 +42,7 @@ Désactivez-le dans les paramètres : onglet *Robot*, *Historique*.
 ## L'onglet Historique {#the-history-tab}
 
 Les sorties d'un **jour**, d'une **semaine**, d'un **mois** ou d'une **année**
-(◀ ▶, *Aujourd'hui*) : début (⏰ quand une programmation l'a lancée), durée,
+(◀ ▶, *Aujourd'hui*) : début (avec un réveil quand une programmation l'a lancée), durée,
 activités, tâche, pièces, issue, et les totaux. Une semaine ou un mois est groupé
 par jour ; une année par mois, replié, avec la date devant chaque sortie.
 

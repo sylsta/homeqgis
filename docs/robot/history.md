@@ -39,7 +39,7 @@ Turn it off in the settings: tab *Robot*, *History*.
 ## The History tab
 
 The outings of a **day**, a **week**, a **month** or a **year** (◀ ▶, *Today*):
-start (⏰ when a schedule started it), duration, activities, job, rooms, how it
+start (with an alarm clock when a schedule started it), duration, activities, job, rooms, how it
 ended, and the totals. A week or a month is grouped by day; a year by month, folded,
 with the date in front of each outing.
 

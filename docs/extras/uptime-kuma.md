@@ -20,6 +20,6 @@ run it chooses the SQLite database and creates the admin account (or logs in), a
 for the addresses, and adds the monitors not there yet. Run it on the Pi with
 `node uptime_kuma_monitors.js`; it can be run again.
 
-In the plugin, set the Pi's *Web address* to `http://<Pi>:3001`: the Pi's 🌐 button
+In the plugin, set the Pi's *Web address* to `http://<Pi>:3001`: the Pi's web button
 opens it. You can also add it as a *Web service* to see in the strip whether it
 answers.

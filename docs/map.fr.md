@@ -17,7 +17,7 @@ La carte du robot est affichée en vraies couches QGIS, dans le repère propre a
 
 ## Afficher sur la carte {#show-on-map}
 
-**🗺 Afficher sur la carte** (dans la barre d'état) charge la carte et suit le robot en
+**Afficher sur la carte** (dans la barre d'état) charge la carte et suit le robot en
 direct : Valetudo envoie la carte et l'état du robot à chaque changement, si bien que
 la position, l'état et la base suivent en moins d'une seconde (quand ce flux en
 direct ne peut pas s'ouvrir, le plugin interroge toutes les quelques secondes à la

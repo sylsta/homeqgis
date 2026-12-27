@@ -14,6 +14,7 @@ import time
 from qgis.PyQt.QtCore import QObject, Qt, QTimer, QUrl
 
 from ..toolbelt.i18n import tr
+from ..toolbelt.icons import icon
 from .kodi_client import (INFO_LABELS, ITEM_PROPERTIES, PLAYER_PROPERTIES, KodiClient,
                           clock, item_title, rpc_url, seconds)
 
@@ -216,10 +217,11 @@ class KodiBlock(QObject):
         now, total = self.position(), player.get("total", 0)
         times = f"{clock(now)} / {clock(total)}" if total else clock(now)
         self.w["playing"].setTextFormat(Qt.TextFormat.PlainText)
-        self.w["playing"].setText(f"{'⏸' if paused else '▶'} {player['title']} · {times}")
+        self.w["playing"].setText(" · ".join(
+            ([tr("Paused")] if paused else []) + [player["title"], times]))
         self.w["progress"].setValue(int(100 * now / total) if total else 0)
         self.w["play"].setToolTip(tr("Play") if paused else tr("Pause"))
-        self.w["play"].setText("▶" if paused else "⏸")
+        self.w["play"].setIcon(icon("start" if paused else "pause"))
 
     def _host(self):
         cfg = self._for
