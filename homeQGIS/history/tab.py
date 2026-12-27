@@ -9,7 +9,7 @@ import os
 from datetime import date, datetime
 
 from qgis.PyQt.QtCore import QDate, QDateTime, QLocale, Qt, QUrl, pyqtSignal
-from qgis.PyQt.QtGui import QColor, QDesktopServices
+from qgis.PyQt.QtGui import QColor, QDesktopServices, QIcon, QPixmap
 from qgis.PyQt.QtWidgets import (
     QComboBox, QDateEdit, QHBoxLayout, QLabel, QSizePolicy, QToolButton,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
@@ -26,6 +26,7 @@ from . import track
 from .logic import format_duration, period_days, summarize, week_key
 from .store import day_path, history_folder, read_outings
 from ..toolbelt.i18n import tr
+from ..toolbelt.icons import icon
 from ..toolbelt.settings import load_settings
 from ..panel.widgets import EmptyNote, FlowLayout
 
@@ -127,6 +128,9 @@ class HistoryTab(QWidget):
         self.lbl_summary = QLabel()
         layout.addWidget(self.lbl_summary)
         self.tree = QTreeWidget()
+        self._scheduled, blank = icon("scheduled"), QPixmap(64, 64)
+        blank.fill(Qt.GlobalColor.transparent)
+        self._by_hand = QIcon(blank)
         self.tree.setHeaderLabels([tr("Start"), tr("Duration"), tr("Activities"), tr("Job"),
                                    tr("Rooms"), tr("Result")])
         self.tree.setRootIsDecorated(False)
@@ -314,14 +318,14 @@ class HistoryTab(QWidget):
         activities = activity_labels()
         names = [activities.get(a, a) for a in (outing.get("activities") or "").split(",") if a]
         start = _clock(outing.get("start"))
-        if outing.get("scheduled"):
-            start += " ⏰"
         area = outing.get("area_m2")
         duration = format_duration(outing.get("duration_s"))
         item = QTreeWidgetItem([start, duration, ", ".join(names),
                                 job_labels().get(outing.get("job_type") or "", ""),
                                 outing.get("rooms") or "",
                                 result_labels().get(outing.get("result"), outing.get("result") or "")])
+        # An alarm clock when a schedule started it; else nothing, but as wide
+        item.setIcon(0, self._scheduled if outing.get("scheduled") else self._by_hand)
         item.setData(0, ROLE_OUTING, outing["outing"])
         tip = [tr("{start} – {end}").format(start=_clock(outing.get("start")),
                                             end=_clock(outing.get("end"))),

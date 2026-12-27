@@ -1,6 +1,6 @@
 # Serveurs
 
-La section **🖥 Serveurs** affiche un cadre par serveur des paramètres, dans leur
+La section **Serveurs** affiche un cadre par serveur des paramètres, dans leur
 ordre, celui du robot là où se trouve le robot utilisé. **Tout actualiser**, à droite
 du titre, relit tous les serveurs ; chacun s'actualise aussi tout seul tant que le
 panneau est visible. Un clic sur la barre d'état ouvre cette section.
@@ -14,7 +14,7 @@ panneau est visible. Un clic sur la barre d'état ouvre cette section.
 | **Robot Valetudo** | connexion, modèle, version de Valetudo, Wi-Fi, adresse, son horloge, temps de fonctionnement, état et batterie | toutes les 5 s / 30 s |
 | **Raspberry Pi**, **Ordinateur Linux** | nom et système, adresse, horloge, temps de fonctionnement ; charge, mémoire, disque et température | par SSH, toutes les 30 s |
 | **Home Assistant** | version, nom et fuseau horaire de la maison, adresse, son horloge, temps de fonctionnement (de l'intégration *Uptime*, si installée) | toutes les minutes |
-| **Kodi** | version et système, adresse, temps de fonctionnement, température du processeur ; ce qui est lu, avec **⏸ / ▶** et **⏹** | toutes les 5 s |
+| **Kodi** | version et système, adresse, temps de fonctionnement, température du processeur ; ce qui est lu, avec des boutons pour le mettre en pause et l'arrêter | toutes les 5 s |
 | **Ordinateur Windows** | si son port SSH (quand son serveur OpenSSH est coché), sinon RDP ou VNC, répond | toutes les 30 s |
 | **Service web** | si son adresse répond (n'importe quel statut HTTP) | toutes les minutes |
 
@@ -25,18 +25,18 @@ listée par le ⚠.
 
 Chaque cadre a jusqu'à quatre boutons, affichés seulement quand il y a quelque chose
 à ouvrir (survolez-les pour voir l'adresse ou la commande). Un serveur qui ne répond
-pas n'affiche que **⏻ Wake-on-LAN** ; un serveur qui répond affiche les autres, sans
+pas n'affiche que **Wake-on-LAN** ; un serveur qui répond affiche les autres, sans
 lui (avant la première vérification, tous) :
 
-- **⏻ Wake-on-LAN** réveille la machine en veille ou éteinte, quand son adresse MAC
+- **Wake-on-LAN** réveille la machine en veille ou éteinte, quand son adresse MAC
   est renseignée (voir [Paramètres › Wake-on-LAN](settings.md#wake-on-lan)). Le
   paquet est diffusé sur le réseau local ; le cadre revérifie le serveur 30 s et
   1 min plus tard.
-- **🌐 Interface web**, dans votre navigateur : Valetudo pour le robot, Home
+- **Interface web**, dans votre navigateur : Valetudo pour le robot, Home
   Assistant (sa flèche ouvre aussi le **Supervisor**, port 4327), l'interface web de
   Kodi, un service web, ou l'*Adresse web* indiquée pour un ordinateur (Cockpit,
   Uptime Kuma, Glances…).
-- **🖥 Bureau à distance** (VNC ou RDP ; sa flèche permet de choisir quand les deux
+- **Bureau à distance** (VNC ou RDP ; sa flèche permet de choisir quand les deux
   sont renseignés), voir plus bas.
 - **>_ SSH** dans le terminal de votre système. Sa flèche propose aussi **Console dans
   QGIS** et **Journal dans QGIS** (outils avancés).

@@ -30,7 +30,7 @@ Click the HomeQGIS button in the toolbar (or *Plugins › HomeQGIS ›
 HomeQGIS panel*). The panel docks on the side of QGIS like any panel: drag its
 title to move it, or float it in its own window.
 
-Then click **🗺 Show on map** in the panel's status strip: the robot's map appears
+Then click **Show on map** in the panel's status strip: the robot's map appears
 in the current project, with the robot on it.
 
 ![The status strip, with Show on map](images/strip.png)
@@ -48,7 +48,7 @@ The robot's [map](map.md#saved-with-the-project), [history](robot/history.md) an
 [Wi-Fi survey](robot/wifi.md) are kept in [folders next to the project](files.md),
 so the plugin never loads them into a project that has never been saved.
 
-The first time you click **🗺 Show on map** in such a project, it offers to save it
+The first time you click **Show on map** in such a project, it offers to save it
 as the **robot project** (in a folder of its own, `~/HomeQGIS/robot.qgz` by
 default). Once a robot project is set, it offers to open it instead. The robot
 project is shown, and can be changed, in the settings' *Robot* tab, *General*.

@@ -1,6 +1,6 @@
 # Maison (Home Assistant)
 
-La section **🏠 Maison** montre les appareils de Home Assistant. Elle a besoin d'un
+La section **Maison** montre les appareils de Home Assistant. Elle a besoin d'un
 serveur Home Assistant dans les paramètres, avec son **jeton d'accès** (voir
 [Paramètres › Serveurs](settings.md#home-assistant)).
 
@@ -18,12 +18,12 @@ détail sont relus toutes les minutes.
 - **Chaque pièce** montre sa température, son humidité, ses portes ouvertes et ses
   mouvements.
 - **Chaque appareil** : ses valeurs principales, un **graphique sur 24 h**, sa
-  batterie 🔋 (avec sa durée de vie restante approximative) et la qualité de sa
-  liaison Zigbee 📶 (0–255). Estompé quand il est indisponible ; batterie en orange
+  batterie (avec sa durée de vie restante approximative) et la qualité de sa
+  liaison Zigbee (0–255). Estompé quand il est indisponible ; batterie en orange
   sous 20 % ou quand elle sera vide d'ici deux semaines. Dépliez un appareil pour voir
   toutes ses entités. Dans un panneau étroit, la qualité de liaison, le graphique et la
   batterie laissent la place aux noms, dans cet ordre : élargissez-le pour les revoir.
-- **⏻** allume ou éteint les lumières, prises et interrupteurs.
+- **Le bouton marche/arrêt** allume ou éteint les lumières, prises et interrupteurs.
 - **Filtre** par nom, modèle, pièce ou entité ; **Problèmes seulement** ne garde que
   les appareils indisponibles et les batteries à changer ; **Autres entités** ajoute
   celles propres à Home Assistant (soleil, météo, automatisations, entrées…).
@@ -42,7 +42,7 @@ une de ses **entités**, ou une **pièce** entière :
 - **Courbes** pour les nombres (température, humidité, puissance…), avec min, max et
   moyenne ; **chronologies** en dessous pour les portes, mouvements, lumières et
   prises, avec combien de fois et combien de temps.
-- **🤖 Les nettoyages du robot** dans cette pièce, ombrés sur le graphique, tirés de
+- **Les nettoyages du robot** dans cette pièce, ombrés sur le graphique, tirés de
   l'[historique](robot/history.md) du robot. La pièce Home Assistant et la pièce du
   robot doivent porter le même nom.
 - **Santé** : batterie et durée de vie restante approximative (d'après sa pente sur

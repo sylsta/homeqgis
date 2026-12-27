@@ -20,6 +20,6 @@ lancement il choisit la base SQLite et crée le compte administrateur (ou se
 connecte), demande les adresses, et ajoute les sondes pas encore présentes. Lancez-le
 sur le Pi avec `node uptime_kuma_monitors.js` ; il peut être relancé.
 
-Dans le plugin, mettez l'*Adresse web* du Pi à `http://<Pi>:3001` : le bouton 🌐 du
+Dans le plugin, mettez l'*Adresse web* du Pi à `http://<Pi>:3001` : le bouton web du
 Pi l'ouvre. Vous pouvez aussi l'ajouter comme *Service web* pour voir dans la barre
 d'état s'il répond.

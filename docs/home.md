@@ -1,6 +1,6 @@
 # Home (Home Assistant)
 
-The **🏠 Home** section shows Home Assistant's devices. It needs a Home Assistant
+The **Home** section shows Home Assistant's devices. It needs a Home Assistant
 server in the settings, with its **access token** (see
 [Settings › Servers](settings.md#home-assistant)).
 
@@ -16,12 +16,12 @@ every minute.
 - **Group by**: **area** (Home Assistant's rooms) or **integration** (Zigbee/ZHA,
   MQTT/Zigbee2MQTT, Hue, Shelly, ESPHome…).
 - **Each area** shows its temperature, humidity, open doors and motion.
-- **Each device**: its main values, a **24 h graph**, its battery 🔋 (with about how
-  long it will last) and its Zigbee link quality 📶 (0–255). Faded when unavailable;
+- **Each device**: its main values, a **24 h graph**, its battery (with about how
+  long it will last) and its Zigbee link quality (0–255). Faded when unavailable;
   battery in orange below 20 % or when it will be empty within two weeks. Unfold a
   device for all its entities. In a narrow panel the link quality, the graph and the
   battery give way to the names, in this order: widen it to see them.
-- **⏻** switches lights, plugs and switches on or off.
+- **The power button** switches lights, plugs and switches on or off.
 - **Filter** by name, model, area or entity; **Problems only** keeps unavailable
   devices and batteries to change; **Other entities** adds Home Assistant's own
   (sun, weather, automations, helpers…).
@@ -39,7 +39,7 @@ Under the list (drag the bar between them). Select a **device**, one of its
 - **Curves** for numbers (temperature, humidity, power…), with min, max and mean;
   **timelines** under them for doors, motion, lights and plugs, with how many times
   and how long.
-- **🤖 The robot's cleanings** of that room, shaded on the chart, from the robot's
+- **The robot's cleanings** of that room, shaded on the chart, from the robot's
   [history](robot/history.md). The area and the robot's room must have the same
   name.
 - **Health**: battery and about how long it will last (from the slope of its last

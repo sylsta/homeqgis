@@ -1,7 +1,7 @@
 # Camera
 
 For robots that expose a raw H.264 stream over TCP (by default
-`tcp://<robot>:8555`). **📷** in the status strip opens this tab from anywhere.
+`tcp://<robot>:8555`). **The camera** in the status strip opens this tab from anywhere.
 
 ![The Camera tab](../images/camera.png)
 

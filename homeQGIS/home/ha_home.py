@@ -53,21 +53,23 @@ INTEGRATIONS = {"zha": "Zigbee (ZHA)", "mqtt": "MQTT / Zigbee2MQTT", "hue": "Phi
                 "unifi": "UniFi", "tplink": "TP-Link", "sonos": "Sonos",
                 "hassio": "Home Assistant"}
 
-ICONS = {   # (domain, device class) -> symbol; domain alone as fallback
-    ("sensor", "temperature"): "🌡", ("sensor", "humidity"): "💧",
-    ("sensor", "battery"): "🔋", ("sensor", "power"): "⚡", ("sensor", "energy"): "⚡",
-    ("sensor", "illuminance"): "☀", ("sensor", "pressure"): "🌀",
-    ("sensor", "carbon_dioxide"): "🫧", ("sensor", "pm25"): "🫧",
-    ("binary_sensor", "door"): "🚪", ("binary_sensor", "window"): "🪟",
-    ("binary_sensor", "opening"): "🚪", ("binary_sensor", "garage_door"): "🚪",
-    ("binary_sensor", "motion"): "🏃", ("binary_sensor", "occupancy"): "🏃",
-    ("binary_sensor", "presence"): "🏃", ("binary_sensor", "moisture"): "💦",
-    ("binary_sensor", "smoke"): "🔥", ("binary_sensor", "gas"): "🔥",
-    ("binary_sensor", "vibration"): "〰",
-    "light": "💡", "switch": "🔌", "fan": "🌀", "cover": "🪟", "climate": "🔥",
-    "lock": "🔒", "media_player": "📺", "camera": "📷", "vacuum": "🤖",
-    "device_tracker": "📍", "button": "🔘", "number": "🔢", "select": "☰",
-    "sensor": "📈", "binary_sensor": "●",
+# (domain, device class) -> icon, resources/images/device_<icon>.svg; domain alone as
+# fallback. No emoji: they are empty squares without a font that has them.
+ICONS = {
+    ("sensor", "temperature"): "temperature", ("sensor", "humidity"): "humidity",
+    ("sensor", "battery"): "battery", ("sensor", "power"): "power", ("sensor", "energy"): "power",
+    ("sensor", "illuminance"): "light_level", ("sensor", "pressure"): "pressure",
+    ("sensor", "carbon_dioxide"): "air", ("sensor", "pm25"): "air",
+    ("binary_sensor", "door"): "door", ("binary_sensor", "window"): "window",
+    ("binary_sensor", "opening"): "door", ("binary_sensor", "garage_door"): "door",
+    ("binary_sensor", "motion"): "motion", ("binary_sensor", "occupancy"): "motion",
+    ("binary_sensor", "presence"): "motion", ("binary_sensor", "moisture"): "leak",
+    ("binary_sensor", "smoke"): "smoke", ("binary_sensor", "gas"): "smoke",
+    ("binary_sensor", "vibration"): "vibration",
+    "light": "lamp", "switch": "plug", "fan": "fan", "cover": "cover", "climate": "heating",
+    "lock": "lock", "media_player": "media", "camera": "camera", "vacuum": "robot",
+    "device_tracker": "location", "button": "button", "number": "number", "select": "select",
+    "sensor": "measure", "binary_sensor": "contact",
 }
 
 # Binary sensor states as words: device class -> (on, off)
@@ -80,8 +82,9 @@ BINARY_WORDS = {"door": ("open", "closed"), "window": ("open", "closed"),
 
 
 def icon_for(entity):
-    return ICONS.get((entity.get("domain"), entity.get("class"))) \
-        or ICONS.get(entity.get("domain"), "•")
+    """The name of its icon (see ICONS)."""
+    return "device_" + (ICONS.get((entity.get("domain"), entity.get("class"))) \
+                        or ICONS.get(entity.get("domain"), "other"))
 
 
 def is_link_quality(entity):

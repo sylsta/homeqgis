@@ -16,7 +16,7 @@ centimetres), in the *HomeQGIS* group (see [The layer groups](#the-layer-groups)
 
 ## Show on map
 
-**🗺 Show on map** (in the status strip) loads the map and refreshes the robot live:
+**Show on map** (in the status strip) loads the map and refreshes the robot live:
 Valetudo pushes the map and the robot's state as they change, so the position, the
 status and the dock follow within a second (when that live stream cannot be
 opened, the plugin asks every few seconds instead, as before).

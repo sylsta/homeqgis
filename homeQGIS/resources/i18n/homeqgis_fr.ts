@@ -3228,10 +3228,6 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <translation>Rien à tracer.</translation>
     </message>
     <message>
-        <source>🤖 the robot cleaned here</source>
-        <translation>🤖 le robot a nettoyé ici</translation>
-    </message>
-    <message>
         <source>No history for this period.</source>
         <translation>Pas d'historique pour cette période.</translation>
     </message>
@@ -3268,10 +3264,6 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <translation>{n} pièce(s) sur la carte, de {low} à {high}.</translation>
     </message>
     <message>
-        <source>🤖 The robot cleaned here {n} time(s).</source>
-        <translation>🤖 Le robot a nettoyé ici {n} fois.</translation>
-    </message>
-    <message>
         <source>No {kind} sensor in an area.</source>
         <translation>Aucun capteur de {kind} dans une pièce.</translation>
     </message>
@@ -3302,10 +3294,6 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
     <message>
         <source>about {n} day(s) left</source>
         <translation>environ {n} jour(s) restant(s)</translation>
-    </message>
-    <message>
-        <source>📶 mean {mean} (min {min})</source>
-        <translation>📶 moyenne {mean} (min {min})</translation>
     </message>
     <message>
         <source>Unavailable devices, low batteries and batteries to change within two weeks</source>
@@ -4682,6 +4670,18 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
     <message>
         <source>Keep the newest line in view</source>
         <translation>Garde la ligne la plus récente visible</translation>
+    </message>
+    <message>
+        <source>the robot cleaned here</source>
+        <translation>le robot a nettoyé ici</translation>
+    </message>
+    <message>
+        <source>The robot cleaned here {n} time(s).</source>
+        <translation>Le robot a nettoyé ici {n} fois.</translation>
+    </message>
+    <message>
+        <source>Zigbee link {mean} on average (min {min})</source>
+        <translation>liaison Zigbee {mean} en moyenne (min {min})</translation>
     </message>
 </context>
 </TS>

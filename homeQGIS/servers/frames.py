@@ -29,6 +29,7 @@ from qgis.core import QgsNetworkAccessManager
 
 from ..panel.widgets import FlowLayout
 from ..toolbelt.i18n import tr
+from ..toolbelt.icons import icon
 
 POLL_MS = 60_000
 
@@ -85,8 +86,8 @@ class ServerFrame(QFrame):
             self.progress.setMaximumHeight(12)
             self.progress.setTextVisible(False)
             self.btn_play, self.btn_stop = QToolButton(), QToolButton()
-            self.btn_play.setText("⏸")
-            self.btn_stop.setText("⏹")
+            self.btn_play.setIcon(icon("pause"))
+            self.btn_stop.setIcon(icon("stop"))
             self.btn_stop.setToolTip(tr("Stop"))
             play.addWidget(self.playing, 1)
             for widget in (self.progress, self.btn_play, self.btn_stop):
