@@ -16,8 +16,8 @@ import time
 
 from qgis.PyQt.QtCore import QSize, QTimer, Qt, pyqtSignal
 from qgis.PyQt.QtGui import QColor, QFont
-from qgis.PyQt.QtWidgets import (QCheckBox, QComboBox, QHBoxLayout, QHeaderView, QLabel,
-                                 QLineEdit, QSplitter, QToolButton, QTreeWidget,
+from qgis.PyQt.QtWidgets import (QCheckBox, QComboBox, QHBoxLayout, QLabel,
+                                 QLineEdit, QSplitter, QToolButton,
                                  QTreeWidgetItem, QVBoxLayout, QWidget)
 from qgis.core import Qgis, QgsApplication, QgsMessageLog, QgsSettings
 
@@ -28,6 +28,7 @@ from ..panel.charts import color, sparkline_pixmap
 from ..panel.widgets import EmptyNote, FlowLayout
 from .ha_client import UNAUTHORISED, HomeAssistantClient
 from .detail import ON_STATES, DetailPane
+from .device_tree import DeviceTree
 from ..toolbelt.i18n import tr
 from ..toolbelt.settings import load_settings, secret
 
@@ -119,17 +120,15 @@ class HomeTab(QWidget):
             box.toggled.connect(self._on_option)
             options.addWidget(box)
         layout.addLayout(options)
-        self.tree = QTreeWidget()
+        # Too narrow for all: without the link quality, then the graphs, then the batteries
+        # (the detail pane has them, and the strip's ⚠ the batteries to change)
+        self.tree = DeviceTree([COL_LQI, COL_SPARK, COL_BATTERY])
         self.tree.setColumnCount(6)
         self.tree.setHeaderLabels([tr("Device"), tr("State"), tr("24 h"), "🔋", "📶", ""])
         self.tree.setUniformRowHeights(True)
         self.tree.setAlternatingRowColors(True)
         self.tree.setIconSize(QSize(80, 16))   # the 24 h graphs
-        header = self.tree.header()
-        header.setStretchLastSection(False)
-        header.setSectionResizeMode(COL_NAME, QHeaderView.ResizeMode.Stretch)
-        for column in (COL_STATE, COL_SPARK, COL_BATTERY, COL_LQI, COL_ACTION):
-            header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
+        self.tree.set_up_columns()
         self.tree.itemSelectionChanged.connect(self._on_selection)
         # The list above, the selected device's graphs below
         self.splitter = QSplitter(Qt.Orientation.Vertical)
@@ -404,6 +403,7 @@ class HomeTab(QWidget):
         if selected:
             self._select(selected[0])
         self.tree.blockSignals(False)
+        self.tree.fit_columns()
         self.tree.verticalScrollBar().setValue(scroll)
         unavailable = sum(1 for d in model["devices"] if "unavailable" in d["problems"])
         low = sum(1 for d in model["devices"] if "low_battery" in d["problems"])
@@ -465,6 +465,7 @@ class HomeTab(QWidget):
         tip = " · ".join(p for p in (device["maker"], device["model"],
                                      ha_home.integration_name(device["integration"])) if p)
         item.setToolTip(COL_NAME, tip)
+        item.setToolTip(COL_STATE, values)   # (cut in a narrow panel)
         item.setToolTip(COL_LQI, tr("Zigbee link quality (0–255)"))
         if not device["available"]:
             for column in range(5):

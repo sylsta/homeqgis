@@ -31,7 +31,8 @@ Always visible, at the top:
 - **Online or offline**, first: green Wi-Fi waves while online, struck out in red
   while [offline](#stay-offline). Click it to switch.
 - **The robot**: its logo, its state as a coloured label (*Cleaning*, *Docked*,
-  *Returning*…), the battery, and while it works the time and area of the job. On
+  *Returning*…), the battery (charging or not: in its
+  tooltip), and while it works the time and area of the job. On
   its dock, the label says what is going on there: a dock task first (*Docked ·
   Washing mops*, *Drying*, *Emptying*), else the charge (*Docked · Charging*,
   *Charged*). The status card over the map says the same.

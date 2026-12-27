@@ -21,7 +21,8 @@ détail sont relus toutes les minutes.
   batterie 🔋 (avec sa durée de vie restante approximative) et la qualité de sa
   liaison Zigbee 📶 (0–255). Estompé quand il est indisponible ; batterie en orange
   sous 20 % ou quand elle sera vide d'ici deux semaines. Dépliez un appareil pour voir
-  toutes ses entités.
+  toutes ses entités. Dans un panneau étroit, la qualité de liaison, le graphique et la
+  batterie laissent la place aux noms, dans cet ordre : élargissez-le pour les revoir.
 - **⏻** allume ou éteint les lumières, prises et interrupteurs.
 - **Filtre** par nom, modèle, pièce ou entité ; **Problèmes seulement** ne garde que
   les appareils indisponibles et les batteries à changer ; **Autres entités** ajoute

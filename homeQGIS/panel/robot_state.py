@@ -100,6 +100,7 @@ class RobotStateMixin:
             bar.setValue(0)
             bar.setFormat("—")
             bar.setEnabled(False)
+        self.bar_battery.setToolTip(tr("Battery"))
         self.lbl_state.setText(tr("Unreachable"))
         self._wifi_html, self._wifi_tip = "", ""
         self._update_strip_tip()
@@ -233,6 +234,10 @@ class RobotStateMixin:
                     bar.setEnabled(True)
                     bar.setValue(level)
                     bar.setFormat(f"{level} %{suffix}")
+                # The strip's bar is small: the charge is in its tooltip (on the dock,
+                # the state next to it says it too)
+                self.bar_battery.setFormat(f"{level} %")
+                self.bar_battery.setToolTip(f"{tr('Battery')} · {level} %{suffix}")
             elif cls == "PresetSelectionStateAttribute":
                 for capability, ptype in PRESET_ROWS.items():
                     if attr.get("type") == ptype:

@@ -4,6 +4,7 @@ buttons go on to the next line.
 A row that does not (a QHBoxLayout with many buttons) keeps the whole panel at least as
 wide as itself, even while its tab is hidden: use a FlowLayout (panel/widgets.py)."""
 
+import re
 import sys
 from pathlib import Path
 
@@ -16,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 import qgis.utils  # noqa: E402
 from qgis.gui import QgsMapCanvas  # noqa: E402
 from qgis.PyQt.QtCore import QRect, QTranslator  # noqa: E402
+from qgis.PyQt.QtGui import QAction  # noqa: E402  (QGIS has it here with Qt 5 too)
 from qgis.PyQt.QtWidgets import (  # noqa: E402
     QApplication, QHBoxLayout, QMainWindow, QScrollArea, QToolButton, QVBoxLayout, QWidget)
 from qgis.testing import start_app  # noqa: E402
@@ -47,6 +49,16 @@ class Iface:
         return lambda *args, **kwargs: None
 
 
+def plugin_actions(parent):
+    """The plugin's actions, all available, with their texts (read in plugin_main.py)."""
+    from homeQGIS.toolbelt.i18n import tr
+    source = (ROOT / "homeQGIS/plugin_main.py").read_text(encoding="utf-8")
+    texts = dict(re.findall(r'_new_action\("(\w+)", tr\("([^"]+)"\)', source))
+    texts |= dict(re.findall(r'"(\w+)": tr\("([^"]+)"\)', source[source.index("dock_labels ="):]))
+    assert {"empty_dock", "mop_wash", "mop_dry", "reboot", "zone"} <= set(texts)
+    return {key: QAction(tr(text), parent) for key, text in texts.items()}
+
+
 @pytest.fixture(params=LANGUAGES)
 def panel(request, monkeypatch):
     from homeQGIS.panel.status_panel import ValetudoPanel
@@ -63,6 +75,7 @@ def panel(request, monkeypatch):
         assert translator.load(str(ROOT / f"homeQGIS/resources/i18n/homeqgis_{request.param}.qm"))
         app.installTranslator(translator)
     panel = ValetudoPanel()
+    panel.bind_actions(plugin_actions(panel))
     # At its widest: a replay, a cleaning, a long job, a warning, servers in the strip
     panel.history_tab.btn_stop.setVisible(True)
     panel.lbl_job.setText("1 h 38 min · 112 m²")
@@ -74,6 +87,9 @@ def panel(request, monkeypatch):
         button.setText("Srv")
         panel.strip_layout.insertWidget(
             panel.strip_layout.indexOf(panel.sep_servers) + 1, button)
+    panel.box_valetudo.setVisible(True)
+    panel.box_valetudo.setCollapsed(False)
+    panel.box_valetudo._show_updater({"__class": "ValetudoUpdaterNoUpdateRequiredState"})
     panel.show()
     yield panel
     jobs.jobs().finish("test")
@@ -120,6 +136,15 @@ def test_the_strip_goes_on_to_the_next_line(panel):
     assert all(panel.strip.rect().contains(w.geometry()) for w in shown
                if w.parent() is panel.strip)
     assert panel.strip.geometry().bottom() < panel.top_tabs.geometry().top()
+
+
+def test_the_battery_is_readable_in_the_strip(panel):
+    panel._on_attributes([{"__class": "StatusStateAttribute", "value": "cleaning"},
+                          {"__class": "BatteryStateAttribute", "level": 100, "flag": "discharging"}])
+    bar = panel.bar_battery
+    text = bar.format()
+    assert text == "100 %" and text in bar.toolTip() and len(bar.toolTip()) > len(text) + 15
+    assert bar.fontMetrics().horizontalAdvance(text) < bar.maximumWidth()
 
 
 def buttons(count, width=50):

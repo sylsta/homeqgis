@@ -31,7 +31,8 @@ Toujours visible, en haut :
 - **En ligne ou hors ligne**, en premier : des ondes Wi-Fi vertes en ligne, barrées
   de rouge [hors ligne](#stay-offline). Cliquez dessus pour basculer.
 - **Le robot** : son logo, son état en étiquette colorée (*Nettoyage*, *À la base*,
-  *Retour à la base*…), la batterie, et pendant qu'il travaille la durée et la
+  *Retour à la base*…), la batterie (en charge ou non : dans son
+  infobulle), et pendant qu'il travaille la durée et la
   surface du nettoyage. Sur sa base, l'étiquette dit ce qui s'y passe : d'abord une
   tâche de la base (*À la base · Lavage des serpillières*, *Séchage*, *Vidage*),
   sinon la charge (*À la base · En charge*, *Chargée*). La fiche d'état sur la carte
