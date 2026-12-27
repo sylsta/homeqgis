@@ -54,6 +54,7 @@ from .toolbelt.manual import open_manual
 from .gui.dlg_settings import PAGE_NAME as OPTIONS_PAGE, ValetudoOptionsFactory
 from .toolbelt.settings import (KEY_ADVANCED, KEY_CAMERA_VIEWS, KEY_ROBOT_PROJECT, PLUGIN_NAME,
                             follow_robot, has_ha_token, load_settings, toolbar_keys)
+from .toolbelt.theme import show_boxes
 from .home.sensors import SensorManager
 from .valetudo.quiet_travel import QUIET_PRESETS, QuietTravel
 from .servers.ssh_reboot import SshReboot
@@ -1964,6 +1965,7 @@ class ValetudoPlugin:
             box.setDefaultButton(QMessageBox.StandardButton.No)
             dont_ask = QCheckBox(tr("Don't ask again"))
             box.setCheckBox(dont_ask)
+            show_boxes(dont_ask)
             if box.exec() != QMessageBox.StandardButton.Yes:
                 return
             if dont_ask.isChecked():

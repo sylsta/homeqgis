@@ -12,6 +12,7 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 - Fixed: the battery's text was cut in the panel's strip
 - Fixed: *Home* list without the names of the devices in a narrow panel
 - Fixed: empty squares on computers without an emoji font (icons instead)
+- Fixed: empty tick boxes and help texts could not be seen in a dark theme
 - Fixed: *Maintenance* scrolled sideways in a narrow panel (buttons of the dock station)
 
 ## [0.6.0] - 2026-12-26

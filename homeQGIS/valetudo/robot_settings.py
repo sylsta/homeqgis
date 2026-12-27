@@ -23,6 +23,7 @@ from qgis.PyQt.QtWidgets import (QCheckBox, QComboBox, QFormLayout, QHBoxLayout,
 from qgis.gui import QgsCollapsibleGroupBox
 
 from ..toolbelt.i18n import tr
+from ..toolbelt.theme import show_boxes
 
 RELOAD_S = 60
 API = "/robot/capabilities/"
@@ -147,7 +148,7 @@ class RobotSettingsBox(QWidget):
             self.sections[key] = section
         self.lbl_status = QLabel()
         self.lbl_status.setWordWrap(True)
-        self.lbl_status.setStyleSheet("color: palette(mid);")
+        self.lbl_status.setStyleSheet("color: palette(placeholder-text);")
         layout.addWidget(self.lbl_status)
         layout.addStretch(1)
         self._widgets = {}   # capability (or ("quirk", id)) -> widget
@@ -221,6 +222,7 @@ class RobotSettingsBox(QWidget):
             end.editingFinished.connect(self._set_dnd)
             self._form(DND).addRow(labels[DND], row)
             self._widgets[DND] = (enabled, start, end)
+        show_boxes(self)
         self._show_sections()   # (the quirks' section once they are read)
 
     # -- reading -----------------------------------------------------------------------
