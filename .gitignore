@@ -11,6 +11,8 @@ homeQGIS/LICENSE
 *.autosave
 
 
+# the screenshots, before they are chosen for the manual (make screenshots-docs)
+/screenshots/
 # the user manual, built by mkdocs (CI copies it into the plugin)
 site/
 # the manual of one language, as Read the Docs builds it (scripts/rtd_config.py)

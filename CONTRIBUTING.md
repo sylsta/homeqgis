@@ -84,6 +84,11 @@ subpackage per feature.
 Outside the plugin: `docs/` (the manual, MkDocs), `tests/`, `scripts/` (checks,
 changelog, upload), `requirements/`, `pi/` (scripts for the Raspberry Pi).
 
+## Screenshots of the manual
+
+`make screenshots`, then `make screenshots-docs`: they are taken by a script, in QGIS, with
+an invented home. See [docs/images/SCREENSHOTS.md](docs/images/SCREENSHOTS.md).
+
 ## Forms
 
 The settings page, the panel and the timer editor are laid out in Qt Designer files

@@ -9,6 +9,10 @@
 #                     (Plugins › Manage and Install Plugins › Install from ZIP)
 #   make release      tag v<version> on a clean, pushed main (see PUBLISHING.md)
 #   make install      the plugin into a QGIS profile (PROFILE=default), for testing
+#   make screenshots  the manual's screenshots, taken in QGIS with an invented home, into
+#                     screenshots/ (OPTIONS="--hidden --lang fr --only map"; see
+#                     docs/images/SCREENSHOTS.md)
+#   make screenshots-docs  those pictures into docs/images, for the manual (to commit)
 #   make clean        remove what the build makes
 #
 # Needs: python3, zip, mkdocs with mkdocs-material (requirements/documentation.txt),
@@ -26,7 +30,8 @@ PROFILE ?= default
 QGIS_PLUGINS ?= $(HOME)/.local/share/QGIS/QGIS3/profiles/$(PROFILE)/python/plugins
 
 .DEFAULT_GOAL := help
-.PHONY: help check translations changelog doc zip release install clean
+.PHONY: help check translations changelog doc zip release install clean \
+	screenshots screenshots-docs
 
 help:
 	@sed -n 's/^#   //p' Makefile
@@ -55,6 +60,12 @@ translations:
 
 changelog:
 	$(PYTHON) scripts/changelog_to_metadata.py
+
+screenshots:
+	$(PYTHON) scripts/screenshots.py $(OPTIONS)
+
+screenshots-docs:
+	$(PYTHON) scripts/screenshots.py --docs
 
 # The manual, also copied into the plugin (its "User manual" entry opens it)
 # mkdocs: on the PATH, else as a Python module (pip install --user puts it in

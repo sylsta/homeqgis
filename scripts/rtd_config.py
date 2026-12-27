@@ -9,7 +9,8 @@ language and version (READTHEDOCS_LANGUAGE, READTHEDOCS_VERSION), and builds wha
 it writes:
 
 - rtd_docs/: the pages of that language only, as plain page.md files: for French,
-  page.fr.md becomes page.md (the English page where there is no translation yet);
+  page.fr.md becomes page.md (the English page where there is no translation yet), and
+  the screenshot clean.fr.png becomes clean.png (scripts/screenshots.py);
   an admonition without a title gets the translated one (!!! tip -> "Astuce");
 - mkdocs.rtd.yml: mkdocs.yml without the mkdocs-static-i18n plugin (one language
   per build), the navigation titles, site name, theme and search language of that
@@ -76,16 +77,16 @@ def copy_docs(language, default_language, admonitions):
     """rtd_docs/: the pages of one language (see the module's docstring)."""
     if OUT_DOCS.exists():
         shutil.rmtree(OUT_DOCS)
-    suffix = f".{language}.md"
     for source in DOCS.rglob("*"):
         if source.is_dir():
             continue
         relative = source.relative_to(DOCS)
-        if re.search(r"\.[a-z]{2}\.md$", source.name):   # a translation
+        suffix = f".{language}{source.suffix}"
+        if re.search(r"\.[a-z]{2}\.(md|png)$", source.name):   # a translation
             if language == default_language or not source.name.endswith(suffix):
                 continue
-            relative = relative.with_name(source.name[:-len(suffix)] + ".md")
-        elif source.suffix == ".md" and language != default_language \
+            relative = relative.with_name(source.name[:-len(suffix)] + source.suffix)
+        elif source.suffix in (".md", ".png") and language != default_language \
                 and source.with_name(source.stem + suffix).exists():
             continue   # translated: its translation is copied instead
         target = OUT_DOCS / relative
