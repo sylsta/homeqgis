@@ -9,6 +9,7 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 
 ## [Unreleased]
 
+- Manual: real screenshots, and one address for all its languages
 - Fixed: the battery's text was cut in the panel's strip
 - Fixed: *Home* list without the names of the devices in a narrow panel
 - Fixed: empty squares on computers without an emoji font (icons instead)

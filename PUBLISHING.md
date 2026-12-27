@@ -70,21 +70,30 @@ checks in `homeQGIS/.bandit` are suppressed, each with its reason.
 
 ## The manual
 
-Read the Docs builds it from `main` (and other branches if enabled in its settings),
-following `.readthedocs.yaml`, as one project per language:
+Read the Docs builds it from `main` and `dev`, following `.readthedocs.yaml`, as one
+project for every language, **homeqgis**:
 
-- **homeqgis**, language English: https://homeqgis.readthedocs.io/en/latest/;
-- **homeqgis-fr**, language French, added to homeqgis as a translation
-  (*homeqgis › Settings › Translations*): https://homeqgis.readthedocs.io/fr/latest/.
+| | English | French |
+|---|---|---|
+| `main`, the published version | https://homeqgis.readthedocs.io/latest/ | https://homeqgis.readthedocs.io/latest/fr/ |
+| the last tag | `/stable/` | `/stable/fr/` |
+| `dev`, the next version | `/dev/` | `/dev/fr/` |
 
-Both are imported once on readthedocs.org from the GitHub repository. Before
-building, `scripts/rtd_config.py` writes the manual of the project's language
-(`rtd_docs/` and `mkdocs.rtd.yml`, not committed), with Material's language switcher
-pointing to the other project; the CI builds both the same way. `main`, the default
-branch, is the version `latest`: the plugin's *User manual* opens it, in the
-language of QGIS, when the manual is not built inside the plugin. Activate the `dev`
-version in both projects to read the manual of the next version (`/en/dev/`,
-`/fr/dev/`).
+The plugin's *User manual* opens `latest`, in the language of QGIS, when the manual is
+not built inside the plugin. The project's settings on readthedocs.org:
+
+- *URL versioning scheme*: **Multiple versions without translations**;
+- *Default branch*: `main` (what `latest` shows); *Default version*: `latest`;
+- *Versions*: `latest`, `stable` and `dev` active;
+- *Redirects*, of type *Exact*, for the addresses used until 0.6.0 (a project per
+  language), which that version of the plugin still opens:
+
+| From | To |
+|---|---|
+| `/en/latest/*` | `/latest/:splat` |
+| `/fr/latest/*` | `/latest/fr/:splat` |
+| `/en/dev/*` | `/dev/:splat` |
+| `/fr/dev/*` | `/dev/fr/:splat` |
 
 The manual used to be on GitHub Pages (https://sylsta.github.io/homeqgis/). From
 0.3.1's `main` (`.github/workflows/build.yml`), Pages only holds one redirection per

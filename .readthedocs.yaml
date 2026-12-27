@@ -1,20 +1,16 @@
 # Read the Docs: the user manual (MkDocs), https://homeqgis.readthedocs.io/
-# One project per language: "homeqgis" in English (/en/latest/), and a project in
-# French added to it as a translation (/fr/latest/). Both build this repository:
-# scripts/rtd_config.py writes the manual of the project's language (rtd_docs/ and
-# mkdocs.rtd.yml), which is then built. See PUBLISHING.md.
+# One project, "homeqgis", for every language: English at the root of each version
+# (/latest/), French under fr/ (/latest/fr/), as in the copy inside the plugin. Its URL
+# versioning scheme is "Multiple versions without translations". See PUBLISHING.md.
 version: 2
 
 build:
   os: ubuntu-24.04
   tools:
     python: "3.12"
-  jobs:
-    pre_build:
-      - python scripts/rtd_config.py "$READTHEDOCS_LANGUAGE" "$READTHEDOCS_VERSION"
 
 mkdocs:
-  configuration: mkdocs.rtd.yml
+  configuration: mkdocs.yml
   fail_on_warning: true
 
 python:

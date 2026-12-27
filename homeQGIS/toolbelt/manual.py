@@ -16,9 +16,9 @@ from qgis.PyQt.QtGui import QDesktopServices
 from .i18n import ui_language
 from .paths import PLUGIN_DIR
 
-# Read the Docs: a project per language, the default branch (main, the published
-# version) as "latest": /en/latest/, /fr/latest/ (see .readthedocs.yaml).
-ONLINE = "https://homeqgis.readthedocs.io/{language}/latest/"
+# Read the Docs: the same site as the copy inside the plugin. "latest" is the default
+# branch (main, the published version): /latest/, /latest/fr/ (see .readthedocs.yaml).
+ONLINE = "https://homeqgis.readthedocs.io/latest/"
 LOCAL = os.path.join(PLUGIN_DIR, "resources", "help")
 
 # Languages the manual is translated into, besides English (the site's root).
@@ -42,8 +42,7 @@ def manual_url(page="index.html"):
         path = os.path.join(LOCAL, *candidate.split("/"))
         if os.path.exists(path):
             return QUrl.fromLocalFile(path)
-    # Online: the project of that language
-    return QUrl(ONLINE.format(language=prefix.rstrip("/") or "en") + page)
+    return QUrl(ONLINE + prefix + page)
 
 
 def open_manual(page="index.html"):
