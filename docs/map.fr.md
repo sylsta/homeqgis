@@ -38,7 +38,7 @@ touché.
 
 Tant que c'est actif :
 
-- les **outils de carte** apparaissent dans la barre d'outils HomeQGIS (ceux cochés
+- les **outils de carte** de la barre d'outils HomeQGIS sont utilisables (ceux cochés
   dans la [Configuration de l'interface](settings.md#ui-configuration) des
   paramètres) ;
 - une petite **fiche d'état** (état, batterie, tâche) se place dans le coin supérieur

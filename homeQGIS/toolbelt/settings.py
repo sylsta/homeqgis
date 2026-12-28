@@ -36,15 +36,15 @@ KEY_STRIP_DOTS = "valetudo/strip_dots"   # servers in the strip: a dot instead o
 KEY_FOLLOW_ROBOT = "valetudo/follow_robot"   # Show on map recentres on the robot
 KEY_TOOLBAR = "valetudo/toolbar"   # the commands in the plugin's toolbar, in its order
 KEY_TOOLBAR_ORDER = "valetudo/toolbar_order"   # every command, shown or not, in the list's order
-# The commands the toolbar can show, in their default order; the map tools (last five)
-# only while "Show on map" is on.
+# The commands the toolbar can show, in their default order; the map tools (last five) are
+# set apart from the others.
 TOOLBAR_CHOICES = ("status_panel", "live", "start", "home", "zone", "goto", "drive", "settings",
                    "offline", "map_views", "pick_rooms", "place_sensor", "edit_restrictions",
                    "send_restrictions")
 TOOLBAR_MAP_TOOLS = ("map_views", "pick_rooms", "place_sensor", "edit_restrictions",
                      "send_restrictions")
-DEFAULT_TOOLBAR = ("status_panel", "offline", "map_views", "pick_rooms", "place_sensor",
-                   "edit_restrictions", "send_restrictions")
+DEFAULT_TOOLBAR = ("status_panel", "offline", "map_views", "pick_rooms", "place_sensor")
+DEFAULT_TOOLBAR_ADVANCED = ("edit_restrictions", "send_restrictions")   # with Advanced tools
 # Home Assistant sensors shown on the map: a JSON list of {entity_id, x, y},
 # x and y in the robot's frame (cm, Valetudo convention). Values come live from HA.
 KEY_HA_SENSORS = "valetudo/ha_sensors"
@@ -140,6 +140,8 @@ def toolbar_keys():
     s = QgsSettings()
     if not s.contains(KEY_TOOLBAR):
         chosen = set(DEFAULT_TOOLBAR)
+        if s.value(KEY_ADVANCED, False, type=bool):
+            chosen |= set(DEFAULT_TOOLBAR_ADVANCED)
     else:
         chosen = set(str(s.value(KEY_TOOLBAR, "", type=str)).split(","))
         # A command added by a later version (not in the list as last saved): shown if

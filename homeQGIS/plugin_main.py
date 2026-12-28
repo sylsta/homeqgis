@@ -53,7 +53,8 @@ from .launcher.app import KEY_APP_MODE
 from .toolbelt.manual import open_manual
 from .gui.dlg_settings import PAGE_NAME as OPTIONS_PAGE, ValetudoOptionsFactory
 from .toolbelt.settings import (KEY_ADVANCED, KEY_CAMERA_VIEWS, KEY_ROBOT_PROJECT, PLUGIN_NAME,
-                            follow_robot, has_ha_token, load_settings, toolbar_keys)
+                            TOOLBAR_MAP_TOOLS, follow_robot, has_ha_token, load_settings,
+                            toolbar_keys)
 from .toolbelt.theme import show_boxes
 from .home.sensors import SensorManager
 from .valetudo.quiet_travel import QUIET_PRESETS, QuietTravel
@@ -115,8 +116,6 @@ REQUIRED_CAPABILITY = {
 
 # Layout, None = separator. The panel shows the robot and map rows.
 # Simple menu and toolbar: everything else is in the panel's command list.
-MAP_TOOLS = ["map_views", "pick_rooms", "place_sensor", "edit_restrictions",
-             "send_restrictions"]   # shown with "Show on map"
 # Hidden unless "Advanced tools" is on (with the panel's Terminal, recorder and boot log)
 ADVANCED_ACTIONS = ["edit_restrictions", "send_restrictions", "watch_boot",
                     "robot_survey_install", "robot_survey_import", "robot_survey_remove"]
@@ -240,7 +239,6 @@ class ValetudoPlugin:
         self.zone_tool = self.goto_tool = None
         self.pick_tool = self.overlay = None
         self.sensor_tool = self.sensors = None
-        self._map_tool_entries = []
         self.panel = None
         self.options_factory = None   # our page in Settings › Options
         self._dock_state = {}  # dock component -> last known value
@@ -470,9 +468,7 @@ class ValetudoPlugin:
         self.sensors.sensorsUpdated.connect(self._on_sensors_updated)
         self.panel.piMapRequested.connect(lambda full: self.load_pi_wifi_map(full=full))
 
-        # While "Show on map" is on: a status card over the canvas (and the map tools
-        # chosen for the toolbar, see _build_toolbar)
-        self._build_toolbar()
+        # While "Show on map" is on: a status card over the canvas
         self.overlay = MapOverlay(canvas)
         self.panel.summaryChanged.connect(self.overlay.set_html)
         self.panel.jobStarted.connect(self._on_job_started)
@@ -624,7 +620,6 @@ class ValetudoPlugin:
         if getattr(self, "overlay", None) is not None:
             self.overlay.remove()
             self.overlay = None
-        self._map_tool_entries = []
         if self.zone_tool is not None:
             self.zone_tool.cleanup()
         if split_tool is not None:
@@ -996,8 +991,7 @@ class ValetudoPlugin:
             self.panel.camera.restart_if_running()
             self.panel.settings_changed()   # e.g. Pi address: show or hide its console
         self._update_pi_actions()
-        self._apply_advanced()
-        self._build_toolbar()
+        self._apply_advanced()   # (and the toolbar)
         self._apply_online()   # (a backup loaded or a reset may have changed it)
 
     # -- history ---------------------------------------------------------------------
@@ -1342,11 +1336,13 @@ class ValetudoPlugin:
         bar.pushWidget(item, Qgis.MessageLevel.Info, 0)
 
     def _apply_advanced(self):
-        """Show or hide the advanced tools (menus, toolbar, panel)."""
+        """Show or hide the advanced tools (menus, toolbar, panel). One ticked for the
+        toolbar is shown there anyway: it was asked for."""
         on = load_settings()["advanced_tools"]
+        ticked = toolbar_keys()
         for key in ADVANCED_ACTIONS:
-            self.act[key].setVisible(on)
-        self._update_map_tool_entries()
+            self.act[key].setVisible(on or key in ticked)
+        self._build_toolbar()
         if self.panel is not None:
             self.panel.set_advanced(on)
 
@@ -1838,47 +1834,27 @@ class ValetudoPlugin:
             self.panel.show_tab("clean")   # see the room ticked, and clean it
 
     def _build_toolbar(self):
-        """The commands chosen in the settings (UI configuration tab). The map tools
-        are buttons (hiding them there leaves the menus alone), shown while "Show on
-        map" is on."""
+        """The commands ticked in the settings (UI configuration tab), in the order chosen
+        there: every one of them, whatever the state of the plugin. Those that need the
+        map say so when it is not shown."""
         if self.toolbar is None:
             return
-        for _entry, button in self._map_tool_entries:
-            if button is not None:
-                button.deleteLater()
         self.toolbar.clear()
-        # [(toolbar entry, its button or None for a separator)]
-        self._map_tool_entries = []
         previous = None   # "map" (a map tool), "other", or None at the start
-        for key in toolbar_keys():   # in the order chosen in the settings
+        for key in toolbar_keys():
             if key not in self.act:
                 continue
-            if key in MAP_TOOLS:
-                if previous == "other":   # a run of map tools: set apart, shown with them
-                    self._map_tool_entries.append((self.toolbar.addSeparator(), None))
-                button = QToolButton(self.toolbar)
-                button.setDefaultAction(self.act[key])
-                button.setAutoRaise(True)
-                if self.act[key].menu() is not None:   # Map view: its menu at once
-                    button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-                self._map_tool_entries.append((self.toolbar.addWidget(button), button))
-                previous = "map"
-            else:
-                self.toolbar.addAction(self.act[key])
-                previous = "other"
-        self._update_map_tool_entries()
-
-    def _update_map_tool_entries(self):
-        """The map tools in the toolbar: while "Show on map" is on, and only those whose
-        command is available (e.g. the advanced ones while Advanced tools is on)."""
-        live = self.act.get("live")
-        shown = live is not None and live.isChecked()
-        for entry, button in getattr(self, "_map_tool_entries", []):
-            entry.setVisible(shown and (button is None or button.defaultAction().isVisible()))
+            kind = "map" if key in TOOLBAR_MAP_TOOLS else "other"
+            if kind == "map" and previous == "other":   # a run of map tools: set apart
+                self.toolbar.addSeparator()
+            self.toolbar.addAction(self.act[key])
+            if self.act[key].menu() is not None:   # Map view: its menu at once
+                self.toolbar.widgetForAction(self.act[key]).setPopupMode(
+                    QToolButton.ToolButtonPopupMode.InstantPopup)
+            previous = kind
 
     def _on_live_toggled(self, checked):
-        """The map tools and the status card come with "Show on map"."""
-        self._update_map_tool_entries()
+        """The status card and the sensors' values come with "Show on map"."""
         if self.overlay is not None:
             self.overlay.set_visible(checked)
         if self.sensors is not None:

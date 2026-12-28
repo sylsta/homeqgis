@@ -9,6 +9,8 @@ Before a release, `make changelog` copies this file into `homeQGIS/metadata.txt`
 
 ## [Unreleased]
 
+- Fixed: every command ticked for the toolbar is shown in it, not only while *Show on map* is on
+
 ## [0.6.1] - 2026-12-27
 
 - Manual: real screenshots, and one address for all its languages

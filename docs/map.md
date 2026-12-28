@@ -35,7 +35,7 @@ default). A project you open yourself is left untouched.
 
 While it is on:
 
-- the **map tools** appear in the HomeQGIS toolbar (those ticked in the settings'
+- the **map tools** of the HomeQGIS toolbar can be used (those ticked in the settings'
   [UI configuration](settings.md#ui-configuration));
 - a small **status card** (state, battery, job) sits in the map's top right corner,
   so you can follow the robot with the panel closed.

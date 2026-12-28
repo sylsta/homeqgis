@@ -138,8 +138,7 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
         self.list_toolbar, toolbar_default = self._ordered_list(
             columns, tr("Toolbar"), tr("Tick the commands to show; drag them, or move the "
                                       "selected one with ▲ ▼, to order the toolbar from left "
-                                      "to right. The map tools appear while Show on map is "
-                                      "on; the advanced ones only with Advanced tools."))
+                                      "to right."))
         toolbar_default.clicked.connect(lambda: self._fill_toolbar(
             list(TOOLBAR_CHOICES), self._toolbar_on_screen(checked_only=True)))
         layout.addLayout(columns)
@@ -263,12 +262,10 @@ class ValetudoOptionsPage(QgsOptionsPageWidget):
     def _fill_toolbar(self, order, chosen):
         """The toolbar's commands, in this order, ticked when shown."""
         self.list_toolbar.clear()
-        map_hint = tr("Shown in the toolbar while Show on map is on.")
+        map_hint = tr("Works on the robot's map: turn Show on map on first.")
         for key in order:
-            text = self._toolbar_labels[key]
-            if key in TOOLBAR_MAP_TOOLS:
-                text += " " + tr("(with Show on map)")
-            item = QListWidgetItem(icon(APP_ICON if key == "status_panel" else key), text)
+            item = QListWidgetItem(icon(APP_ICON if key == "status_panel" else key),
+                                   self._toolbar_labels[key])
             item.setData(Qt.ItemDataRole.UserRole, key)
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Checked if key in chosen

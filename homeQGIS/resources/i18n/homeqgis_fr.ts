@@ -2968,10 +2968,6 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <translation>Configuration de l'interface</translation>
     </message>
     <message>
-        <source>Shown in the toolbar while Show on map is on.</source>
-        <translation>Affiché dans la barre d'outils quand Afficher sur la carte est actif.</translation>
-    </message>
-    <message>
         <source>Toolbar</source>
         <translation>Barre d'outils</translation>
     </message>
@@ -4320,14 +4316,6 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
         <translation>En ligne. Cliquez pour rester hors ligne :</translation>
     </message>
     <message>
-        <source>Tick the commands to show; drag them, or move the selected one with ▲ ▼, to order the toolbar from left to right. The map tools appear while Show on map is on; the advanced ones only with Advanced tools.</source>
-        <translation>Cochez les commandes à afficher ; faites-les glisser, ou déplacez celle sélectionnée avec ▲ ▼, pour ordonner la barre d'outils de gauche à droite. Les outils de carte apparaissent quand « Afficher sur la carte » est actif ; les outils avancés seulement avec « Outils avancés ».</translation>
-    </message>
-    <message>
-        <source>(with Show on map)</source>
-        <translation>(avec Afficher sur la carte)</translation>
-    </message>
-    <message>
         <source>Robot tabs</source>
         <translation>Onglets du robot</translation>
     </message>
@@ -4682,6 +4670,14 @@ Double-cliquez sur un créneau, ou déposez ici un groupe de pièces.</translati
     <message>
         <source>Zigbee link {mean} on average (min {min})</source>
         <translation>liaison Zigbee {mean} en moyenne (min {min})</translation>
+    </message>
+    <message>
+        <source>Tick the commands to show; drag them, or move the selected one with ▲ ▼, to order the toolbar from left to right.</source>
+        <translation>Cochez les commandes à afficher ; faites-les glisser, ou déplacez celle sélectionnée avec ▲ ▼, pour ordonner la barre d'outils de gauche à droite.</translation>
+    </message>
+    <message>
+        <source>Works on the robot's map: turn Show on map on first.</source>
+        <translation>Agit sur la carte du robot : activez d'abord « Afficher sur la carte ».</translation>
     </message>
 </context>
 </TS>
