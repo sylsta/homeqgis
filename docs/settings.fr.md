@@ -135,8 +135,8 @@ Deux listes côte à côte, appliquées avec **OK** :
   (*Ordre par défaut* la remet, coches gardées). Commandes : le panneau, *Afficher sur
   la carte*, *Tout nettoyer*, *Retour à la base*, *Nettoyer une zone…*, *Aller à…*,
   *Piloter à la main…*, *Paramètres…*, *Rester hors ligne*, et les outils de carte,
-  dont *Vue de la carte* (marqués *avec Afficher sur la carte* : affichés seulement quand il est actif, mis à
-  part des autres commandes ; les avancés seulement avec *Outils avancés*).
+  dont *Vue de la carte* (à part des autres commandes ; ils agissent sur la carte du
+  robot : activez d'abord *Afficher sur la carte*).
 - **Barre d'état** : serveurs en pastille colorée au lieu d'une étiquette *À
   l'antenne* / *Hors antenne*.
 - **Carte** : *Garder le robot en vue quand Afficher sur la carte est actif* recentre

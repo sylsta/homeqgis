@@ -124,8 +124,8 @@ Two lists side by side, applied with **OK**:
   list from left to right (*Default order* puts it back, ticks kept). Commands: the
   panel, *Show on map*, *Clean everything*, *Return to dock*, *Clean a zone…*,
   *Go to…*, *Drive by hand…*, *Settings…*, *Stay offline*, and the map tools,
-  *Map view* among them (marked *with Show on map*: shown only while it is on, set
-  apart from the other commands; the advanced ones only with *Advanced tools*).
+  *Map view* among them (set apart from the other commands; they work on the robot's
+  map: turn *Show on map* on first).
 - **Status strip**: servers as a coloured dot instead of an *On the air* / *Off the
   air* label.
 - **Map**: *Keep the robot in view while Show on map is on* recentres the map when
